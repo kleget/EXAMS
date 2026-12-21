@@ -97,7 +97,7 @@
   }
 
   let ui = {
-    view: "dashboard", // dashboard | bd | cpp | schedule | trainer
+    view: "dashboard", // dashboard | bd | cpp | qmap | schedule | trainer
     selectedTopic: {
       bd: "bd-c1-1",
       cpp: "cpp-oop-1"
@@ -105,6 +105,9 @@
     search: "",
     statusFilter: "all",
     prioFilter: "all",
+    qmapCategory: "all",
+    qmapSearch: "",
+    highlightSection: null, // { topicId, sectionIndex }
     trainerSubject: "all",
     trainerOnlyUnlearned: false,
     trainerIdx: 0,
@@ -338,8 +341,10 @@
 
     const navBd = document.getElementById("nav-pill-bd");
     const navCpp = document.getElementById("nav-pill-cpp");
+    const navQmap = document.getElementById("nav-pill-qmap");
     if (navBd) navBd.textContent = `${bd.counts.learned + bd.counts.know}/${bd.total}`;
     if (navCpp) navCpp.textContent = `${cpp.counts.learned + cpp.counts.know}/${cpp.total}`;
+    if (navQmap && KB.questionMap) navQmap.textContent = String(KB.questionMap.length);
   }
 
   function openTopic(topicId) {
@@ -347,8 +352,115 @@
     if (!t) return;
     ui.view = t.subject;
     ui.selectedTopic[t.subject] = t.id;
+    ui.highlightSection = null;
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function scrollToAndHighlightSection(secIdx) {
+    const el = document.getElementById(`theory-sec-${secIdx}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("sec-highlighted");
+    void el.offsetWidth;
+    el.classList.add("sec-highlighted");
+    setTimeout(() => {
+      el.classList.remove("sec-highlighted");
+    }, 2800);
+  }
+
+  function openTopicSection(topicId, sectionIndex) {
+    const t = topicMap[topicId];
+    if (!t) return;
+    ui.view = t.subject;
+    ui.selectedTopic[t.subject] = t.id;
+    // Если включён экспресс-режим (где разделы теории скрыты), автоматически выключаем его, чтобы показать ответ
+    if (userState.expressMode) {
+      userState.expressMode = false;
+      syncPrefsToServer();
+    }
+    ui.highlightSection = { topicId, sectionIndex };
+    render();
+    requestAnimationFrame(() => {
+      scrollToAndHighlightSection(sectionIndex);
+      ui.highlightSection = null;
+    });
+  }
+
+  function openQuestionMap(category, searchText) {
+    ui.view = "qmap";
+    if (category) ui.qmapCategory = category;
+    if (searchText !== undefined) ui.qmapSearch = searchText;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function guessBestSectionForFlashcard(topic, fc) {
+    const secs = topic.sections || [];
+    if (secs.length <= 1) return 0;
+    const words = (fc.q + " " + fc.a)
+      .toLowerCase()
+      .replace(/[^а-яёa-z0-9]+/gi, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 4);
+    let bestIdx = 0;
+    let bestScore = -1;
+    secs.forEach((sec, idx) => {
+      const hay = (sec.heading + " " + sec.html).toLowerCase();
+      let score = 0;
+      words.forEach((w) => {
+        if (hay.includes(w)) score += 1;
+      });
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }
+
+  function renderCoveredQuestionsBox(topic) {
+    const list = topic.coveredQuestions || [];
+    if (!list.length) return "";
+    return `
+      <section class="covered-q-box">
+        <div class="covered-q-head">
+          <h3>🎯 Какие вопросы экзамена / коллоквиума / лаб закрывает этот блок (${list.length})</h3>
+          <button class="ghost-btn" data-open-qmap="${escapeHtml(list[0].category)}" style="padding:5px 10px;font-size:12px;">🗺 Открыть всю карту вопросов →</button>
+        </div>
+        <div class="covered-q-list">
+          ${list
+            .map(
+              (q) => `
+            <button class="covered-q-item" data-jump-sec="${q.sectionIndex}" title="Нажми, чтобы сразу перейти к нужному разделу теории">
+              <div class="covered-q-main">
+                <span class="q-src-badge cat-${escapeHtml(q.category)}">${escapeHtml(q.sourceLabel)} • ${escapeHtml(q.num)}</span>
+                <span>${escapeHtml(q.question)}</span>
+              </div>
+              <span class="covered-q-loc">📍 Раздел ${q.sectionIndex + 1} →</span>
+            </button>`
+            )
+            .join("")}
+        </div>
+      </section>`;
+  }
+
+  function renderSectionQuestionBadges(sec) {
+    const qs = sec.answersQuestions || [];
+    if (!qs.length) return "";
+    return `
+      <div class="sec-q-badges">
+        <span class="sec-q-label">📌 Отвечает на:</span>
+        ${qs
+          .map(
+            (q) => `
+          <button class="sec-q-pill" data-open-qmap="${escapeHtml(q.category)}" title="Открыть этот вопрос в Карте вопросов">
+            <span class="q-src-badge cat-${escapeHtml(q.category)}">${escapeHtml(q.sourceLabel)} • ${escapeHtml(q.num)}</span>
+            <span class="sec-q-text">${escapeHtml(q.question)}</span>
+          </button>`
+          )
+          .join("")}
+      </div>`;
   }
 
   function renderDashboard(root) {
@@ -414,6 +526,7 @@
       <div class="next-up-panel">
         <h3>Быстрый доступ к главным шпаргалкам и билетам</h3>
         <div class="att-chips" style="margin-top:12px;margin-bottom:0;">
+          <button class="primary-btn" data-switch-view="qmap" style="padding:7px 13px;font-size:12.5px;">🗺 Карта вопросов (Коллоквиумы / Лабы → Теория)</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-1">Решённый Билет №5 по C++</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-2">Решённый Билет №9 по C++</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-3">Конструктор Задач 3–5 C++</button>
@@ -590,6 +703,7 @@
           <div class="reader-subtitle">${escapeHtml(current.subtitle)}</div>
 
           ${renderQuickDeepBar(current)}
+          ${renderCoveredQuestionsBox(current)}
 
           <section class="troyka-box">
             <h3>Главное на оценку «3» (выжимка за 60 секунд — отвечай это!)</h3>
@@ -629,9 +743,10 @@
             !userState.expressMode
               ? current.sections
                   .map(
-                    (sec) => `
-                <section class="theory-section">
-                  <h3>${escapeHtml(sec.heading)}</h3>
+                    (sec, secIdx) => `
+                <section class="theory-section" id="theory-sec-${secIdx}">
+                  ${renderSectionQuestionBadges(sec)}
+                  <h3><span style="color:var(--fg-muted);font-weight:600;margin-right:6px;">§${secIdx + 1}.</span>${escapeHtml(sec.heading)}</h3>
                   <div>${sec.html}</div>
                 </section>`
                   )
@@ -670,13 +785,22 @@
                   <h3>Проверь себя: что спросит преподаватель по этой теме (${current.flashcards.length})</h3>
                   <div class="fc-list">
                     ${current.flashcards
-                      .map(
-                        (fc) => `
+                      .map((fc) => {
+                        const secIdx = guessBestSectionForFlashcard(current, fc);
+                        const secObj = (current.sections || [])[secIdx];
+                        return `
                       <div class="fc-item" data-toggle-fc>
                         <div class="fc-q"><span>❓ ${escapeHtml(fc.q)}</span><span style="color:var(--primary);font-size:12px;">Показать ответ</span></div>
-                        <div class="fc-a"><b>Ответ:</b> ${escapeHtml(fc.a)}</div>
-                      </div>`
-                      )
+                        <div class="fc-a">
+                          <div><b>Ответ:</b> ${escapeHtml(fc.a)}</div>
+                          ${
+                            secObj
+                              ? `<button type="button" class="fc-jump-btn" data-jump-sec="${secIdx}">📍 Показать в теории: §${secIdx + 1}. ${escapeHtml(secObj.heading)}</button>`
+                              : ""
+                          }
+                        </div>
+                      </div>`;
+                      })
                       .join("")}
                   </div>
                 </section>`
@@ -777,7 +901,31 @@
     }
 
     root.querySelectorAll("[data-toggle-fc]").forEach((el) => {
-      el.addEventListener("click", () => el.classList.toggle("open"));
+      el.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-jump-sec]")) return;
+        el.classList.toggle("open");
+      });
+    });
+
+    root.querySelectorAll("[data-jump-sec]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const secIdx = Number(btn.getAttribute("data-jump-sec"));
+        if (userState.expressMode) {
+          userState.expressMode = false;
+          syncPrefsToServer();
+          renderSubjectView(root, subj);
+          requestAnimationFrame(() => scrollToAndHighlightSection(secIdx));
+        } else {
+          scrollToAndHighlightSection(secIdx);
+        }
+      });
+    });
+
+    root.querySelectorAll("[data-open-qmap]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openQuestionMap(btn.getAttribute("data-open-qmap"), "");
+      });
     });
 
     root.querySelectorAll("[data-copy-idx]").forEach((btn) => {
@@ -883,6 +1031,147 @@
     });
   }
 
+  function renderQuestionMapView(root) {
+    const allQ = KB.questionMap || [];
+    const cats = [
+      { id: "all", label: "Все вопросы" },
+      { id: "bd-c1", label: "БД • Коллоквиум №1" },
+      { id: "bd-c2", label: "БД • Коллоквиум №2" },
+      { id: "bd-lab", label: "БД • Лабы №1–8" },
+      { id: "cpp-exam", label: "C++ • Билеты 5 и 9" },
+      { id: "cpp-oop", label: "C++ • ООП (Темы 1–9)" },
+      { id: "cpp-proc", label: "C++ • База (Темы 1–8)" }
+    ];
+
+    const countByCat = { all: allQ.length };
+    allQ.forEach((q) => {
+      countByCat[q.category] = (countByCat[q.category] || 0) + 1;
+    });
+
+    const needle = (ui.qmapSearch || "").trim().toLowerCase();
+    const filtered = allQ.filter((q) => {
+      if (ui.qmapCategory !== "all" && q.category !== ui.qmapCategory) return false;
+      if (!needle) return true;
+      const t = topicMap[q.topicId];
+      const sec = t && t.sections ? t.sections[q.sectionIndex] : null;
+      const hay = [
+        q.sourceLabel,
+        q.num,
+        q.question,
+        q.whereHint,
+        t ? t.title : "",
+        sec ? sec.heading : ""
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(needle);
+    });
+
+    const groups = [];
+    filtered.forEach((q) => {
+      let g = groups.find((x) => x.name === q.sourceLabel);
+      if (!g) {
+        g = { name: q.sourceLabel, category: q.category, items: [] };
+        groups.push(g);
+      }
+      g.items.push(q);
+    });
+
+    root.innerHTML = `
+      <div class="next-up-panel">
+        <h3>🗺 Карта вопросов: Коллоквиумы, Лабы и Билеты → Точный раздел теории</h3>
+        <div style="font-size:13.5px;color:var(--fg-muted);">
+          Для каждого официального вопроса указан не просто блок, а <b>конкретный раздел теории (§)</b>, где лежит ответ. Нажми «Открыть ответ в теории» — сайт сразу прокрутит к нужному разделу и подсветит его.
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="qmap-search" class="search-input" type="search" placeholder="Поиск по вопросу (например: Big Data, Чисхолм, Iceberg, индексы, vtable, агрегация)..." value="${escapeHtml(ui.qmapSearch)}"/>
+      </div>
+
+      <div class="qmap-filter-bar">
+        ${cats
+          .map(
+            (c) =>
+              `<button class="qmap-cat-btn ${ui.qmapCategory === c.id ? "active" : ""}" data-qmap-cat="${c.id}">${escapeHtml(c.label)} (${countByCat[c.id] || 0})</button>`
+          )
+          .join("")}
+      </div>
+
+      ${
+        groups.length === 0
+          ? `<div class="next-up-panel" style="color:var(--fg-muted);">По запросу ничего не найдено. Попробуй другое слово или выбери категорию «Все вопросы».</div>`
+          : groups
+              .map(
+                (g) => `
+              <section class="qmap-group">
+                <h4 class="qmap-group-title">
+                  <span class="q-src-badge cat-${escapeHtml(g.category)}">${escapeHtml(g.name)}</span>
+                  <span style="font-size:12px;color:var(--fg-muted);font-weight:600;">${g.items.length} вопр.</span>
+                </h4>
+                <div class="qmap-list">
+                  ${g.items
+                    .map((q) => {
+                      const t = topicMap[q.topicId];
+                      const sec = t && t.sections ? t.sections[q.sectionIndex] : null;
+                      const st = getStatus(q.topicId);
+                      const sm = STATUS_META[st];
+                      return `
+                        <div class="qmap-card">
+                          <div class="qmap-card-left">
+                            <div class="qmap-card-top">
+                              <span class="status-dot-btn ${sm.cls}" style="width:22px;height:22px;font-size:11px;cursor:default;" title="Статус блока: ${sm.label}">${sm.short}</span>
+                              <span class="q-src-badge cat-${escapeHtml(q.category)}">${escapeHtml(q.sourceLabel)} • ${escapeHtml(q.num)}</span>
+                            </div>
+                            <div class="qmap-q-title">${escapeHtml(q.question)}</div>
+                            <div class="qmap-where">
+                              <span>📍 <b>Где ответ:</b></span>
+                              <span>${escapeHtml(t ? t.title : q.topicId)}</span>
+                              <span>→</span>
+                              <strong>§${q.sectionIndex + 1}. ${escapeHtml(sec ? sec.heading : q.whereHint)}</strong>
+                            </div>
+                          </div>
+                          <button class="primary-btn qmap-go-btn" data-go-topic="${escapeHtml(q.topicId)}" data-go-sec="${q.sectionIndex}">Открыть ответ в теории →</button>
+                        </div>`;
+                    })
+                    .join("")}
+                </div>
+              </section>`
+              )
+              .join("")
+      }
+    `;
+
+    const sInput = document.getElementById("qmap-search");
+    if (sInput) {
+      sInput.addEventListener("input", (e) => {
+        ui.qmapSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderQuestionMapView(root);
+        const again = document.getElementById("qmap-search");
+        if (again) {
+          again.focus();
+          again.setSelectionRange(pos, pos);
+        }
+      });
+    }
+
+    root.querySelectorAll("[data-qmap-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.qmapCategory = btn.getAttribute("data-qmap-cat");
+        renderQuestionMapView(root);
+      });
+    });
+
+    root.querySelectorAll("[data-go-topic]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tid = btn.getAttribute("data-go-topic");
+        const secIdx = Number(btn.getAttribute("data-go-sec"));
+        openTopicSection(tid, secIdx);
+      });
+    });
+  }
+
   function renderTrainerView(root) {
     const deck = [];
     KB.topics.forEach((t) => {
@@ -914,22 +1203,36 @@
       ${
         !card
           ? `<div class="trainer-card"><h3>В этой выборке все темы уже изучены! 🎉</h3><p style="color:var(--fg-muted);">Сними галочку «Только из невыученных тем», чтобы погонять все 119 вопросов.</p></div>`
-          : `<div class="trainer-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--fg-muted);">
-                <span>Карточка <b>${ui.trainerIdx + 1}</b> из <b>${deck.length}</b></span>
-                <button class="ghost-btn" data-open-topic="${card.topic.id}">Перейти к теме: ${escapeHtml(card.topic.title.slice(0, 42))}...</button>
+          : (() => {
+              const bestSecIdx = guessBestSectionForFlashcard(card.topic, card);
+              const bestSec = (card.topic.sections || [])[bestSecIdx];
+              const qRefs = (bestSec && bestSec.answersQuestions) || [];
+              const firstRef = qRefs[0];
+              return `<div class="trainer-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--fg-muted);">
+                <span>Карточка <b>${ui.trainerIdx + 1}</b> из <b>${deck.length}</b> ${
+                  firstRef
+                    ? `<span class="q-src-badge cat-${escapeHtml(firstRef.category)}" style="margin-left:6px;">${escapeHtml(firstRef.sourceLabel)} • ${escapeHtml(firstRef.num)}</span>`
+                    : ""
+                }</span>
+                <button class="ghost-btn" data-open-sec-topic="${card.topic.id}" data-open-sec-idx="${bestSecIdx}">📍 К разделу теории (§${bestSecIdx + 1}) →</button>
               </div>
               <div class="trainer-q">${escapeHtml(card.q)}</div>
               ${
                 ui.trainerShowAnswer
-                  ? `<div class="trainer-a"><b>Эталонный ответ:</b><br>${escapeHtml(card.a)}</div>`
+                  ? `<div class="trainer-a"><b>Эталонный ответ:</b><br>${escapeHtml(card.a)}${
+                      bestSec
+                        ? `<div style="margin-top:8px;font-size:12px;color:var(--fg-muted);">📍 Подробная теория: <b>${escapeHtml(card.topic.title)}</b> → <b>§${bestSecIdx + 1}. ${escapeHtml(bestSec.heading)}</b></div>`
+                        : ""
+                    }</div>`
                   : `<div style="margin:26px 0;"><button id="tr-reveal" class="primary-btn">Показать ответ</button></div>`
               }
               <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
                 <button id="tr-prev" class="ghost-btn">← Назад</button>
                 <button id="tr-next" class="primary-btn">Следующий вопрос →</button>
               </div>
-            </div>`
+            </div>`;
+            })()
       }
     `;
 
@@ -978,6 +1281,11 @@
     root.querySelectorAll("[data-open-topic]").forEach((el) => {
       el.addEventListener("click", () => openTopic(el.getAttribute("data-open-topic")));
     });
+    root.querySelectorAll("[data-open-sec-topic]").forEach((el) => {
+      el.addEventListener("click", () =>
+        openTopicSection(el.getAttribute("data-open-sec-topic"), Number(el.getAttribute("data-open-sec-idx")))
+      );
+    });
   }
 
   function applyTheme() {
@@ -1004,6 +1312,7 @@
     if (ui.view === "dashboard") renderDashboard(main);
     else if (ui.view === "bd") renderSubjectView(main, "bd");
     else if (ui.view === "cpp") renderSubjectView(main, "cpp");
+    else if (ui.view === "qmap") renderQuestionMapView(main);
     else if (ui.view === "schedule") renderScheduleView(main);
     else if (ui.view === "trainer") renderTrainerView(main);
   }
