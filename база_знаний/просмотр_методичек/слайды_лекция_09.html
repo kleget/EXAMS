@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Онлайн-слайды С.П. Новикова — Лекция 9: DWH, Data Lake, Lakehouse, Bronze/Silver/Gold (38 слайдов)</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📊 Презентация преподавателя (38 слайдов)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="prev-btn">← Пред.</button>
+        <span id="cnt-lbl" style="align-self:center;font-size:13px;font-weight:700;">1 / 38</span>
+        <button class="btn" id="next-btn">След. →</button>
+        <button class="btn" id="mode-btn">Показать все лентой</button>
+        <a class="btn btn-primary back-site-btn" href="../../site/index.html">← На сайт</a>
+      </div>
+    </div>
+    <h1 style="margin-bottom:16px;">Онлайн-слайды С.П. Новикова — Лекция 9: DWH, Data Lake, Lakehouse, Bronze/Silver/Gold (38 слайдов)</h1>
+
+    <div id="single-view" class="card">
+      <div class="slide-frame"><a id="cur-link" href="#" target="_blank"><img id="cur-img" src="" alt="Слайд"/></a></div>
+      <div style="text-align:center;color:var(--muted);font-size:12.5px;">Используй клавиши ← и → на клавиатуре для листания слайдов (клик по слайду открывает full-HD)</div>
+    </div>
+
+    <div id="list-view" style="display:none;"><div class="card" id="slide-1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 1 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_01_photo_383.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_01_photo_383.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_01_photo_383.jpg" loading="lazy" alt="Слайд 1"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ергей Новиков
+Ваш микрофон отключён
+СТОИМОСТЬ ВЫЧИСЛ
+АНЕНИЯ И УПРАВЛЕНИЯ
+DWH
+Data Lake
+Lakehouse
+Плата за запросы (BigQuery) или
+плата за время работы кластера
+(Redshift).
+Хранение очень деевое.
+Вычисления оплачиваются по
+времени работы кластеров.
+Дешевое хранение + отдельная
+оплата вычислений (vCPU/время
+работы кластеров
+Databricks/Apache Spark).
+Стоимость управления низкая,
+т.к. есть наличие полностью
+управляемых сервисов.
+Стоимость управления очень
+высокая из-за требования
+команды инженеров для
+поддержки кластеров,
+управления данными.
+Стоимость управления средняя.
+Управляемые платформы
+снижают нагрузку, но все равно
+требуют компетенций в
+распределенных системах.
+Высокая стоимость для сложных
+запросов.
+Может быть высокая стоимость
+при неэффективном
+использовании кластеров.
+Низкая при грамотной
+оптимизации.
+Стоимость может быть высокой,
+сравнима с управляемыми DWH.
+Эффективность зависит от
+настройки.</pre></details>
+            </div><div class="card" id="slide-2">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 2 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_02_photo_384.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_02_photo_384.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_02_photo_384.jpg" loading="lazy" alt="Слайд 2"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ан Сергей Новиков
+ТРЕБОВАНИЯ
+Ваш микрофон отключён
+И АНАЛИТИКЕ
+DWH
+Структурированные данные.
+Схема &quot;пишется при записи&quot;
+(Schema-on-write).
+Data Lake
+Структурированные,
+полуструктурированные,
+неструктурированные. Схема
+&quot;читается при чтении&quot; (Schema-
+on-read)
+Lakehouse
+Поддерживает как &quot;сырые&quot;
+данные (как Date Lake), так и
+структурированные таблицы с
+(как DWH).
+ВІ, отчетность, SQL-
+аналитика.
+Исследовательский анализ, ML,
+АІ, обработка
+неструктурированных данных.
+ВІ-отчетность + углубленная
+аналитика (Data Science, ML) на
+одних и тех же данных.
+Строгая модель данных, ETL-
+процессы, гарантия ACID-
+транзакций.
+Требует дисциплины и
+метаданных для контроля. Риск
+стать &quot;болотом данных&quot;.
+Поддерживает ACID-
+транзакции, версионность,
+управление данными
+(удаление/обновление).</pre></details>
+            </div><div class="card" id="slide-3">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 3 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_03_photo_385.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_03_photo_385.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_03_photo_385.jpg" loading="lazy" alt="Слайд 3"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Использ
+ование
+SLI
+при оценке уровня сервиса и качества обслуживания
+SLO
+при организации процессов предоставления услуг
+SLA
+для платных услуг клиентам или сервисов внутри компании</pre></details>
+            </div><div class="card" id="slide-4">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 4 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_04_photo_386.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_04_photo_386.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_04_photo_386.jpg" loading="lazy" alt="Слайд 4"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Что такое SLO, SLI и SLA?
+SLI (Service Level Indicator) - это измеримая
+количественная метрика, которая отражает, насколько
+хорошо система работает с точки зрения пользователя.
+SLA (Service Level Agreement) - это юридическое или
+формализованное соглашение между заказчиком и
+поставщиком услуги.
+SLO (Service Level Objective) - это целевое значение для
+SLI, которого команда стремится достичь.</pre></details>
+            </div><div class="card" id="slide-5">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 5 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_05_photo_387.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_05_photo_387.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_05_photo_387.jpg" loading="lazy" alt="Слайд 5"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Критерии выбора архитектуры под требуемые SLO и бюджет
+SLA
+SLO
+SLI</pre></details>
+            </div><div class="card" id="slide-6">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 6 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_06_photo_388.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_06_photo_388.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_06_photo_388.jpg" loading="lazy" alt="Слайд 6"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Source
+Database
+DB Change Data
+Capture Source
+Connector
+DB Change
+Stream
+GraphQL Flink
+Processor
+Enriched
+Stream
+Iceberg Sink Flink
+Processor
+GraphQL Flink
+Auditor
+Batch Iceberg
+Auditor
+Архитектура Data Mesh (Netflix)
+Iceberg
+S3
+Data</pre></details>
+            </div><div class="card" id="slide-7">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 7 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_07_photo_389.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_07_photo_389.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_07_photo_389.jpg" loading="lazy" alt="Слайд 7"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Metadata Layer
+Amazon
+Redshift
+S3
+Bucket
+Processing Plarform
+Presto, DataBricks
+S3
+Bucket
+Data Lake Storage
+Amazon
+Redshift
+Архитектура Data Mesh (Zapando)</pre></details>
+            </div><div class="card" id="slide-8">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 8 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_08_photo_390.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_08_photo_390.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_08_photo_390.jpg" loading="lazy" alt="Слайд 8"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Domain Oriented
+Data and Compute
+Federated
+Computational
+Governance
+Data Product
+Analytical Data Platform
+Global
+Principles for
+Interoperability
+Microservice
+Operational Delivery Platform
+Computational
+Policies
+Архитектура Data Mesh</pre></details>
+            </div><div class="card" id="slide-9">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 9 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_09_photo_391.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_09_photo_391.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_09_photo_391.jpg" loading="lazy" alt="Слайд 9"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">НОВИКО ЛОБАЛЬНОЕ УПРАВЛЕНИЕ (CENTRAL)\
+Глобальная
+политика доступа
+Стандарты данных
+и метаданные
+Платформенные сервисы
+(автоматизация,
+инфраструктура)
+ДОМЕННЫЕ КОМАНДЫ
+(ДЕЦЕНТРАЛИЗОВАННО)
+Финансы
+Data Product
+(финансы)
+Клиенты
+Data Product
+(клиенты)
+Продажи
+Data Product
+(продажи)
+Маркетинг
+Data Product
+(маркетинг)
+ПОТРЕБИТЕЛИ ДАННЫХ
+Другие
+домены
+Бизнес-
+пользователи
+Data Science
+Аналитики</pre></details>
+            </div><div class="card" id="slide-10">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 10 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_10_photo_392.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_10_photo_392.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_10_photo_392.jpg" loading="lazy" alt="Слайд 10"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Логический уровень Data
+Mesh</pre></details>
+            </div><div class="card" id="slide-11">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 11 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_11_photo_393.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_11_photo_393.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_11_photo_393.jpg" loading="lazy" alt="Слайд 11"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Потоки данных
+Вертикальные стрелки показывают поток данных от доменов к
+потребителям
+Горизонтальные связи между доменами минимальны и
+стандартизированы
+Глобальное управление обеспечивает согласованность без
+централизации хранения</pre></details>
+            </div><div class="card" id="slide-12">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 12 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_12_photo_394.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_12_photo_394.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_12_photo_394.jpg" loading="lazy" alt="Слайд 12"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Operational Data
+Access/Capability
+Operational
+System
+Domain
+Data Product
+(Architecture
+Quantum)
+Input
+Data Port
+Output
+Data Port
+Архитектура Кватум в домене
+Analytical Data</pre></details>
+            </div><div class="card" id="slide-13">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 13 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_13_photo_395.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_13_photo_395.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_13_photo_395.jpg" loading="lazy" alt="Слайд 13"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Domains
+aligned
+with the w
+Source
+Domains
+aligned
+with the
+Consumption
+New Shared Domains
+Структура и взаимодействия доменов</pre></details>
+            </div><div class="card" id="slide-14">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 14 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_14_photo_396.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_14_photo_396.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_14_photo_396.jpg" loading="lazy" alt="Слайд 14"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Доменная структура
+Домены (маркетинг, продажи, клиенты, финансы) - это бизнес-
+ориентированные границы
+Каждый домен создает Data Products - данные как продукты со
+своими API
+Домены взаимодействуют через стандартизированные
+интерфейсы, а не напрямую через базы данных</pre></details>
+            </div><div class="card" id="slide-15">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 15 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_15_photo_397.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_15_photo_397.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_15_photo_397.jpg" loading="lazy" alt="Слайд 15"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ео
+Зональность хранения
+Каждый домен имеет свое изолированное хранилище
+(свои зоны хранения)
+Данные хранятся ближе к источнику и владельцам
+Нет единого центрального data lake/warehouse для всех
+данных</pre></details>
+            </div><div class="card" id="slide-16">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 16 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_16_photo_398.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_16_photo_398.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_16_photo_398.jpg" loading="lazy" alt="Слайд 16"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Горизонтальные слои
+• Верхний слой: Глобальное управление - устанавливает стандарты,
+политики и предоставляет платформенные сервисы
+• Средний слой: Доменные команды - децентрализованные владельцы
+данных, организованные по бизнес-доменам
+•Нижний слой: Потребители данных - конечные пользователи, которые
+используют данные в самообслуживании</pre></details>
+            </div><div class="card" id="slide-17">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 17 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_17_photo_399.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_17_photo_399.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_17_photo_399.jpg" loading="lazy" alt="Слайд 17"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Что такое Data Mesh
+Data Mesh представляет собой смену парадигмы, поскольку она делает
+акцент на децентрализации, владении данными, ориентированном на
+предметную область, и совместном подходе к управлению данными.</pre></details>
+            </div><div class="card" id="slide-18">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 18 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_18_photo_400.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_18_photo_400.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_18_photo_400.jpg" loading="lazy" alt="Слайд 18"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Преимушества
+Чёткое разделение
+ответственности: инженеры
+работают с «бронзой»,
+аналитики - с «золотом».
+Масштабируемость: легко
+добавлять новые источники
+или витрины.
+Воспроизводимость: всегда
+можно пересчитать «золото»
+из «серебра», а «серебро» -
+из «бронзы».
+Гибкость: подходит и для
+пакетной, и для потоковой
+обработки.
+Безопасность и соответствие
+требованиям.</pre></details>
+            </div><div class="card" id="slide-19">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 19 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_19_photo_401.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_19_photo_401.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_19_photo_401.jpg" loading="lazy" alt="Слайд 19"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Практическая реализация
+01
+Бронза
+Apache Kafka (потоковый
+прием)
+Amazon S3 / Azure Data Lake
+(хранение)
+Формат: Parquet, Avro, JSON
+02
+Серебро
+Apache Spark
+(обработка)
+DBT (трансформации)
+Delta Lake / Apache
+Iceberg (управление)
+03
+Золото
+Snowflake / BigQuery
+(аналитические
+СУБД)
+Tableau / Power BI
+(визуализация)
+Apache Superset
+(дашборды)</pre></details>
+            </div><div class="card" id="slide-20">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 20 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_20_photo_402.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_20_photo_402.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_20_photo_402.jpg" loading="lazy" alt="Слайд 20"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Витрины данных (Data Marts)
+Что это
+Это подмножество данных, подготовленное для конкретной бизнес-области (отдела,
+продукта, метрики). Обычно строятся на основе слоя «золото». Узкоспециализированы.
+Пример
+Витрина продаж → таблицы по
+выручке, заказам, SKU.
+Витрина HR → текучесть кадров,
+время найма, удовлетворённость.
+Для чего
+Ускоряют аналитику: пользователи
+работают только с нужными им данными.
+Упрощают управление доступом:
+маркетологи не видят финансовые
+данные, и наоборот.
+Повышают производительность: меньше данных → быстрее запросы.</pre></details>
+            </div><div class="card" id="slide-21">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 21 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_21_photo_403.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_21_photo_403.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_21_photo_403.jpg" loading="lazy" alt="Слайд 21"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Серебро (Silver Layer)
+Удаляются дубликаты,
+исправляются очевидные
+ошибки (например, NULL в
+обязательном поле).
+Может добавляться
+контекст: например,
+геолокация по IP, категория
+продукта по ID.
+Серебро
+Приведение к единому
+формату.
+Данные становятся
+надёжными и
+согласованными, но всё ещё
+в «нормализованном» виде
+(например, в таблице).</pre></details>
+            </div><div class="card" id="slide-22">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 22 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_22_photo_404.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_22_photo_404.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_22_photo_404.jpg" loading="lazy" alt="Слайд 22"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">1 сергеи новиков
+Ваш микрофон отключен
+Бронза (Bronze Layer)
+Сохраняются сырые данные
+как есть, включая ошибки,
+дубликаты, неполные
+записи.
+Данные поступают из
+источников: АРІ, базы
+данных, оТ-устройства,
+логи и т.д.
+Бронза
+Никакой очистки,
+фильтрации или
+трансформации не
+происходит.
+Обычно хранятся в формате,
+близком к оригиналу: JSON,
+CSV, Parquet, Avro и др.</pre></details>
+            </div><div class="card" id="slide-23">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 23 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_23_photo_405.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_23_photo_405.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_23_photo_405.jpg" loading="lazy" alt="Слайд 23"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Модель «бронза/серебро/золото»
+выполняет свою функцию. Она помогает чётко разделить этапы обработки: от приёма «сырых»
+данных до предоставления готовых аналитических отчётов.
+BRONZE
+SILVER
+GOLD
+Raw ingestion
+and History
+Filtered, Cleaned,
+Augmented
+Business-level
+Aggregates
+Разберем каждый слой</pre></details>
+            </div><div class="card" id="slide-24">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 24 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_24_photo_406.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_24_photo_406.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_24_photo_406.jpg" loading="lazy" alt="Слайд 24"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">LAKEHOUSE
+databricks
+Архитектура: Delta Lake + Apache Spark + Unity
+Catalog
+Отличия: Единая платформа с управлением
+доступом
+Использование: Uber, Shopify, HSBC
+ICEBERG
++
+&lt; snowflake®
+Архитектура: Iceberg таблицы + Snowflake как compute
+engine
+Отличия: Snowflake работает с данными напрямую из S3
+через Iceberg
+Использование: Apple, Adobe, Nvidia
+A Microsoft Azure
+Архитектура: Delta Lake + Apache Spark + Unity
+Catalog
+Отличия: Единая платформа с управлением
+доступом, безопасностью в экосистеме Azure
+Использование: Walmart, BP (British Petroleum),
+Coca-Cola</pre></details>
+            </div><div class="card" id="slide-25">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 25 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_25_photo_407.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_25_photo_407.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_25_photo_407.jpg" loading="lazy" alt="Слайд 25"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">LAKEHOUSE
+1. Гибкость хранения любых данных
+• Поддержка структур.,
+полуструктур. и неструктур.
+данных
+• Schema-on-Read
+• Масштабируемость
+3. Раздельное масштабирование
+• Хранилище и вычислительные
+мощности масштабируются
+независимо
+• Облачные object storage (S3,
+ADLS) + вычислительные
+кластера
+2. Управление данными
+и ACID-транзакции
+• Полная поддержка
+транзакций
+• Гарантия целостности
+данных
+• Версионирование и аудит
+изменений
+4. Единая платформа для ВІ и АІ
+• Одни и те же таблицы
+доступны для SQL-
+запросов и ML-моделей
+без копирования данных</pre></details>
+            </div><div class="card" id="slide-26">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 26 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_26_photo_408.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_26_photo_408.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_26_photo_408.jpg" loading="lazy" alt="Слайд 26"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">огеи новиков
+01
+Сложно
+Данные заперты в разных
+системах. У аналитиков -
+одна версия правды в
+DWH, y Data Scientists -
+другая в Data Lake.
+Ваш микрофон отключён
+Почему появился
+Data Lakehouse?
+02
+Дорого
+Компания платит дважды -
+за дорогой DWH для Ві и за
+инженерные мощности для
+подготовки данных в
+Lake для АІ. Данные между
+системами дублируются,
+что увеличивает затраты на
+хранение и ETL.
+03
+Долго
+Чтобы новые данные
+стали доступны для
+отчетности в DWH, их
+нужно долго и сложно
+преобразовывать.</pre></details>
+            </div><div class="card" id="slide-27">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 27 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_27_photo_409.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_27_photo_409.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_27_photo_409.jpg" loading="lazy" alt="Слайд 27"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Data Lake
+Типы данных
+Структурир., неструктурир.,
+полуструктурир.
+Стоимость
+Низкая стоимость хранения
+Производительность
+Быстрая для записи
+Schema-on-Read
+ACID транзакции
+Не гарантированы
+Требует дополнительной настройки
+DWH
+Только структурированные данные
+Высокая стоимость хранения
+Быстрая для аналитики
+Schema-on-Write
+Полная поддержка
+Гарантированная целостность</pre></details>
+            </div><div class="card" id="slide-28">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 28 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_28_photo_410.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_28_photo_410.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_28_photo_410.jpg" loading="lazy" alt="Слайд 28"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Orders
+Inventory
+PDF
+PDE
+Extract
+Data Lake
+Staging Area
+IPDE
+Transform
+Load
+Data
+Warehouse
+Analytics
+Al</pre></details>
+            </div><div class="card" id="slide-29">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 29 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_29_photo_411.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_29_photo_411.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_29_photo_411.jpg" loading="lazy" alt="Слайд 29"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Взглянем на процесс изнутри
+Orders
+Analytics
+Inventory
+Extract
+Transform
+Load
+(ETL)
+Data
+Warehouse
+Al
+PDF</pre></details>
+            </div><div class="card" id="slide-30">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 30 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_30_photo_412.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_30_photo_412.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_30_photo_412.jpg" loading="lazy" alt="Слайд 30"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DATA WAREHOUSE
+- это централизованная система, в которой собираются данные из разных
+источников: CRM, ERP, Финансовых систем и др.. Цель - предоставить
+единую, согласованную и структурированную базу данных для анализа и
+принятия решений
+amazon
+REDSHIFT
+Google
+BigQuery
+snowflake®
+Azure Synapse Analytics</pre></details>
+            </div><div class="card" id="slide-31">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 31 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_31_photo_413.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_31_photo_413.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_31_photo_413.jpg" loading="lazy" alt="Слайд 31"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DATA LAKE
+- это централизованное хранилище для сбора и долговременного
+хранения больших объёмов структурированных, полуструктурированных
+и неструктурированных данных в их исходном («сыром») виде.
+Azure
+Data Lake
+Amazon S3
+Google
+Cloud
+Storage</pre></details>
+            </div><div class="card" id="slide-32">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 32 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_32_photo_414.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_32_photo_414.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_32_photo_414.jpg" loading="lazy" alt="Слайд 32"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Начнем с того, что знаем
+ROSTIC&#x27;S
+OLTP (Online Transaction Processing)
+Операционные данные заказов
+(живые транзакции)
+V
+Логи приложения
+Полуструктурированные (JSON)
+V
+OLAP (Online Analytical Processing)
+Аналитика пользователей
+(данные для отчетов)
+V •
+Телеметрия и геоданные
+Стриминг-данные
+^
+Доставка ОР
+Когда не хватает слов
+Постоянный поток координат курьера
+каждые несколько секунд.
+Ещё 1-5 минут О
+Курьер Пена скоро будет у вас
++</pre></details>
+            </div><div class="card" id="slide-33">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 33 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_33_photo_415.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_33_photo_415.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_33_photo_415.jpg" loading="lazy" alt="Слайд 33"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Начнем с того, что знаем
+16:23 4
+OLTP (Online Transaction Processing)
+Операционные данные заказов
+(живые транзакции)
+Лавка
+Конотопский переулок, 3 о
+Найти в Лавке
+V ..
+Q
+-30%
+Тут дешевле
+10%
+SO%°
+Привезут
+горячее
+Логи приложения
+Полуструктурированные (JSON)
+^
+OLAP (Online Analytical Processing)
+Аналитика пользователей
+(данные для отчетов)
+супер
+призы
+Полная история ваших действий в
+приложении (куда тапали, сколько
+времени ждали).
+V•..
+О уже брали
+любимое
+скидки
+ИНДИ ЛАЙТ
+369 ₽
+Филе грудки индейки
+Индилайт 500 г
+99₽
+Попкори сладкий
+Из Лавки кара... 100 г
+Доставка 0-109 ₽ • 20-35 мим</pre></details>
+            </div><div class="card" id="slide-34">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 34 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_34_photo_416.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_34_photo_416.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_34_photo_416.jpg" loading="lazy" alt="Слайд 34"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Начнем с того, что знаем
+16:07 4
+OLTP (Online Transaction Processing)
+Операционные данные заказов
+(живые транзакции)
+V ..
+OLAP (Online Analytical Processing)
+Аналитика пользователей
+(данные для отчетов)
+Имя
+Екатерина
+Рейтинг в Такси
+4.98
+Добавить почту
+Как я на него влияю? &gt;
+^
+user_id
+user_789
+user-
+rating
+4.9 *
+total_rides total_spent favorite_tariff
+147
+68,450 ₽
+комфорт
+user_123
+4.3 *
+89
+32,120 ₽
+ЭКОНОМ
+user_456
+3.8 *
+23
+8,950 ₽
+бизнес</pre></details>
+            </div><div class="card" id="slide-35">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 35 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_35_photo_417.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_35_photo_417.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_35_photo_417.jpg" loading="lazy" alt="Слайд 35"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Начнем с того, что знаем
+16:02
+OLTP (Online Transaction Processing)
+Операционные данные заказов
+(живые транзакции)
+581
+Списать
+58 баллов
+0 Ростов То 0
+убытие в 16:20
+order_id user_id driver_id status price created
+update
+нУЛ КИРОВСКИЙ
+1
+user_7
+driver_4
+2
+user_8
+driver_5
+searchin
+g
+driving
+2024-11-20 2024-11-20
+14:30:25
+14:30:25
+2024-11-20
+14:30:25
+2024-11-20
+14:31:10
+user 9
+driver_6
+complete
+450₽
+2024-11-20
+2024-11-20
+14:30:25
+14:45:30
+* Конотопский переулок, 3 Подьезд
+пр. Михаила Нагибина ЗА - 16 мин
++
+АНСПОРТ ХАБ
+ТАКСИ
+СДЕТЬМИ ДОСТАВКА
+2 мин ?
+2 мин
+Чуть пройти
+Комфорт
+* 306 ₽
+335 ₽
+Вместе
+237₽
+Эконом
+309₽
+На самокате ~245₽
+26 мин в пути</pre></details>
+            </div><div class="card" id="slide-36">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 36 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_36_photo_418.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_36_photo_418.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_36_photo_418.jpg" loading="lazy" alt="Слайд 36"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Начнем с того, что знаем
+15:01 1
+=
+Яндекс со
+Конотопский переулок, 30
+3 Выгода • Ноябрь
+Выбрать категории
+58 С
+• Карта
+-35%
+Лавка
+Доставка
+=:
+Бери заряд
+Что ищете?
+Сад онлайн
+ул. 14-я Линия, 62
+На работу
+площадь Гагарина, 1
+6 мин
+15 мин
+АРАХИС</pre></details>
+            </div><div class="card" id="slide-37">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 37 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_37_photo_419.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_37_photo_419.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_37_photo_419.jpg" loading="lazy" alt="Слайд 37"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Архитектуры DWH, Data Lake, Lakehouse
+• Сравнение: назначение, стоимость, типовые паттерны.
+• Модель «бронза/серебро/золото»; витрины данных.
+• Обзор Data Mesh с акцентом на домены и зональность
+хранения (без процессов управления).
+• Критерии выбора архитектуры под требуемые SLO и
+бюджет.</pre></details>
+            </div><div class="card" id="slide-38">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 38 из 38</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_38_photo_420.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_38_photo_420.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_38_photo_420.jpg" loading="lazy" alt="Слайд 38"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DWH
+Data Lake
+Lakehouse
+→</pre></details>
+            </div></div>
+  </div>
+  <script>
+    const SLIDES = [{"idx": 1, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_01_photo_383.jpg", "ocr": "ергей Новиков\nВаш микрофон отключён\nСТОИМОСТЬ ВЫЧИСЛ\nАНЕНИЯ И УПРАВЛЕНИЯ\nDWH\nData Lake\nLakehouse\nПлата за запросы (BigQuery) или\nплата за время работы кластера\n(Redshift).\nХранение очень деевое.\nВычисления оплачиваются по\nвремени работы кластеров.\nДешевое хранение + отдельная\nоплата вычислений (vCPU/время\nработы кластеров\nDatabricks/Apache Spark).\nСтоимость управления низкая,\nт.к. есть наличие полностью\nуправляемых сервисов.\nСтоимость управления очень\nвысокая из-за требования\nкоманды инженеров для\nподдержки кластеров,\nуправления данными.\nСтоимость управления средняя.\nУправляемые платформы\nснижают нагрузку, но все равно\nтребуют компетенций в\nраспределенных системах.\nВысокая стоимость для сложных\nзапросов.\nМожет быть высокая стоимость\nпри неэффективном\nиспользовании кластеров.\nНизкая при грамотной\nоптимизации.\nСтоимость может быть высокой,\nсравнима с управляемыми DWH.\nЭффективность зависит от\nнастройки."}, {"idx": 2, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_02_photo_384.jpg", "ocr": "ан Сергей Новиков\nТРЕБОВАНИЯ\nВаш микрофон отключён\nИ АНАЛИТИКЕ\nDWH\nСтруктурированные данные.\nСхема \"пишется при записи\"\n(Schema-on-write).\nData Lake\nСтруктурированные,\nполуструктурированные,\nнеструктурированные. Схема\n\"читается при чтении\" (Schema-\non-read)\nLakehouse\nПоддерживает как \"сырые\"\nданные (как Date Lake), так и\nструктурированные таблицы с\n(как DWH).\nВІ, отчетность, SQL-\nаналитика.\nИсследовательский анализ, ML,\nАІ, обработка\nнеструктурированных данных.\nВІ-отчетность + углубленная\nаналитика (Data Science, ML) на\nодних и тех же данных.\nСтрогая модель данных, ETL-\nпроцессы, гарантия ACID-\nтранзакций.\nТребует дисциплины и\nметаданных для контроля. Риск\nстать \"болотом данных\".\nПоддерживает ACID-\nтранзакции, версионность,\nуправление данными\n(удаление/обновление)."}, {"idx": 3, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_03_photo_385.jpg", "ocr": "Использ\nование\nSLI\nпри оценке уровня сервиса и качества обслуживания\nSLO\nпри организации процессов предоставления услуг\nSLA\nдля платных услуг клиентам или сервисов внутри компании"}, {"idx": 4, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_04_photo_386.jpg", "ocr": "Что такое SLO, SLI и SLA?\nSLI (Service Level Indicator) - это измеримая\nколичественная метрика, которая отражает, насколько\nхорошо система работает с точки зрения пользователя.\nSLA (Service Level Agreement) - это юридическое или\nформализованное соглашение между заказчиком и\nпоставщиком услуги.\nSLO (Service Level Objective) - это целевое значение для\nSLI, которого команда стремится достичь."}, {"idx": 5, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_05_photo_387.jpg", "ocr": "Критерии выбора архитектуры под требуемые SLO и бюджет\nSLA\nSLO\nSLI"}, {"idx": 6, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_06_photo_388.jpg", "ocr": "Source\nDatabase\nDB Change Data\nCapture Source\nConnector\nDB Change\nStream\nGraphQL Flink\nProcessor\nEnriched\nStream\nIceberg Sink Flink\nProcessor\nGraphQL Flink\nAuditor\nBatch Iceberg\nAuditor\nАрхитектура Data Mesh (Netflix)\nIceberg\nS3\nData"}, {"idx": 7, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_07_photo_389.jpg", "ocr": "Metadata Layer\nAmazon\nRedshift\nS3\nBucket\nProcessing Plarform\nPresto, DataBricks\nS3\nBucket\nData Lake Storage\nAmazon\nRedshift\nАрхитектура Data Mesh (Zapando)"}, {"idx": 8, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_08_photo_390.jpg", "ocr": "Domain Oriented\nData and Compute\nFederated\nComputational\nGovernance\nData Product\nAnalytical Data Platform\nGlobal\nPrinciples for\nInteroperability\nMicroservice\nOperational Delivery Platform\nComputational\nPolicies\nАрхитектура Data Mesh"}, {"idx": 9, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_09_photo_391.jpg", "ocr": "НОВИКО ЛОБАЛЬНОЕ УПРАВЛЕНИЕ (CENTRAL)\\\nГлобальная\nполитика доступа\nСтандарты данных\nи метаданные\nПлатформенные сервисы\n(автоматизация,\nинфраструктура)\nДОМЕННЫЕ КОМАНДЫ\n(ДЕЦЕНТРАЛИЗОВАННО)\nФинансы\nData Product\n(финансы)\nКлиенты\nData Product\n(клиенты)\nПродажи\nData Product\n(продажи)\nМаркетинг\nData Product\n(маркетинг)\nПОТРЕБИТЕЛИ ДАННЫХ\nДругие\nдомены\nБизнес-\nпользователи\nData Science\nАналитики"}, {"idx": 10, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_10_photo_392.jpg", "ocr": "Логический уровень Data\nMesh"}, {"idx": 11, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_11_photo_393.jpg", "ocr": "Потоки данных\nВертикальные стрелки показывают поток данных от доменов к\nпотребителям\nГоризонтальные связи между доменами минимальны и\nстандартизированы\nГлобальное управление обеспечивает согласованность без\nцентрализации хранения"}, {"idx": 12, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_12_photo_394.jpg", "ocr": "Operational Data\nAccess/Capability\nOperational\nSystem\nDomain\nData Product\n(Architecture\nQuantum)\nInput\nData Port\nOutput\nData Port\nАрхитектура Кватум в домене\nAnalytical Data"}, {"idx": 13, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_13_photo_395.jpg", "ocr": "Domains\naligned\nwith the w\nSource\nDomains\naligned\nwith the\nConsumption\nNew Shared Domains\nСтруктура и взаимодействия доменов"}, {"idx": 14, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_14_photo_396.jpg", "ocr": "Доменная структура\nДомены (маркетинг, продажи, клиенты, финансы) - это бизнес-\nориентированные границы\nКаждый домен создает Data Products - данные как продукты со\nсвоими API\nДомены взаимодействуют через стандартизированные\nинтерфейсы, а не напрямую через базы данных"}, {"idx": 15, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_15_photo_397.jpg", "ocr": "ео\nЗональность хранения\nКаждый домен имеет свое изолированное хранилище\n(свои зоны хранения)\nДанные хранятся ближе к источнику и владельцам\nНет единого центрального data lake/warehouse для всех\nданных"}, {"idx": 16, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_16_photo_398.jpg", "ocr": "Горизонтальные слои\n• Верхний слой: Глобальное управление - устанавливает стандарты,\nполитики и предоставляет платформенные сервисы\n• Средний слой: Доменные команды - децентрализованные владельцы\nданных, организованные по бизнес-доменам\n•Нижний слой: Потребители данных - конечные пользователи, которые\nиспользуют данные в самообслуживании"}, {"idx": 17, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_17_photo_399.jpg", "ocr": "Что такое Data Mesh\nData Mesh представляет собой смену парадигмы, поскольку она делает\nакцент на децентрализации, владении данными, ориентированном на\nпредметную область, и совместном подходе к управлению данными."}, {"idx": 18, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_18_photo_400.jpg", "ocr": "Преимушества\nЧёткое разделение\nответственности: инженеры\nработают с «бронзой»,\nаналитики - с «золотом».\nМасштабируемость: легко\nдобавлять новые источники\nили витрины.\nВоспроизводимость: всегда\nможно пересчитать «золото»\nиз «серебра», а «серебро» -\nиз «бронзы».\nГибкость: подходит и для\nпакетной, и для потоковой\nобработки.\nБезопасность и соответствие\nтребованиям."}, {"idx": 19, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_19_photo_401.jpg", "ocr": "Практическая реализация\n01\nБронза\nApache Kafka (потоковый\nприем)\nAmazon S3 / Azure Data Lake\n(хранение)\nФормат: Parquet, Avro, JSON\n02\nСеребро\nApache Spark\n(обработка)\nDBT (трансформации)\nDelta Lake / Apache\nIceberg (управление)\n03\nЗолото\nSnowflake / BigQuery\n(аналитические\nСУБД)\nTableau / Power BI\n(визуализация)\nApache Superset\n(дашборды)"}, {"idx": 20, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_20_photo_402.jpg", "ocr": "Витрины данных (Data Marts)\nЧто это\nЭто подмножество данных, подготовленное для конкретной бизнес-области (отдела,\nпродукта, метрики). Обычно строятся на основе слоя «золото». Узкоспециализированы.\nПример\nВитрина продаж → таблицы по\nвыручке, заказам, SKU.\nВитрина HR → текучесть кадров,\nвремя найма, удовлетворённость.\nДля чего\nУскоряют аналитику: пользователи\nработают только с нужными им данными.\nУпрощают управление доступом:\nмаркетологи не видят финансовые\nданные, и наоборот.\nПовышают производительность: меньше данных → быстрее запросы."}, {"idx": 21, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_21_photo_403.jpg", "ocr": "Серебро (Silver Layer)\nУдаляются дубликаты,\nисправляются очевидные\nошибки (например, NULL в\nобязательном поле).\nМожет добавляться\nконтекст: например,\nгеолокация по IP, категория\nпродукта по ID.\nСеребро\nПриведение к единому\nформату.\nДанные становятся\nнадёжными и\nсогласованными, но всё ещё\nв «нормализованном» виде\n(например, в таблице)."}, {"idx": 22, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_22_photo_404.jpg", "ocr": "1 сергеи новиков\nВаш микрофон отключен\nБронза (Bronze Layer)\nСохраняются сырые данные\nкак есть, включая ошибки,\nдубликаты, неполные\nзаписи.\nДанные поступают из\nисточников: АРІ, базы\nданных, оТ-устройства,\nлоги и т.д.\nБронза\nНикакой очистки,\nфильтрации или\nтрансформации не\nпроисходит.\nОбычно хранятся в формате,\nблизком к оригиналу: JSON,\nCSV, Parquet, Avro и др."}, {"idx": 23, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_23_photo_405.jpg", "ocr": "Модель «бронза/серебро/золото»\nвыполняет свою функцию. Она помогает чётко разделить этапы обработки: от приёма «сырых»\nданных до предоставления готовых аналитических отчётов.\nBRONZE\nSILVER\nGOLD\nRaw ingestion\nand History\nFiltered, Cleaned,\nAugmented\nBusiness-level\nAggregates\nРазберем каждый слой"}, {"idx": 24, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_24_photo_406.jpg", "ocr": "LAKEHOUSE\ndatabricks\nАрхитектура: Delta Lake + Apache Spark + Unity\nCatalog\nОтличия: Единая платформа с управлением\nдоступом\nИспользование: Uber, Shopify, HSBC\nICEBERG\n+\n< snowflake®\nАрхитектура: Iceberg таблицы + Snowflake как compute\nengine\nОтличия: Snowflake работает с данными напрямую из S3\nчерез Iceberg\nИспользование: Apple, Adobe, Nvidia\nA Microsoft Azure\nАрхитектура: Delta Lake + Apache Spark + Unity\nCatalog\nОтличия: Единая платформа с управлением\nдоступом, безопасностью в экосистеме Azure\nИспользование: Walmart, BP (British Petroleum),\nCoca-Cola"}, {"idx": 25, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_25_photo_407.jpg", "ocr": "LAKEHOUSE\n1. Гибкость хранения любых данных\n• Поддержка структур.,\nполуструктур. и неструктур.\nданных\n• Schema-on-Read\n• Масштабируемость\n3. Раздельное масштабирование\n• Хранилище и вычислительные\nмощности масштабируются\nнезависимо\n• Облачные object storage (S3,\nADLS) + вычислительные\nкластера\n2. Управление данными\nи ACID-транзакции\n• Полная поддержка\nтранзакций\n• Гарантия целостности\nданных\n• Версионирование и аудит\nизменений\n4. Единая платформа для ВІ и АІ\n• Одни и те же таблицы\nдоступны для SQL-\nзапросов и ML-моделей\nбез копирования данных"}, {"idx": 26, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_26_photo_408.jpg", "ocr": "огеи новиков\n01\nСложно\nДанные заперты в разных\nсистемах. У аналитиков -\nодна версия правды в\nDWH, y Data Scientists -\nдругая в Data Lake.\nВаш микрофон отключён\nПочему появился\nData Lakehouse?\n02\nДорого\nКомпания платит дважды -\nза дорогой DWH для Ві и за\nинженерные мощности для\nподготовки данных в\nLake для АІ. Данные между\nсистемами дублируются,\nчто увеличивает затраты на\nхранение и ETL.\n03\nДолго\nЧтобы новые данные\nстали доступны для\nотчетности в DWH, их\nнужно долго и сложно\nпреобразовывать."}, {"idx": 27, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_27_photo_409.jpg", "ocr": "Data Lake\nТипы данных\nСтруктурир., неструктурир.,\nполуструктурир.\nСтоимость\nНизкая стоимость хранения\nПроизводительность\nБыстрая для записи\nSchema-on-Read\nACID транзакции\nНе гарантированы\nТребует дополнительной настройки\nDWH\nТолько структурированные данные\nВысокая стоимость хранения\nБыстрая для аналитики\nSchema-on-Write\nПолная поддержка\nГарантированная целостность"}, {"idx": 28, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_28_photo_410.jpg", "ocr": "Orders\nInventory\nPDF\nPDE\nExtract\nData Lake\nStaging Area\nIPDE\nTransform\nLoad\nData\nWarehouse\nAnalytics\nAl"}, {"idx": 29, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_29_photo_411.jpg", "ocr": "Взглянем на процесс изнутри\nOrders\nAnalytics\nInventory\nExtract\nTransform\nLoad\n(ETL)\nData\nWarehouse\nAl\nPDF"}, {"idx": 30, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_30_photo_412.jpg", "ocr": "DATA WAREHOUSE\n- это централизованная система, в которой собираются данные из разных\nисточников: CRM, ERP, Финансовых систем и др.. Цель - предоставить\nединую, согласованную и структурированную базу данных для анализа и\nпринятия решений\namazon\nREDSHIFT\nGoogle\nBigQuery\nsnowflake®\nAzure Synapse Analytics"}, {"idx": 31, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_31_photo_413.jpg", "ocr": "DATA LAKE\n- это централизованное хранилище для сбора и долговременного\nхранения больших объёмов структурированных, полуструктурированных\nи неструктурированных данных в их исходном («сыром») виде.\nAzure\nData Lake\nAmazon S3\nGoogle\nCloud\nStorage"}, {"idx": 32, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_32_photo_414.jpg", "ocr": "Начнем с того, что знаем\nROSTIC'S\nOLTP (Online Transaction Processing)\nОперационные данные заказов\n(живые транзакции)\nV\nЛоги приложения\nПолуструктурированные (JSON)\nV\nOLAP (Online Analytical Processing)\nАналитика пользователей\n(данные для отчетов)\nV •\nТелеметрия и геоданные\nСтриминг-данные\n^\nДоставка ОР\nКогда не хватает слов\nПостоянный поток координат курьера\nкаждые несколько секунд.\nЕщё 1-5 минут О\nКурьер Пена скоро будет у вас\n+"}, {"idx": 33, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_33_photo_415.jpg", "ocr": "Начнем с того, что знаем\n16:23 4\nOLTP (Online Transaction Processing)\nОперационные данные заказов\n(живые транзакции)\nЛавка\nКонотопский переулок, 3 о\nНайти в Лавке\nV ..\nQ\n-30%\nТут дешевле\n10%\nSO%°\nПривезут\nгорячее\nЛоги приложения\nПолуструктурированные (JSON)\n^\nOLAP (Online Analytical Processing)\nАналитика пользователей\n(данные для отчетов)\nсупер\nпризы\nПолная история ваших действий в\nприложении (куда тапали, сколько\nвремени ждали).\nV•..\nО уже брали\nлюбимое\nскидки\nИНДИ ЛАЙТ\n369 ₽\nФиле грудки индейки\nИндилайт 500 г\n99₽\nПопкори сладкий\nИз Лавки кара... 100 г\nДоставка 0-109 ₽ • 20-35 мим"}, {"idx": 34, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_34_photo_416.jpg", "ocr": "Начнем с того, что знаем\n16:07 4\nOLTP (Online Transaction Processing)\nОперационные данные заказов\n(живые транзакции)\nV ..\nOLAP (Online Analytical Processing)\nАналитика пользователей\n(данные для отчетов)\nИмя\nЕкатерина\nРейтинг в Такси\n4.98\nДобавить почту\nКак я на него влияю? >\n^\nuser_id\nuser_789\nuser-\nrating\n4.9 *\ntotal_rides total_spent favorite_tariff\n147\n68,450 ₽\nкомфорт\nuser_123\n4.3 *\n89\n32,120 ₽\nЭКОНОМ\nuser_456\n3.8 *\n23\n8,950 ₽\nбизнес"}, {"idx": 35, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_35_photo_417.jpg", "ocr": "Начнем с того, что знаем\n16:02\nOLTP (Online Transaction Processing)\nОперационные данные заказов\n(живые транзакции)\n581\nСписать\n58 баллов\n0 Ростов То 0\nубытие в 16:20\norder_id user_id driver_id status price created\nupdate\nнУЛ КИРОВСКИЙ\n1\nuser_7\ndriver_4\n2\nuser_8\ndriver_5\nsearchin\ng\ndriving\n2024-11-20 2024-11-20\n14:30:25\n14:30:25\n2024-11-20\n14:30:25\n2024-11-20\n14:31:10\nuser 9\ndriver_6\ncomplete\n450₽\n2024-11-20\n2024-11-20\n14:30:25\n14:45:30\n* Конотопский переулок, 3 Подьезд\nпр. Михаила Нагибина ЗА - 16 мин\n+\nАНСПОРТ ХАБ\nТАКСИ\nСДЕТЬМИ ДОСТАВКА\n2 мин ?\n2 мин\nЧуть пройти\nКомфорт\n* 306 ₽\n335 ₽\nВместе\n237₽\nЭконом\n309₽\nНа самокате ~245₽\n26 мин в пути"}, {"idx": 36, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_36_photo_418.jpg", "ocr": "Начнем с того, что знаем\n15:01 1\n=\nЯндекс со\nКонотопский переулок, 30\n3 Выгода • Ноябрь\nВыбрать категории\n58 С\n• Карта\n-35%\nЛавка\nДоставка\n=:\nБери заряд\nЧто ищете?\nСад онлайн\nул. 14-я Линия, 62\nНа работу\nплощадь Гагарина, 1\n6 мин\n15 мин\nАРАХИС"}, {"idx": 37, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_37_photo_419.jpg", "ocr": "Архитектуры DWH, Data Lake, Lakehouse\n• Сравнение: назначение, стоимость, типовые паттерны.\n• Модель «бронза/серебро/золото»; витрины данных.\n• Обзор Data Mesh с акцентом на домены и зональность\nхранения (без процессов управления).\n• Критерии выбора архитектуры под требуемые SLO и\nбюджет."}, {"idx": 38, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_09_слайды_онлайн/слайд_38_photo_420.jpg", "ocr": "DWH\nData Lake\nLakehouse\n→"}];
+    let idx = 0, listMode = false;
+    const img = document.getElementById('cur-img'), lnk = document.getElementById('cur-link'), lbl = document.getElementById('cnt-lbl');
+    function show() {
+      if (!SLIDES.length) return;
+      img.src = SLIDES[idx].src; lnk.href = SLIDES[idx].src;
+      lbl.textContent = (idx + 1) + ' / ' + SLIDES.length;
+    }
+    document.getElementById('prev-btn').onclick = () => { idx = (idx - 1 + SLIDES.length) % SLIDES.length; show(); };
+    document.getElementById('next-btn').onclick = () => { idx = (idx + 1) % SLIDES.length; show(); };
+    document.getElementById('mode-btn').onclick = (e) => {
+      listMode = !listMode;
+      document.getElementById('single-view').style.display = listMode ? 'none' : 'block';
+      document.getElementById('list-view').style.display = listMode ? 'block' : 'none';
+      e.target.textContent = listMode ? 'Режим по 1 слайду' : 'Показать все лентой';
+    };
+    document.addEventListener('keydown', (e) => {
+      if (listMode) return;
+      if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+      if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+    });
+    show();
+    if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');
+  </script>
+</body>
+</html>

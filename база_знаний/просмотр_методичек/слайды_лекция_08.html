@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новые слайды С.П. Новикова — Лекция 8: Delta Lake, Apache Iceberg, Apache Hudi (29 слайдов)</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📊 Презентация преподавателя (29 слайдов)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="prev-btn">← Пред.</button>
+        <span id="cnt-lbl" style="align-self:center;font-size:13px;font-weight:700;">1 / 29</span>
+        <button class="btn" id="next-btn">След. →</button>
+        <button class="btn" id="mode-btn">Показать все лентой</button>
+        <a class="btn btn-primary back-site-btn" href="../../site/index.html">← На сайт</a>
+      </div>
+    </div>
+    <h1 style="margin-bottom:16px;">Новые слайды С.П. Новикова — Лекция 8: Delta Lake, Apache Iceberg, Apache Hudi (29 слайдов)</h1>
+
+    <div id="single-view" class="card">
+      <div class="slide-frame"><a id="cur-link" href="#" target="_blank"><img id="cur-img" src="" alt="Слайд"/></a></div>
+      <div style="text-align:center;color:var(--muted);font-size:12.5px;">Используй клавиши ← и → на клавиатуре для листания слайдов (клик по слайду открывает full-HD)</div>
+    </div>
+
+    <div id="list-view" style="display:none;"><div class="card" id="slide-1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 1 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_01_photo_348.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_01_photo_348.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_01_photo_348.jpg" loading="lazy" alt="Слайд 1"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ТЕХНОЛОГИИБОЛЬШИХ ДАННЫХ ЛЕКЦИЯ В
+Табличные уровни над
+дата-озерами
+Движки запросов
+Spork Flirk - Trino: Snosfisle
+Каталог
+Hove hiletastore-Glut:Polura Urite
+Табличный формат
+Delta Lake • Apache Iceberg • Apache Hudi
+схем обмен данными
+ACID транза
+Файлы дайных
+Parqt- CRC-AME
+Объектков хранилище
+53• ADLS• GOS HE</pre></details>
+            </div><div class="card" id="slide-2">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 2 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_02_photo_349.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_02_photo_349.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_02_photo_349.jpg" loading="lazy" alt="Слайд 2"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ТАБЛИЧНЫЕ УРОВНИ НАД ДАТА-ОЗЕРАМИ
+План лекции
+01
+02
+ACID поверх
+объектного
+хранения
+Delta Lake, Apache
+Iceberg. Apache Hudi;
+сравнение и выбор
+формата
+Метаданные,
+снапшоты и time
+travel
+Вакуумирование,
+ком пакция и
+обслуживание таблиц
+табличные уровни над дата-оз ерами Пенция б
+03
+Эволюция схем
+Изменение структуры
+таблиц и разделение
+prod/dev пространств
+04
+Data sharing
+Открытые пратомоли
+обмена и открытие
+форматы метаданно</pre></details>
+            </div><div class="card" id="slide-3">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 3 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_03_photo_350.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_03_photo_350.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_03_photo_350.jpg" loading="lazy" alt="Слайд 3"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ПРОБЛЕМА И РЕШЕНИЕ
+Зачем озеру данных табличный уровень
+Озеро данных - это просто файлы
+* Нет атомарности: читатель видит недописанные
+файлы
+* Нет построчных UPDATE, DELETE и MERGE
+× Схема не контролируется — «дрейф» форматов
+Х Медленный листинг тысяч каталогов и файлов
+Х Мелкие файлы замедляют чтение
+X Нет истории версий и отката
+Табличный уровень добавляет
+У ACID-транзакции и изолизих снимков
+/ Построчные изменения: UPDATE, DELETE, MENCE
+• Применение и эволюцие севн!
+/ Статистика в метаданных и пропуск файлов
+у Ком панция и обслужиначие табли
+• Версии, тіте trvel отит
+Тобличные уровни кад дита атерами Лекон &quot;</pre></details>
+            </div><div class="card" id="slide-4">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 4 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_04_photo_351.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_04_photo_351.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_04_photo_351.jpg" loading="lazy" alt="Слайд 4"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">СЛОЙ АРХИТЕКТУРЫ
+Архитектура Lakehouse: где живёт табличный уровень
+Потребители
+Движки
+бо Каталог
+Табличный формат
+• Файлы данных
+Ві-отчеты
+SOl.-вналитика
+ME. 4 Data Science
+Прикопано
+Spark
+Flink
+Trino
+Presto: Dremio
+Srakise
+Dudite
+Hive Metastore
+ANS Glue
+Unity Catalog
+Posche Polaris
+Project Nesse
+Delta Laice
+Apache Icebers
+Apache Hudi
+Parquet
+ORC
+Avro
+столбцовые и строковые форматы фойлов
+Объектноехранилище Amazon S3
+Azure ADLS
+Google Gos
+HOFS
+Lakehouse - гибкость и дешёвое хранение озера данных + надежность и управляемость хранилишх данные
+Табличные уровни над дата-отершим Лекция 0)</pre></details>
+            </div><div class="card" id="slide-5">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 5 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_05_photo_352.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_05_photo_352.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_05_photo_352.jpg" loading="lazy" alt="Слайд 5"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DELTA LAKE ARACHE ICEBERG APACHE HUDI
+Три открытых табличных формата
+ты управления мест
+ba due ACC
+Delta Lake
+Damonds 2019
+Apache Iceberg
+Media: 2007 Posde call
+Журнал транзакций поверх
+файлов Parquet
+~ ACID nosen Parquet
+~ Sepcan in time travel
+V Едикая панеткаям потоковак
+обработа
+Неизменяемые снизних
+дерево метаданны
+V Meraza
+V Быстро
+Apache Hudi</pre></details>
+            </div><div class="card" id="slide-6">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 6 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_06_photo_353.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_06_photo_353.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_06_photo_353.jpg" loading="lazy" alt="Слайд 6"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ОПТИМИСТИЧНАЯ КОНКУРЕНЦИЯ
+Как достигается ACID поверх объектного хранилища
+Чтение версии
+Писатель читает текущую
+версию таблицы N
+Запись файлов
+Новые файлы данных
+пишутся «в сторонев и
+пока невидимы
+Атомарный коммит
+Публикуется версия Nº1 -
+одной атомарной
+операцией
+Проверка конфликта
+Если Nº1 уне занка -
+проверить пересечение в
+повторить
+L
+Файлы неизменяемы
+Изменение - новые файлы + новая
+версия метаданных. Старые файлы
+нужны прошлым снимкам.
+Атомарная фиксация
+put-if-absent в 53, атомарное
+переименование в HDFS, CAS в каталоге
+(Hive, Glue, REST).
+Изоляция снимков
+Читатель видит только целиком
+зафиксированную версию - викаких
+«половиня тран мкций!
+табличные уровни над дата-сограши Лекция 6)</pre></details>
+            </div><div class="card" id="slide-7">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 7 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_07_photo_354.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_07_photo_354.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_07_photo_354.jpg" loading="lazy" alt="Слайд 7"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">БЛОК 1 АСІВ ПОВЕРХ ОБЪЕКТНОГО ХРАНЕНИЯ
+Delta Lake
+2019
+открыт компанией
+Databrides; проект Linus
+Foundation
+Parquet
+• журнал тра
+_delta_Jog
+4.x
+(pache Spat 4)</pre></details>
+            </div><div class="card" id="slide-8">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 8 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_08_photo_355.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_08_photo_355.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_08_photo_355.jpg" loading="lazy" alt="Слайд 8"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DELTA LAKE • СТРУКТУРА
+Delta Lake: структура таблицы
+Каталог таблицы в объектном хранилище
+mytable/
+delta_1og/
+000000000000000000003son
+00000000000000000001.j5on
+00000000000000000010.checkpoint.parquet
+00000000000000000011.j30n
+last
+_checkpoint
+date=2026-11-01/
+part-00000---C000.snappy.parquet
+part-00001-_-c000.snappy-pacquet
+date=2026-11-02/
+part-00000---c000 snappy-parquet
+Журнал транзакций
+Каждое изменение - иставка, обиовление, паление,
+смена схемы - отельный ISON-коминт
+Файлы Parquet
+Фактические данные. Транзакция добавиветновые файлы.
+старые помечаются удалёнными
+Контрольные точки
+Каждые 10 коммитов состояние журнала сворачивится а
+Parquet-checkpoint
+Файлы по каталогам
+Партиции (date--). Журнал знает, какие файлы входяти!
+каждую версию
+• файлы данных
+журналтранзакций
+• checkpointi
+Табличные уровни над дата-озерами Лекция о</pre></details>
+            </div><div class="card" id="slide-9">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 9 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_09_photo_356.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_09_photo_356.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_09_photo_356.jpg" loading="lazy" alt="Слайд 9"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DELTA LAKE • ЖУРНАЛ ТРАНЗАКЦИЙ
+Delta Lake: как журнал собирает версию таблицы
+vO
+v2
+ISON
+V3
+USON
+ISON
+v4
+VS
+V6
+ISON
+ISON
+v8
+ISON
+v9
+USON
+410
+ISON
+v11
+ISON
+theckpeint
+Состояние версии 11 = последний checkpoint (v10) + коммиты после него (v11). Читать весь журнал с v0 не нужно; checkpoint
+пишется каждые 10 коммитов.
+Пример: три коммита
+VO - INSERT
+V1 - INSERT
+V2: UPDATE
+Действия внутри коммита
+add A. parquet
+add B. parquet
+→ add C. parquet
+add
+remove A. parquet
+add A2. parquet
+файл добавлен в таблицу
+renova
+файл логически удалён
+net abata
+схема, партиции, свойства
+Версия 2 = (В, С, А2)
+A parquet остаётся на диске до VACUUM H
+для time travel A VO-1
+protocol
+версия протоколан фуніми!
+connitinto
+кто, когда, какая операция
+Табличные уровни над дета озерами пекша в</pre></details>
+            </div><div class="card" id="slide-10">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 10 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_10_photo_357.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_10_photo_357.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_10_photo_357.jpg" loading="lazy" alt="Слайд 10"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DELTA LAKE • ВОЗМОЖНОСТИ
+Delta Lake: ключевые характеристики
+8
+ACID-транзакции
+Надёжная запись даже при
+одновременном чтении и
+записи
+Масштабируемые
+метаданные
+Журнал управляет
+таблицами из миллионови
+миллиардов файлов
+Time travel
+Доступ к прошлым версиям
+для аудита, отладки и
+восстановления
+Применение и эволюция
+схемы
+Проверка схемы при
+записи, контролируемое
+добавление столбцов
+Batch + streaming
+Пакетные и потоковые
+данные - в одной таблице
+История изменений
+DESCRIBE HISTORY: кто,
+когда и какой операцией
+менял данные
+Табличные уровни над дета-озерами - Лекция 8
+Версионирование
+Каждая вставка,
+обновление или удаление
+создаёт новую версию
+DELETE, UPDATE, MERGE
+Построчные операци
+нативно — то, что сложно в
+обычном озере</pre></details>
+            </div><div class="card" id="slide-11">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 11 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_11_photo_358.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_11_photo_358.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_11_photo_358.jpg" loading="lazy" alt="Слайд 11"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ELTA LAKE • ОЦЕНКА
+Jelta Lake: преимущества и недостатки
+Преимущества
+/ Надёжность данных — гарантии согласованности для
+сложных конвейеров
+/ Простые UPDATE / DELETE / MERGE - благодаря ACID-
+транзакциям
+/ Time travel и откат — аудит, отладка, соответствие
+политикам
+/ Производительность - журнал, checkpoints и статистика
+файлов
+/ Единая архитектура — batch и streaminge одной таблице
+/ Open source - широкое сообщество, тесная интеграция со
+Spark
+Недостатки
+Х Тесная связь со Spark - лучший опыт - в Spark; Presto,
+Trino, Hive работают через коннекторы
+. Уже нативная экосистема - меньше инструментов, чему
+Iceberg; смягчают Delta Kernel, delta-rs, UniForm
+× Риск привязки к поставщику — часть оптимизаций
+доступна прежде всего в Databricks
+× Мелкиефайлы — накладные расходы на журнал и
+множество маленьких файлов
+табличные уровни над дата-озерами Ленциа о</pre></details>
+            </div><div class="card" id="slide-12">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 12 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_12_photo_359.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_12_photo_359.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_12_photo_359.jpg" loading="lazy" alt="Слайд 12"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">БЛОК1 АСІР ПОВЕРХОБЬЕКТНОГО ХРАНЕНИЯ
+Apache Iceberg
+2017
+создан в Netflix: передан в
+Apache в 2018
+2020
+проект верхнего уровня
+Apache
+V3
+спецификация 2025.
+deletion vectors, tow
+lineage, VARIANT</pre></details>
+            </div><div class="card" id="slide-13">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 13 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_13_photo_360.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_13_photo_360.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_13_photo_360.jpg" loading="lazy" alt="Слайд 13"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">APACHE ICEBERG • СТРУКТУРА
+Apache Iceberg: дерево метаданных
+КАТАЛОГ
+Каталог - db.events
+v3 metadata. json
+СЛОЙ МЕТА-
+ДАННЫХ
+manifest list: snap-87. auro
+manifest mo. avro
+manifest mi. avro
+Parquet 1
+Parquet 2
+Parquet 3
+Parquet 4
+Parquet / ORC/ Avro + delete-файлы или deletion vectors (v3)
+delete / DV
+Каталог
+Хранит указатель на текущий metadata.json; комит
+- атомарная замена указателя
+metadata.json
+Схема, спецификация партиций, список снимкови
+текущий снимок
+Manifest list
+Один на снимок перечень манифестов со сводкой.
+по партициям
+Manifest
+Пути и файлам, значения партиций, число строн!
+min/тах по столбцам
+слой
+ДАННЫХ
+абличные уровни над дать-озерами Лекция б</pre></details>
+            </div><div class="card" id="slide-14">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 14 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_14_photo_361.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_14_photo_361.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_14_photo_361.jpg" loading="lazy" alt="Слайд 14"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">APACHE ICEBERG • сНИМКИ и ПАРТИЦИИ
+Iceberg: снимки и скрытое партиционирование
+Снимки неизменяемы и разделяют файлы
+S1
+Скрытое партиционирование
+S2
+S3
+INSERT
+INSERT
+DELETE
+E1
+CREATE TABLE evente
+10 BIGINE, eVENT DE PIVESTAMP, DACA STRIND)
+USING icebetg
+PARTITIONED BT (days levent _(e)):
+SELECT count (*) FROM evenita
+WHERE event _te sa &quot;2020-11-01
+звони отсоваттся 3
+E2
+13
+t4
+Новый снимок ссылается на старые файлы и добавляетновые. DELETE
+в S3 переписал f1 в f4, но f1 хранится для time travel i: 51-S2 до
+expire_snapshots.
+Эволюция партиционирования
+months (event_ts)
+days (avant to)
+Старые данные остаются в прежней схеме разбиения, ноные пишутся!
+В НОВОй - безперезаписи
+табличные уровни над дата-озерами Ленция в</pre></details>
+            </div><div class="card" id="slide-15">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 15 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_15_photo_362.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_15_photo_362.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_15_photo_362.jpg" loading="lazy" alt="Слайд 15"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ACHE ICEBERG • ВОЗМОЖНОСТИ
+pache Iceberg: ключевые характеристики
+• a
+Эволюция схемы
+Изменение столбцов без
+перезаписи файлов данных
+Гибкое
+партиционирование
+Разбиение не зависит от
+физической структуры
+каталогов
+ACID-транзакции
+Безопасные изменения в
+многопользовательской
+среде
+Изоляция снимков
+Каждая операция — новый
+снимок, параллельная
+работа без конфликтов
+Масштабируемые
+метаданные
+Статистика в манифестах
+ускоряетпланирование
+запросов
+Много движков
+Spark, Flink, Trino, Presto,
+Snowflake работаютс одной
+таблицей
+Табличные уровни над детв-озирами. Лекция б
+Time travel
+Запросы историческим
+версиям для аудита и
+восстановления
+Скрытое
+партиционирование
+Движок сам отсекает
+разделы, безручного
+управления.</pre></details>
+            </div><div class="card" id="slide-16">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 16 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_16_photo_363.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_16_photo_363.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_16_photo_363.jpg" loading="lazy" alt="Слайд 16"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">АРАСНЕ ICEBERG • ОЦЕНКА
+Apache Iceberg: преимущества и недостатки
+Преимущества
+/ Масштабируемость — миллиарды записей и петабайты
+данных
+/ Надёжность — ACID и изоляция снимков при
+параллельной работе
+/ Гибкость - эволюция схемы и партиционирования
+/ Производительность — отсечение разделови файлов по
+статистике
+/ Интеграция - один формат для многих движков
+/ Контроль версий - time travel, откат, ветки и теги
+Недостатки
+× Сложность — нужао настроить каталог и регулярное
+обслуживание таблиц,
+X Накладные расходы - версионирование и метаданные
+избыточны, если функции не нужны
+Х Экосистема — исходно считалась «не зрелой», к 2025 г. -
+одна из самых широких, но поддержка иЗ ещё
+выравнивается
+• Совместимость - полная поддержка требует свених
+версий движков
+таблиинне уболін калать отелй Пант</pre></details>
+            </div><div class="card" id="slide-17">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 17 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_17_photo_364.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_17_photo_364.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_17_photo_364.jpg" loading="lazy" alt="Слайд 17"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">БЛОКІ АСІД ПОВЕРХ ОБЪЕКТНОГО КРАНЕНИЯ
+Apache Hudi
+2016
+создан в Uber: в Apache c
+2019
+COW/MOR
+два типо таблиц под
+чтение или запись
+1.0
+докабрь 2024: LM-
+(тоймлейн, пторичиме</pre></details>
+            </div><div class="card" id="slide-18">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 18 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_18_photo_365.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_18_photo_365.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_18_photo_365.jpg" loading="lazy" alt="Слайд 18"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">• HUDI • ТИПЫ ТАБЛИЦ
+di: Copy-on-Write n Merge-on-Read
+opy-on-Write
+OW • оптимизирован для
+тения
+base v1
+Parquet
+UPDATE: файл
+переписывается
+целиком
+→
+base v2
+Parquet
+ча удалит
+cleaner
+Merge-on-Read
+MOR • оптимизирован для
+записи
+base
+Parquet
+UPDATE → дописывается лог
+log 1
+Avra
+log 2
+Avra
+компакция
+base v2
+Parquet
+Base file — столбцовый файл
+(Parquet)
+File group — все версии файла с
+одним ID
+Табличные уровни над дата-озерами- Лекция 8
+File slice - базовый файл + его
+логи
++ быстрое чтение
+- дорогая запись
++ быстрая запись
+- чтение сливает логи
+Log file - строковые измота.
+(Auro)</pre></details>
+            </div><div class="card" id="slide-19">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 19 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_19_photo_366.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_19_photo_366.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_19_photo_366.jpg" loading="lazy" alt="Слайд 19"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">APACHE HUDI - ВОЗМОЖНОСТИ
+Apache Hudi: ключевые характеристики
+Upsert u delete
+Исправление, обновление и
+удаление записей по ключу
+Инкрементальность
+Читаются только новые и
+изменённые записи
+Индексирование
+Ключ записи → файл: быстрый
+поиск при обновлениях
+Снимки и time travel
+Запросы к состоянию на
+заданный момент времени
+Компакция и очистка
+Слияние мелких файлов,
+удаление старых версий
+Интеграция
+Spark, Flink, Hive, Presto n Trino
+Табличные уровни над дота озервин Лекция: в
+ACD-транзакции
+Согласованность при
+одновременной записи и
+чтении
+COW H MOR
+Оптимизация под чтение или
+под запись
+Bulk insert
+Высокая пропуская
+способность при начальной
+загрузке</pre></details>
+            </div><div class="card" id="slide-20">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 20 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_20_photo_367.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_20_photo_367.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_20_photo_367.jpg" loading="lazy" alt="Слайд 20"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">АРАСНЕ HUDI • ОЦЕНКА
+Apache Hudi: преимущества и недостатки
+Преимущества
+/ Изменяющиеся данные — upsert и delete прямо в озере
+У Низкая задержка — near real-time за счёт
+инкрементальных обновлений
+у Масштабируемость - индексы, компакция и партиции
+для петабайтов
+/ Согласованность - ACID и изоляция снимков
+У Экономичность — компакция и очистка сокращают объём
+хранения
+/ Гибкость — COW или MOR под конкретную нагрузку
+/ Интеграция — встраивается в конвейеры на Spark и Flink
+Недостатки
+* Сложная настройка - много параметров индекси.
+компакция, очистка
+* Ориентация на Spark - СдРУгми дом нак опыткр
+X Накладные расходы - версионирование при частых
+обновленияхи удалениях
+* Дублирование данных — старые версии файлов и логи до
+очистки увеличиваютобъем
+* Экосистема — меньше нативных интеграций, чем у Delta
+и Iceberg
+табличные уровни над дать-озерами. Ленциа в</pre></details>
+            </div><div class="card" id="slide-21">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 21 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_21_photo_368.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_21_photo_368.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_21_photo_368.jpg" loading="lazy" alt="Слайд 21"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DELTA LAKE - ICEBERG - HUDI
+Сравнение табличных форматов
+Проискождение
+Метаданные
+Изменение строж
+Партиционирование
+Time travel
+Движки
+Сильная сторона
+Delta Lake
+Databricks, 2019
+журнал JSON-коммитов + checkpoint
+COW + deletion vectors
+Hive-style, liquid dustering
+VERSION/ TIMESTAMP AS OF
+Spark, Databricks; Trino, Flink -
+коннекторы
+экосистема Spark, batch + stream
+Apache Iceberg
+Netlis, 2017
+metadatajson → manifest list →
+manifests
+COW или MOR (delete-файлы, DV Bv3)
+скрытое, может эволюционировать
+FOR VERSION / TIMESTAMP AS OF, ветки
+и теи
+Spark, Flink, Trino, Snowflake, BigQuery,
+Athena
+независимость от движка, огромные
+таблицы
+ApacheHudi
+Uber, 2016
+теймлайн действий • metadats tele
+COW илИ МО (логи + компанция)
+as of.instant инкрементальния, запрос
+Spark, Flink, Hove, Presto, Trine
+upsert. CDC, nest teal-time
+Табличные уровни над дата-озерами. Лекциа 8</pre></details>
+            </div><div class="card" id="slide-22">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 22 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_22_photo_369.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_22_photo_369.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_22_photo_369.jpg" loading="lazy" alt="Слайд 22"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">СЦЕНАРИИ ПРИМЕНЕНИЯ
+Как выбрать формат
+ЕСЛИ...
+• основная платформа - Spark или:
+Data bricks
+• нужны единые batch-и
+streaming-таблицы
+• важны MERGE, DELETE и time
+travel из коробки
+Delta Lake
+ЕСЛИ..
+• к данным обращаются разные
+движки
+• огромные аналитические
+таблицы
+• меняются схема и
+партиционирование
+→ Apache Iceberg
+ЕСЛИ..
+• частые upsert и удаления по
+ключу
+• СДС из ОТР-баз данных
+• инкрементальные конвейеры
+near real-time
+→ Apache Hudi
+Выбор не навсегда. UniForm и Apache XTable переводят метаданные между форматами без копирования данных,
+общие каталоги (Unity Catalog, Apache Polaris) обслуживают разные движки.
+Табличные уровни над дать-озерами Лекция 8</pre></details>
+            </div><div class="card" id="slide-23">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 23 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_23_photo_370.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_23_photo_370.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_23_photo_370.jpg" loading="lazy" alt="Слайд 23"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">БЛОК 2
+Метаданные, снапшоты, time
+travel, вакуумирование и
+компакция
+Снапшот
+состояние таблицы без
+копии данных
+AS OF
+запрос к прошлой версии
+таблицы
+VACUUM
+очистка неиспользуемых
+файлов и уплотнение
+обграми Лекція в</pre></details>
+            </div><div class="card" id="slide-24">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 24 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_24_photo_371.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_24_photo_371.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_24_photo_371.jpg" loading="lazy" alt="Слайд 24"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">КАК СВЯЗАНЫ СНАПШОТЫ, TIME TRAVEL И ОЧИСТКА
+Жизненный цикл версий таблицы
+Запись
+(коммит)
+Новый
+Компакция
+файлов
+Версии
+таблицы
+Онно
+time travel
+Вакуум:
+удаление файлов
+Истечение
+снапшотов
+табличные уровни над длта-опероми Лечши в
+Снапшот
+Мгновенный снизом состояния безтолной ковы
+ДАННЫХ: HOFS, СУЕД, вистувльние мошины,
+табличные форматы
+Time Travel
+Запроси восстановление длиных, которые бели
+перезописаны или удалены (Snowfiske, BOeri
+Deita, (ceberg, Hudi)
+Вакуумирование и компакция
+Очистко «мусора» и уплотнение: место
+оснобондается, ветуальные даиниеня таскотря</pre></details>
+            </div><div class="card" id="slide-25">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 25 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_25_photo_372.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_25_photo_372.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_25_photo_372.jpg" loading="lazy" alt="Слайд 25"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ПРИНЦИП И ПРИМЕР HOFS
+Снапшоты
+Снапшот фиксирует мгновенное состояние хранимых
+объектов, не создавая их полную и независимую копию.
+Целостное резервное копирование
+Бэкап снимается с зафиксированного снапшота - без
+блокировки изменения данных
+Защита от ошибок и аварий
+Откатк зафиксированному рабочему состоянию после
+ошибки пользователя или сбоя
+hafs disadmin -allowsnapshot/data
+hdis dis -createsnapshot /data 31
+hdfs dis -15/data/.snapshot/s1
+Табличнає уровни над дата-озерами Лекція с)
+Снапшот HDFS: блоки не копируются
+/date : текущее состояние
+/data/. snapshot/as
+81
+84 - новый
+После изменения файла живой каталог ссылается на новый блок 84, з
+снапшот - по-прежнему на В3. Снимок создаётск мгновенно
+независимо от размера поддерева: фиксируются список блокови
+размеры файлов.</pre></details>
+            </div><div class="card" id="slide-26">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 26 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_26_photo_373.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_26_photo_373.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_26_photo_373.jpg" loading="lazy" alt="Слайд 26"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ЗАПРОСЫ К ПРОШЛЫМ ВЕРСИЯМ ДАННЫХ
+Time Travel
+SELECT _ VERSION AS OF 3
+сейчас
+Google BigQuery: встроенная функция, окно — до 7 дней. Каждая запись
+(вставка, обновление, удаление) создаёт новую версию, предыдущая
+сохраняется.
+Восстановление после случайного удаления
+Анализ: как данные выглядели в прошлом
+Откат некорректных UPDATE и DELETE
+Табличные уровни над дата озерами Лекция оз
+Google Bigguiry
+SELECT • FROM @hop.ordets
+FOR SYSTEM_FINE AS OR
+TIMESTAMP_SUB (CURREIT ETHERTANPO.
+INTERVAL 11008) /
+Dolca take tipark ch
+SELECT • FROM orders VERSTON AB OF SI
+RESTORE TABLE OrderE TO VERIZON AS OE SI
+Apache Iceberg (erine)
+SELECT • PRON OrderE
+FOR SIKERTAMP AS OF
+TIMESTAMP 12026-21-01 10:00:00 U30*:
+Apache Hull)
+spark, road. format (&quot;hudi &quot;)
+- option (&quot;as. of, Inatant&quot;,
+Load (path)
+2026-11-01 10:00:00-)</pre></details>
+            </div><div class="card" id="slide-27">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 27 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_27_photo_374.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_27_photo_374.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_27_photo_374.jpg" loading="lazy" alt="Слайд 27"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">НА ПРИМЕРЕ VACUUM B POSTGRESQL
+Вакуумирование: классический подход СУБД
+До очистки
+После VACUUM
+После VACUUM FULL
+мертвые кортежи занимают место
+живые кортежи
+мертвые кортежи
+Что делает
+находит «мёртвые кортежи»
+помечает их блоки как свободные
+переносит актуальные данные и
+обрезает конец
+место помечено свободным, размер
+файла прежний
+свободное место.
+к Два режима
+VACUUM - лёгкий: только помечает
+место для повторного использования
+VACUUM FULL - перестраивает
+таблицу, жестко уплотная данные
+данные уплотначы, флял укорочен
+Стратегия и инструменты
+Адаптивная периодичность, лишит
+длительности, мониторинг - мне
+возможны блокировки и откат системы
+Табличные уровни над дета-озерами: Лекция о</pre></details>
+            </div><div class="card" id="slide-28">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 28 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_28_photo_375.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_28_photo_375.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_28_photo_375.jpg" loading="lazy" alt="Слайд 28"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ОБСЛУЖИВАНИЕ ТАБЛИЧНЫХ ФОРМАТОВ
+Компакция и очистка в lakehouse-таблицах
+компакция
+Проблема мелких файлов: потоковая запись и частые комменты порождают
+тысячи маленьких файлов - растут метаданные и число открытий файлов
+Компакция перепи сы вает их в крупные, очистка физически удалиет файли,
+на которые не ссылается ни одна сохраняемая версия.
+много мелких файлов
+Формат
+Delta Lake
+Apacheiceberg
+Apache Hudi
+нескольно крупных
+Компакция
+OPTIMIZE (ZORDER BY -1
+rewrite data files
+rewrite manifests
+compaction (MOR)
+clustering
+Удаление старых версий
+VACUUM
+expire_snapshots
+renove_orphan_files
+cleanes
+архивирование таймлайна
+По умолчанию
+фалеї старци 7 днв историх журния
+- 30 дной
+очники старше 5 дивй, «осети!
+старше 3 дней
+хранятся последние 10 коммитов
+После очистки time travel удалённым версиям невозможен — срок хранения выбираютпод зудитя длительность запросов!
+табличные уровни над дата-озерами. Пекших о</pre></details>
+            </div><div class="card" id="slide-29">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 29 из 29</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_29_photo_376.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_29_photo_376.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_29_photo_376.jpg" loading="lazy" alt="Слайд 29"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">БЛОК 3
+Эволюция схем и разделение
+prod/dev пространств
+v1 → v2
+схема меняется без
+перезаписи файлов
+DEV
+окружение разреботчике:
+изменения и проверки
+PROD
+пользователей
+табличные уровни над дата-озерами: Леканя в</pre></details>
+            </div></div>
+  </div>
+  <script>
+    const SLIDES = [{"idx": 1, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_01_photo_348.jpg", "ocr": "ТЕХНОЛОГИИБОЛЬШИХ ДАННЫХ ЛЕКЦИЯ В\nТабличные уровни над\nдата-озерами\nДвижки запросов\nSpork Flirk - Trino: Snosfisle\nКаталог\nHove hiletastore-Glut:Polura Urite\nТабличный формат\nDelta Lake • Apache Iceberg • Apache Hudi\nсхем обмен данными\nACID транза\nФайлы дайных\nParqt- CRC-AME\nОбъектков хранилище\n53• ADLS• GOS HE"}, {"idx": 2, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_02_photo_349.jpg", "ocr": "ТАБЛИЧНЫЕ УРОВНИ НАД ДАТА-ОЗЕРАМИ\nПлан лекции\n01\n02\nACID поверх\nобъектного\nхранения\nDelta Lake, Apache\nIceberg. Apache Hudi;\nсравнение и выбор\nформата\nМетаданные,\nснапшоты и time\ntravel\nВакуумирование,\nком пакция и\nобслуживание таблиц\nтабличные уровни над дата-оз ерами Пенция б\n03\nЭволюция схем\nИзменение структуры\nтаблиц и разделение\nprod/dev пространств\n04\nData sharing\nОткрытые пратомоли\nобмена и открытие\nформаты метаданно"}, {"idx": 3, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_03_photo_350.jpg", "ocr": "ПРОБЛЕМА И РЕШЕНИЕ\nЗачем озеру данных табличный уровень\nОзеро данных - это просто файлы\n* Нет атомарности: читатель видит недописанные\nфайлы\n* Нет построчных UPDATE, DELETE и MERGE\n× Схема не контролируется — «дрейф» форматов\nХ Медленный листинг тысяч каталогов и файлов\nХ Мелкие файлы замедляют чтение\nX Нет истории версий и отката\nТабличный уровень добавляет\nУ ACID-транзакции и изолизих снимков\n/ Построчные изменения: UPDATE, DELETE, MENCE\n• Применение и эволюцие севн!\n/ Статистика в метаданных и пропуск файлов\nу Ком панция и обслужиначие табли\n• Версии, тіте trvel отит\nТобличные уровни кад дита атерами Лекон \""}, {"idx": 4, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_04_photo_351.jpg", "ocr": "СЛОЙ АРХИТЕКТУРЫ\nАрхитектура Lakehouse: где живёт табличный уровень\nПотребители\nДвижки\nбо Каталог\nТабличный формат\n• Файлы данных\nВі-отчеты\nSOl.-вналитика\nME. 4 Data Science\nПрикопано\nSpark\nFlink\nTrino\nPresto: Dremio\nSrakise\nDudite\nHive Metastore\nANS Glue\nUnity Catalog\nPosche Polaris\nProject Nesse\nDelta Laice\nApache Icebers\nApache Hudi\nParquet\nORC\nAvro\nстолбцовые и строковые форматы фойлов\nОбъектноехранилище Amazon S3\nAzure ADLS\nGoogle Gos\nHOFS\nLakehouse - гибкость и дешёвое хранение озера данных + надежность и управляемость хранилишх данные\nТабличные уровни над дата-отершим Лекция 0)"}, {"idx": 5, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_05_photo_352.jpg", "ocr": "DELTA LAKE ARACHE ICEBERG APACHE HUDI\nТри открытых табличных формата\nты управления мест\nba due ACC\nDelta Lake\nDamonds 2019\nApache Iceberg\nMedia: 2007 Posde call\nЖурнал транзакций поверх\nфайлов Parquet\n~ ACID nosen Parquet\n~ Sepcan in time travel\nV Едикая панеткаям потоковак\nобработа\nНеизменяемые снизних\nдерево метаданны\nV Meraza\nV Быстро\nApache Hudi"}, {"idx": 6, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_06_photo_353.jpg", "ocr": "ОПТИМИСТИЧНАЯ КОНКУРЕНЦИЯ\nКак достигается ACID поверх объектного хранилища\nЧтение версии\nПисатель читает текущую\nверсию таблицы N\nЗапись файлов\nНовые файлы данных\nпишутся «в сторонев и\nпока невидимы\nАтомарный коммит\nПубликуется версия Nº1 -\nодной атомарной\nоперацией\nПроверка конфликта\nЕсли Nº1 уне занка -\nпроверить пересечение в\nповторить\nL\nФайлы неизменяемы\nИзменение - новые файлы + новая\nверсия метаданных. Старые файлы\nнужны прошлым снимкам.\nАтомарная фиксация\nput-if-absent в 53, атомарное\nпереименование в HDFS, CAS в каталоге\n(Hive, Glue, REST).\nИзоляция снимков\nЧитатель видит только целиком\nзафиксированную версию - викаких\n«половиня тран мкций!\nтабличные уровни над дата-сограши Лекция 6)"}, {"idx": 7, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_07_photo_354.jpg", "ocr": "БЛОК 1 АСІВ ПОВЕРХ ОБЪЕКТНОГО ХРАНЕНИЯ\nDelta Lake\n2019\nоткрыт компанией\nDatabrides; проект Linus\nFoundation\nParquet\n• журнал тра\n_delta_Jog\n4.x\n(pache Spat 4)"}, {"idx": 8, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_08_photo_355.jpg", "ocr": "DELTA LAKE • СТРУКТУРА\nDelta Lake: структура таблицы\nКаталог таблицы в объектном хранилище\nmytable/\ndelta_1og/\n000000000000000000003son\n00000000000000000001.j5on\n00000000000000000010.checkpoint.parquet\n00000000000000000011.j30n\nlast\n_checkpoint\ndate=2026-11-01/\npart-00000---C000.snappy.parquet\npart-00001-_-c000.snappy-pacquet\ndate=2026-11-02/\npart-00000---c000 snappy-parquet\nЖурнал транзакций\nКаждое изменение - иставка, обиовление, паление,\nсмена схемы - отельный ISON-коминт\nФайлы Parquet\nФактические данные. Транзакция добавиветновые файлы.\nстарые помечаются удалёнными\nКонтрольные точки\nКаждые 10 коммитов состояние журнала сворачивится а\nParquet-checkpoint\nФайлы по каталогам\nПартиции (date--). Журнал знает, какие файлы входяти!\nкаждую версию\n• файлы данных\nжурналтранзакций\n• checkpointi\nТабличные уровни над дата-озерами Лекция о"}, {"idx": 9, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_09_photo_356.jpg", "ocr": "DELTA LAKE • ЖУРНАЛ ТРАНЗАКЦИЙ\nDelta Lake: как журнал собирает версию таблицы\nvO\nv2\nISON\nV3\nUSON\nISON\nv4\nVS\nV6\nISON\nISON\nv8\nISON\nv9\nUSON\n410\nISON\nv11\nISON\ntheckpeint\nСостояние версии 11 = последний checkpoint (v10) + коммиты после него (v11). Читать весь журнал с v0 не нужно; checkpoint\nпишется каждые 10 коммитов.\nПример: три коммита\nVO - INSERT\nV1 - INSERT\nV2: UPDATE\nДействия внутри коммита\nadd A. parquet\nadd B. parquet\n→ add C. parquet\nadd\nremove A. parquet\nadd A2. parquet\nфайл добавлен в таблицу\nrenova\nфайл логически удалён\nnet abata\nсхема, партиции, свойства\nВерсия 2 = (В, С, А2)\nA parquet остаётся на диске до VACUUM H\nдля time travel A VO-1\nprotocol\nверсия протоколан фуніми!\nconnitinto\nкто, когда, какая операция\nТабличные уровни над дета озерами пекша в"}, {"idx": 10, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_10_photo_357.jpg", "ocr": "DELTA LAKE • ВОЗМОЖНОСТИ\nDelta Lake: ключевые характеристики\n8\nACID-транзакции\nНадёжная запись даже при\nодновременном чтении и\nзаписи\nМасштабируемые\nметаданные\nЖурнал управляет\nтаблицами из миллионови\nмиллиардов файлов\nTime travel\nДоступ к прошлым версиям\nдля аудита, отладки и\nвосстановления\nПрименение и эволюция\nсхемы\nПроверка схемы при\nзаписи, контролируемое\nдобавление столбцов\nBatch + streaming\nПакетные и потоковые\nданные - в одной таблице\nИстория изменений\nDESCRIBE HISTORY: кто,\nкогда и какой операцией\nменял данные\nТабличные уровни над дета-озерами - Лекция 8\nВерсионирование\nКаждая вставка,\nобновление или удаление\nсоздаёт новую версию\nDELETE, UPDATE, MERGE\nПострочные операци\nнативно — то, что сложно в\nобычном озере"}, {"idx": 11, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_11_photo_358.jpg", "ocr": "ELTA LAKE • ОЦЕНКА\nJelta Lake: преимущества и недостатки\nПреимущества\n/ Надёжность данных — гарантии согласованности для\nсложных конвейеров\n/ Простые UPDATE / DELETE / MERGE - благодаря ACID-\nтранзакциям\n/ Time travel и откат — аудит, отладка, соответствие\nполитикам\n/ Производительность - журнал, checkpoints и статистика\nфайлов\n/ Единая архитектура — batch и streaminge одной таблице\n/ Open source - широкое сообщество, тесная интеграция со\nSpark\nНедостатки\nХ Тесная связь со Spark - лучший опыт - в Spark; Presto,\nTrino, Hive работают через коннекторы\n. Уже нативная экосистема - меньше инструментов, чему\nIceberg; смягчают Delta Kernel, delta-rs, UniForm\n× Риск привязки к поставщику — часть оптимизаций\nдоступна прежде всего в Databricks\n× Мелкиефайлы — накладные расходы на журнал и\nмножество маленьких файлов\nтабличные уровни над дата-озерами Ленциа о"}, {"idx": 12, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_12_photo_359.jpg", "ocr": "БЛОК1 АСІР ПОВЕРХОБЬЕКТНОГО ХРАНЕНИЯ\nApache Iceberg\n2017\nсоздан в Netflix: передан в\nApache в 2018\n2020\nпроект верхнего уровня\nApache\nV3\nспецификация 2025.\ndeletion vectors, tow\nlineage, VARIANT"}, {"idx": 13, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_13_photo_360.jpg", "ocr": "APACHE ICEBERG • СТРУКТУРА\nApache Iceberg: дерево метаданных\nКАТАЛОГ\nКаталог - db.events\nv3 metadata. json\nСЛОЙ МЕТА-\nДАННЫХ\nmanifest list: snap-87. auro\nmanifest mo. avro\nmanifest mi. avro\nParquet 1\nParquet 2\nParquet 3\nParquet 4\nParquet / ORC/ Avro + delete-файлы или deletion vectors (v3)\ndelete / DV\nКаталог\nХранит указатель на текущий metadata.json; комит\n- атомарная замена указателя\nmetadata.json\nСхема, спецификация партиций, список снимкови\nтекущий снимок\nManifest list\nОдин на снимок перечень манифестов со сводкой.\nпо партициям\nManifest\nПути и файлам, значения партиций, число строн!\nmin/тах по столбцам\nслой\nДАННЫХ\nабличные уровни над дать-озерами Лекция б"}, {"idx": 14, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_14_photo_361.jpg", "ocr": "APACHE ICEBERG • сНИМКИ и ПАРТИЦИИ\nIceberg: снимки и скрытое партиционирование\nСнимки неизменяемы и разделяют файлы\nS1\nСкрытое партиционирование\nS2\nS3\nINSERT\nINSERT\nDELETE\nE1\nCREATE TABLE evente\n10 BIGINE, eVENT DE PIVESTAMP, DACA STRIND)\nUSING icebetg\nPARTITIONED BT (days levent _(e)):\nSELECT count (*) FROM evenita\nWHERE event _te sa \"2020-11-01\nзвони отсоваттся 3\nE2\n13\nt4\nНовый снимок ссылается на старые файлы и добавляетновые. DELETE\nв S3 переписал f1 в f4, но f1 хранится для time travel i: 51-S2 до\nexpire_snapshots.\nЭволюция партиционирования\nmonths (event_ts)\ndays (avant to)\nСтарые данные остаются в прежней схеме разбиения, ноные пишутся!\nВ НОВОй - безперезаписи\nтабличные уровни над дата-озерами Ленция в"}, {"idx": 15, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_15_photo_362.jpg", "ocr": "ACHE ICEBERG • ВОЗМОЖНОСТИ\npache Iceberg: ключевые характеристики\n• a\nЭволюция схемы\nИзменение столбцов без\nперезаписи файлов данных\nГибкое\nпартиционирование\nРазбиение не зависит от\nфизической структуры\nкаталогов\nACID-транзакции\nБезопасные изменения в\nмногопользовательской\nсреде\nИзоляция снимков\nКаждая операция — новый\nснимок, параллельная\nработа без конфликтов\nМасштабируемые\nметаданные\nСтатистика в манифестах\nускоряетпланирование\nзапросов\nМного движков\nSpark, Flink, Trino, Presto,\nSnowflake работаютс одной\nтаблицей\nТабличные уровни над детв-озирами. Лекция б\nTime travel\nЗапросы историческим\nверсиям для аудита и\nвосстановления\nСкрытое\nпартиционирование\nДвижок сам отсекает\nразделы, безручного\nуправления."}, {"idx": 16, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_16_photo_363.jpg", "ocr": "АРАСНЕ ICEBERG • ОЦЕНКА\nApache Iceberg: преимущества и недостатки\nПреимущества\n/ Масштабируемость — миллиарды записей и петабайты\nданных\n/ Надёжность — ACID и изоляция снимков при\nпараллельной работе\n/ Гибкость - эволюция схемы и партиционирования\n/ Производительность — отсечение разделови файлов по\nстатистике\n/ Интеграция - один формат для многих движков\n/ Контроль версий - time travel, откат, ветки и теги\nНедостатки\n× Сложность — нужао настроить каталог и регулярное\nобслуживание таблиц,\nX Накладные расходы - версионирование и метаданные\nизбыточны, если функции не нужны\nХ Экосистема — исходно считалась «не зрелой», к 2025 г. -\nодна из самых широких, но поддержка иЗ ещё\nвыравнивается\n• Совместимость - полная поддержка требует свених\nверсий движков\nтаблиинне уболін калать отелй Пант"}, {"idx": 17, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_17_photo_364.jpg", "ocr": "БЛОКІ АСІД ПОВЕРХ ОБЪЕКТНОГО КРАНЕНИЯ\nApache Hudi\n2016\nсоздан в Uber: в Apache c\n2019\nCOW/MOR\nдва типо таблиц под\nчтение или запись\n1.0\nдокабрь 2024: LM-\n(тоймлейн, пторичиме"}, {"idx": 18, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_18_photo_365.jpg", "ocr": "• HUDI • ТИПЫ ТАБЛИЦ\ndi: Copy-on-Write n Merge-on-Read\nopy-on-Write\nOW • оптимизирован для\nтения\nbase v1\nParquet\nUPDATE: файл\nпереписывается\nцеликом\n→\nbase v2\nParquet\nча удалит\ncleaner\nMerge-on-Read\nMOR • оптимизирован для\nзаписи\nbase\nParquet\nUPDATE → дописывается лог\nlog 1\nAvra\nlog 2\nAvra\nкомпакция\nbase v2\nParquet\nBase file — столбцовый файл\n(Parquet)\nFile group — все версии файла с\nодним ID\nТабличные уровни над дата-озерами- Лекция 8\nFile slice - базовый файл + его\nлоги\n+ быстрое чтение\n- дорогая запись\n+ быстрая запись\n- чтение сливает логи\nLog file - строковые измота.\n(Auro)"}, {"idx": 19, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_19_photo_366.jpg", "ocr": "APACHE HUDI - ВОЗМОЖНОСТИ\nApache Hudi: ключевые характеристики\nUpsert u delete\nИсправление, обновление и\nудаление записей по ключу\nИнкрементальность\nЧитаются только новые и\nизменённые записи\nИндексирование\nКлюч записи → файл: быстрый\nпоиск при обновлениях\nСнимки и time travel\nЗапросы к состоянию на\nзаданный момент времени\nКомпакция и очистка\nСлияние мелких файлов,\nудаление старых версий\nИнтеграция\nSpark, Flink, Hive, Presto n Trino\nТабличные уровни над дота озервин Лекция: в\nACD-транзакции\nСогласованность при\nодновременной записи и\nчтении\nCOW H MOR\nОптимизация под чтение или\nпод запись\nBulk insert\nВысокая пропуская\nспособность при начальной\nзагрузке"}, {"idx": 20, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_20_photo_367.jpg", "ocr": "АРАСНЕ HUDI • ОЦЕНКА\nApache Hudi: преимущества и недостатки\nПреимущества\n/ Изменяющиеся данные — upsert и delete прямо в озере\nУ Низкая задержка — near real-time за счёт\nинкрементальных обновлений\nу Масштабируемость - индексы, компакция и партиции\nдля петабайтов\n/ Согласованность - ACID и изоляция снимков\nУ Экономичность — компакция и очистка сокращают объём\nхранения\n/ Гибкость — COW или MOR под конкретную нагрузку\n/ Интеграция — встраивается в конвейеры на Spark и Flink\nНедостатки\n* Сложная настройка - много параметров индекси.\nкомпакция, очистка\n* Ориентация на Spark - СдРУгми дом нак опыткр\nX Накладные расходы - версионирование при частых\nобновленияхи удалениях\n* Дублирование данных — старые версии файлов и логи до\nочистки увеличиваютобъем\n* Экосистема — меньше нативных интеграций, чем у Delta\nи Iceberg\nтабличные уровни над дать-озерами. Ленциа в"}, {"idx": 21, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_21_photo_368.jpg", "ocr": "DELTA LAKE - ICEBERG - HUDI\nСравнение табличных форматов\nПроискождение\nМетаданные\nИзменение строж\nПартиционирование\nTime travel\nДвижки\nСильная сторона\nDelta Lake\nDatabricks, 2019\nжурнал JSON-коммитов + checkpoint\nCOW + deletion vectors\nHive-style, liquid dustering\nVERSION/ TIMESTAMP AS OF\nSpark, Databricks; Trino, Flink -\nконнекторы\nэкосистема Spark, batch + stream\nApache Iceberg\nNetlis, 2017\nmetadatajson → manifest list →\nmanifests\nCOW или MOR (delete-файлы, DV Bv3)\nскрытое, может эволюционировать\nFOR VERSION / TIMESTAMP AS OF, ветки\nи теи\nSpark, Flink, Trino, Snowflake, BigQuery,\nAthena\nнезависимость от движка, огромные\nтаблицы\nApacheHudi\nUber, 2016\nтеймлайн действий • metadats tele\nCOW илИ МО (логи + компанция)\nas of.instant инкрементальния, запрос\nSpark, Flink, Hove, Presto, Trine\nupsert. CDC, nest teal-time\nТабличные уровни над дата-озерами. Лекциа 8"}, {"idx": 22, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_22_photo_369.jpg", "ocr": "СЦЕНАРИИ ПРИМЕНЕНИЯ\nКак выбрать формат\nЕСЛИ...\n• основная платформа - Spark или:\nData bricks\n• нужны единые batch-и\nstreaming-таблицы\n• важны MERGE, DELETE и time\ntravel из коробки\nDelta Lake\nЕСЛИ..\n• к данным обращаются разные\nдвижки\n• огромные аналитические\nтаблицы\n• меняются схема и\nпартиционирование\n→ Apache Iceberg\nЕСЛИ..\n• частые upsert и удаления по\nключу\n• СДС из ОТР-баз данных\n• инкрементальные конвейеры\nnear real-time\n→ Apache Hudi\nВыбор не навсегда. UniForm и Apache XTable переводят метаданные между форматами без копирования данных,\nобщие каталоги (Unity Catalog, Apache Polaris) обслуживают разные движки.\nТабличные уровни над дать-озерами Лекция 8"}, {"idx": 23, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_23_photo_370.jpg", "ocr": "БЛОК 2\nМетаданные, снапшоты, time\ntravel, вакуумирование и\nкомпакция\nСнапшот\nсостояние таблицы без\nкопии данных\nAS OF\nзапрос к прошлой версии\nтаблицы\nVACUUM\nочистка неиспользуемых\nфайлов и уплотнение\nобграми Лекція в"}, {"idx": 24, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_24_photo_371.jpg", "ocr": "КАК СВЯЗАНЫ СНАПШОТЫ, TIME TRAVEL И ОЧИСТКА\nЖизненный цикл версий таблицы\nЗапись\n(коммит)\nНовый\nКомпакция\nфайлов\nВерсии\nтаблицы\nОнно\ntime travel\nВакуум:\nудаление файлов\nИстечение\nснапшотов\nтабличные уровни над длта-опероми Лечши в\nСнапшот\nМгновенный снизом состояния безтолной ковы\nДАННЫХ: HOFS, СУЕД, вистувльние мошины,\nтабличные форматы\nTime Travel\nЗапроси восстановление длиных, которые бели\nперезописаны или удалены (Snowfiske, BOeri\nDeita, (ceberg, Hudi)\nВакуумирование и компакция\nОчистко «мусора» и уплотнение: место\nоснобондается, ветуальные даиниеня таскотря"}, {"idx": 25, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_25_photo_372.jpg", "ocr": "ПРИНЦИП И ПРИМЕР HOFS\nСнапшоты\nСнапшот фиксирует мгновенное состояние хранимых\nобъектов, не создавая их полную и независимую копию.\nЦелостное резервное копирование\nБэкап снимается с зафиксированного снапшота - без\nблокировки изменения данных\nЗащита от ошибок и аварий\nОткатк зафиксированному рабочему состоянию после\nошибки пользователя или сбоя\nhafs disadmin -allowsnapshot/data\nhdis dis -createsnapshot /data 31\nhdfs dis -15/data/.snapshot/s1\nТабличнає уровни над дата-озерами Лекція с)\nСнапшот HDFS: блоки не копируются\n/date : текущее состояние\n/data/. snapshot/as\n81\n84 - новый\nПосле изменения файла живой каталог ссылается на новый блок 84, з\nснапшот - по-прежнему на В3. Снимок создаётск мгновенно\nнезависимо от размера поддерева: фиксируются список блокови\nразмеры файлов."}, {"idx": 26, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_26_photo_373.jpg", "ocr": "ЗАПРОСЫ К ПРОШЛЫМ ВЕРСИЯМ ДАННЫХ\nTime Travel\nSELECT _ VERSION AS OF 3\nсейчас\nGoogle BigQuery: встроенная функция, окно — до 7 дней. Каждая запись\n(вставка, обновление, удаление) создаёт новую версию, предыдущая\nсохраняется.\nВосстановление после случайного удаления\nАнализ: как данные выглядели в прошлом\nОткат некорректных UPDATE и DELETE\nТабличные уровни над дата озерами Лекция оз\nGoogle Bigguiry\nSELECT • FROM @hop.ordets\nFOR SYSTEM_FINE AS OR\nTIMESTAMP_SUB (CURREIT ETHERTANPO.\nINTERVAL 11008) /\nDolca take tipark ch\nSELECT • FROM orders VERSTON AB OF SI\nRESTORE TABLE OrderE TO VERIZON AS OE SI\nApache Iceberg (erine)\nSELECT • PRON OrderE\nFOR SIKERTAMP AS OF\nTIMESTAMP 12026-21-01 10:00:00 U30*:\nApache Hull)\nspark, road. format (\"hudi \")\n- option (\"as. of, Inatant\",\nLoad (path)\n2026-11-01 10:00:00-)"}, {"idx": 27, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_27_photo_374.jpg", "ocr": "НА ПРИМЕРЕ VACUUM B POSTGRESQL\nВакуумирование: классический подход СУБД\nДо очистки\nПосле VACUUM\nПосле VACUUM FULL\nмертвые кортежи занимают место\nживые кортежи\nмертвые кортежи\nЧто делает\nнаходит «мёртвые кортежи»\nпомечает их блоки как свободные\nпереносит актуальные данные и\nобрезает конец\nместо помечено свободным, размер\nфайла прежний\nсвободное место.\nк Два режима\nVACUUM - лёгкий: только помечает\nместо для повторного использования\nVACUUM FULL - перестраивает\nтаблицу, жестко уплотная данные\nданные уплотначы, флял укорочен\nСтратегия и инструменты\nАдаптивная периодичность, лишит\nдлительности, мониторинг - мне\nвозможны блокировки и откат системы\nТабличные уровни над дета-озерами: Лекция о"}, {"idx": 28, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_28_photo_375.jpg", "ocr": "ОБСЛУЖИВАНИЕ ТАБЛИЧНЫХ ФОРМАТОВ\nКомпакция и очистка в lakehouse-таблицах\nкомпакция\nПроблема мелких файлов: потоковая запись и частые комменты порождают\nтысячи маленьких файлов - растут метаданные и число открытий файлов\nКомпакция перепи сы вает их в крупные, очистка физически удалиет файли,\nна которые не ссылается ни одна сохраняемая версия.\nмного мелких файлов\nФормат\nDelta Lake\nApacheiceberg\nApache Hudi\nнескольно крупных\nКомпакция\nOPTIMIZE (ZORDER BY -1\nrewrite data files\nrewrite manifests\ncompaction (MOR)\nclustering\nУдаление старых версий\nVACUUM\nexpire_snapshots\nrenove_orphan_files\ncleanes\nархивирование таймлайна\nПо умолчанию\nфалеї старци 7 днв историх журния\n- 30 дной\nочники старше 5 дивй, «осети!\nстарше 3 дней\nхранятся последние 10 коммитов\nПосле очистки time travel удалённым версиям невозможен — срок хранения выбираютпод зудитя длительность запросов!\nтабличные уровни над дата-озерами. Пекших о"}, {"idx": 29, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_08_слайды_новые/слайд_29_photo_376.jpg", "ocr": "БЛОК 3\nЭволюция схем и разделение\nprod/dev пространств\nv1 → v2\nсхема меняется без\nперезаписи файлов\nDEV\nокружение разреботчике:\nизменения и проверки\nPROD\nпользователей\nтабличные уровни над дата-озерами: Леканя в"}];
+    let idx = 0, listMode = false;
+    const img = document.getElementById('cur-img'), lnk = document.getElementById('cur-link'), lbl = document.getElementById('cnt-lbl');
+    function show() {
+      if (!SLIDES.length) return;
+      img.src = SLIDES[idx].src; lnk.href = SLIDES[idx].src;
+      lbl.textContent = (idx + 1) + ' / ' + SLIDES.length;
+    }
+    document.getElementById('prev-btn').onclick = () => { idx = (idx - 1 + SLIDES.length) % SLIDES.length; show(); };
+    document.getElementById('next-btn').onclick = () => { idx = (idx + 1) % SLIDES.length; show(); };
+    document.getElementById('mode-btn').onclick = (e) => {
+      listMode = !listMode;
+      document.getElementById('single-view').style.display = listMode ? 'none' : 'block';
+      document.getElementById('list-view').style.display = listMode ? 'block' : 'none';
+      e.target.textContent = listMode ? 'Режим по 1 слайду' : 'Показать все лентой';
+    };
+    document.addEventListener('keydown', (e) => {
+      if (listMode) return;
+      if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+      if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+    });
+    show();
+    if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Оригинальный документ вопросов Коллоквиума №1 по Большим данным</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📘 Оригинальная методичка кафедры (полный текст)</span>
+      <div style="display:flex;gap:8px;">
+        <a class="btn" href="../01_Большие_данные_Новиков/01_Вопросы_коллоквиумов_и_экзамена/Колоквиум_1_оригинал.docx" download>⬇️ Скачать оригинал (.docx)</a>
+        <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+      </div>
+    </div>
+    <div class="card">
+      <h1>Оригинальный документ вопросов Коллоквиума №1 по Большим данным</h1>
+      
+      <p>Особенности и значение Big Data</p><p>Основы управления и направления работы с большими даннымиЗадача управления большими данные. Фазы взаимодействия.</p><p>Трансформация работы организации по управлению данными</p><p>Место слоя хранения в экосистеме данных: от источников до витрин/ML.</p><p>Рабочие нагрузки: OLTP, OLAP, HTAP (на уровне сценариев).</p><p>SLO/SLI для хранения: доступность, задержки, пропускная способность, стоимость.</p><p>Принципы разделения хранилища и вычислений.</p><p>Schema-on-write vs schema-on-read; эволюция схем.</p><p>Моделирование под аналитику: звездная/снежинка, обзор Data Vault.</p><p>Доменно-ориентированный подход и контракты данных (основания для data mesh).</p><p>Совместимость схем: backward/forward/full.</p><p>Локальные ФС, распределенные ФС (HDFS), объектные сторы (S3/GCS/Azure).</p><p>Репликация и кодирование стирания (erasure coding) на уровне идей.</p><p>Локальность данных и сетевые аспекты для больших объемов.</p><p>Модели согласованности на высоком уровне (strong vs eventual) и их влияние на дизайн.</p><p>Строковые и колоночные форматы: Parquet, ORC, Avro — когда что выбирать.</p><p>Кодеки и кодирования: RLE, dictionary, bit-packing; компрессия vs CPU/IO.</p><p>Векторизированное чтение, память-эффективность; Apache Arrow (в памяти).</p><p>ACID поверх объектного хранения: Delta Lake, Apache Iceberg, Apache Hudi.</p><p>Метаданные, снапшоты, time travel, вакуумирование/компакция.</p><p>Эволюция схем и разделение prod/dev пространств.</p><p>Data sharing и открытые форматы метаданных.</p>
+    </div>
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

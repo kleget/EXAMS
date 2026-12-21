@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: Лаб 7. Секционирование таблиц (Table Partitioning) и Partition Pruning</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Большие данные)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Лабораторные 1–8: PostgreSQL и TimescaleDB • Лабораторная работа №7 • RANGE / LIST / HASH и управление жизненным циклом</div>
+      <h1>Лаб 7. Секционирование таблиц (Table Partitioning) и Partition Pruning</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/04_%D0%9B%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D0%B5_%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B_1_8/%D0%9B%D0%B0%D0%B1_7_%D0%9F%D0%B0%D1%80%D1%82%D0%B8%D1%86%D0%B8%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5_%D1%82%D0%B0%D0%B1%D0%BB%D0%B8%D1%86_Partition_Pruning.pdf" target="_blank">📄 Методичка Лаб 7 — Table Partitioning (PDF, 8 стр.)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=BFW9iANGtBI" target="_blank" rel="noopener">▶️ YouTube (8:52): Что такое партиционирование простыми словами — balun.courses</a><a class="btn" href="https://www.youtube.com/watch?v=7fLi3o7TCPE" target="_blank" rel="noopener">▶️ YouTube (8:18): Шардирование и Партиционирование Базы Данных — Antosha Korsakov</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Table Partitioning</b> делит одну огромную логическую таблицу на физически отдельные таблицы-секции (партиции): для приложения таблица остаётся одной, а запросы и индексы работают с маленькими кусками.</li><li><b>3 вида в PostgreSQL:</b> <b>RANGE</b> (по диапазонам дат или чисел: кварталы, месяцы), <b>LIST</b> (по явному списку значений: регионы <code>'RU', 'KZ'</code> или статусы), <b>HASH</b> (равномерное перемешивание по остатку от деления хеша ID).</li><li><b>Partition Pruning (отсечение секций):</b> планировщик анализирует фильтр <code>WHERE order_date BETWEEN ...</code> и физически исключает из плана <code>EXPLAIN ANALYZE</code> все партиции других кварталов/лет!</li><li><b>Главное ограничение PostgreSQL (и баг в методичке!):</b> любой <code>PRIMARY KEY</code> или <code>UNIQUE</code> на секционированной таблице <b>обязан включать столбец партиционирования</b> (например, <code>PRIMARY KEY (id, sale_date)</code>)!</li><li><b>Управление жизненным циклом:</b> вместо мучительно долгого <code>DELETE FROM sales WHERE sale_date &lt; '2023-01-01'</code> (который порождает миллионы мёртвых строк и требует тяжёлого <code>VACUUM</code>) старая секция удаляется мгновенно за 1 мс командой <code>DROP TABLE sales_2022;</code> или отцепляется через <code>ALTER TABLE sales DETACH PARTITION sales_2022;</code>!</li></ul>
+      </div>
+
+      <div class="warn-box"><h3>⚠️ Исправленные ошибки и опечатки в методичках по этой теме</h3><p><b>✗ В методичке:</b> В методичке Лаб 7 (стр. 2) написано: CREATE TABLE sales (id SERIAL PRIMARY KEY, sale_date DATE NOT NULL, amount NUMERIC) PARTITION BY RANGE(sale_date);<br><b>✓ Как правильно:</b> PostgreSQL отклонит этот запрос с ошибкой «ERROR: unique constraint on partitioned table must include all partitioning columns»! Правильно: PRIMARY KEY (id, sale_date).<br><small style='color:var(--muted);'>Уникальность в PostgreSQL проверяется локальными индексами каждой партиции, поэтому без sale_date в ключе СУБД не может гарантировать глобальную уникальность id между разными партициями.</small></p><p><b>✗ В методичке:</b> В Python-скрипте методички Лаб 7 (стр. 6) генератор забывает вернуть ключ &#x27;order_date&#x27;, а строка VALUES (%s...) вынесена за кавычки SQL!<br><b>✓ Как правильно:</b> В словарь yield обязательно нужно добавить &#x27;order_date&#x27;: current_date, а VALUES (%s, %s, %s, %s, %s) поместить внутрь SQL-строки.<br><small style='color:var(--muted);'>Сырой скрипт из методички падает сразу с SyntaxError и KeyError.</small></p></div>
+      <h2>Индексы и обслуживание секционированных таблиц</h2>
+                <ul>
+                  <li><b>Как работают индексы:</b> в PostgreSQL нет одного монолитного глобального физического B-tree индекса сразу над всеми секциями. Когда мы пишем <code>CREATE INDEX ON orders_partitioned(order_date);</code> на родительской таблице, PostgreSQL автоматически создаёт <b>отдельный компактный физический индекс на каждой существующей и будущей партиции</b> (и поэтому каждый такой маленький индекс целиком помещается в оперативную память!).</li>
+                  <li><b>Как перенести строку в другую партицию:</b> в современных версиях PostgreSQL обычный <code>UPDATE orders SET order_date = '2024-02-01' WHERE ...</code> автоматически перемещает строку (удаляет из старой секции и вставляет в новую).</li>
+                  <li><b>Автоматизация:</b> создание секций на будущий месяц и удаление устаревших секций обычно вешают на планировщик <code>pg_cron</code> или расширение <code>pg_partman</code>.</li>
+                </ul>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Правильное создание секционированной таблицы RANGE (без ошибки методички!)</h3><pre><code>-- ВАЖНО: PRIMARY KEY обязан включать ключ партиционирования sale_date!
+CREATE TABLE sales (
+    id BIGSERIAL,
+    sale_date DATE NOT NULL,
+    region TEXT NOT NULL,
+    amount NUMERIC(12, 2) NOT NULL,
+    PRIMARY KEY (id, sale_date)
+) PARTITION BY RANGE (sale_date);
+
+-- Секции по годам (верхняя граница TO в PostgreSQL НЕ включается: [FROM, TO))
+CREATE TABLE sales_2025 PARTITION OF sales
+    FOR VALUES FROM (&#x27;2025-01-01&#x27;) TO (&#x27;2026-01-01&#x27;);
+
+CREATE TABLE sales_2026 PARTITION OF sales
+    FOR VALUES FROM (&#x27;2026-01-01&#x27;) TO (&#x27;2027-01-01&#x27;);
+
+-- Секция по умолчанию, чтобы редкая дата вне диапазонов не уронила INSERT
+CREATE TABLE sales_default PARTITION OF sales DEFAULT;
+
+-- Создаст локальные индексы на каждой секции
+CREATE INDEX idx_sales_date ON sales (sale_date);
+
+-- Проверка Partition Pruning: в плане будет ТОЛЬКО секция sales_2026!
+EXPLAIN ANALYZE
+SELECT SUM(amount) FROM sales
+WHERE sale_date &gt;= &#x27;2026-03-01&#x27; AND sale_date &lt; &#x27;2026-04-01&#x27;;</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный разбор Лабораторной работы №7: ответы на все 10 контрольных вопросов по Table Partitioning</h3>
+<ol>
+  <li><b>В чём разница старого партиционирования через наследование (<code>INHERITS</code> + триггеры до PG 10) и современного декларативного (<code>PARTITION BY</code>)?</b> Декларативное секционирование встроено прямо в ядро планировщика и маршрутизатор кортежей: вставка работает в разы быстрее триггеров, поддерживается быстрый <code>Partition Pruning</code> не только на этапе планирования, но и в рантайме (для параметризованных запросов и вложенных циклов), а также <i>Partition-wise Join</i> и <i>Partition-wise Aggregate</i>!</li>
+  <li><b>Как без остановки боевой системы отцепить старую секцию или подключить готовую таблицу как новую секцию?</b>
+    <ul>
+      <li>Подключение заранее подготовленной и проиндексированной таблицы: <code>ALTER TABLE sales ATTACH PARTITION sales_2027_q1 FOR VALUES FROM ('2027-01-01') TO ('2027-04-01');</code> (если заранее повесить на неё проверочный <code>CHECK</code>-констрейнт, подключение не потребует долгого сканирования!).</li>
+      <li>Мягкое отключение старого квартала без блокировки читателей для переноса в архив: <code>ALTER TABLE sales DETACH PARTITION sales_2022_q1 CONCURRENTLY;</code> — секция мгновенно превращается в обычную самостоятельную таблицу, которую можно выгрузить в Parquet в S3 и удалить!</li>
+    </ul>
+  </li>
+  <li><b>Ограничения секционирования в PostgreSQL:</b> (1) уникальные ключи и <code>PRIMARY KEY</code> обязаны содержать все столбцы ключа секционирования; (2) нельзя создать глобальный <code>EXCLUDE</code>-констрейнт поверх всей таблицы; (3) секционировать таблицу на десятки тысяч мелких секций в PostgreSQL вредно — растёт потребление памяти сессий и время работы планировщика (оптимально — от десятков до нескольких сотен секций, например помесячно или поквартально).</li>
+</ol>
+
+    </div>
+
+    
+    
+            <div class="card">
+              <h2>📄 Полный дословный текст исходной методички / презентации кафедры</h2>
+              <p style="color:var(--muted);font-size:13.5px;margin-top:0;">Весь текст документа без сокращений (удобно искать нужный термин через <code>Cmd+F</code> / <code>Ctrl+F</code>):</p>
+              <details open>
+                <summary style="cursor:pointer;font-weight:700;color:var(--primary);margin-bottom:12px;">Свернуть / развернуть полный текст документа (11,284 символов)</summary>
+                <div class="raw-manual">FILE: ЛАБОРАТОРНАЯ РАБОТА 7.pdf | PAGES: 8
+
+--- PAGE 1 ---
+ЛАБОРАТОРНАЯ РАБОТА 7. Хранение и управление большими
+данными с использованием PostgreSQL и технологии Table Partitioning
+7.1. Цель и содержание
+Цель лабораторной работы: является освоение методов эффективного
+хранения и обработки больших объемов данных с применением технологии
+разделения таблиц (Table Partitioning) в СУБД PostgreSQL. Работа направлена
+на развитие практических навыков проектирования и оптимизации структуры
+базы данных для улучшения производительности запросов и снижения
+нагрузки на систему.
+7.2. Формируемые компетенции
+Лабораторная работа направлена на формирование следующих компетенций:
+ОПК-2, ОПК-5.
+7.3. Теоретическая часть
+Предварительные знания и навыки: базовые навыки работы с SQL-запросами.
+Опыт работы с транзакциями в PostgreSQL (ранее изучалось).
+Умение работать с большими объектами (BLOB) в Python (ранее изучалось).
+Теоретическая часть
+Технология Table Partitioning
+Table Partitioning (разбиение таблиц) — это метод организации данных в базе
+данных, при котором одна большая таблица делится на несколько меньших
+частей (партиций). Это позволяет повысить производительность операций
+чтения и записи, особенно при работе с большими объемами данных.
+Разбиение таблицы может осуществляться по различным критериям:
+- Range Partitioning: разделение по диапазонам значений (например, даты,
+числовые значения).
+- List Partitioning: разделение по списку конкретных значений.
+- Hash Partitioning: разделение на основе хэш-функции, равномерно
+распределяющей данные по партициям.
+Преимущества использования table partitioning:
+- Улучшенная производительность запросов, так как поиск данных
+ограничивается определенной партицией.
+- Уменьшение размера индексируемых данных, что снижает нагрузку на
+систему.
+
+--- PAGE 2 ---
+- Легкость обслуживания базы данных, включая удаление устаревших данных
+путем удаления целой партиции.
+Пример создания разбиения таблицы в PostgreSQL:
+CREATE TABLE sales (
+id SERIAL PRIMARY KEY,
+sale_date DATE NOT NULL,
+amount NUMERIC
+)
+PARTITION BY RANGE(sale_date);
+CREATE TABLE sales_2022 PARTITION OF sales FOR VALUES FROM (&#x27;2022-
+01-01&#x27;) TO (&#x27;2023-01-01&#x27;);
+CREATE TABLE sales_2023 PARTITION OF sales FOR VALUES FROM (&#x27;2023-
+01-01&#x27;) TO (&#x27;2024-01-01&#x27;);
+Таким образом, использование технологии table partitioning в PostgreSQL
+позволяет значительно повысить эффективность работы с большими наборами
+данных, обеспечивая высокую производительность и удобство
+администрирования.
+7.3.1. Механизм Partition Pruning и план выполнения запросов
+Partition Pruning — это механизм оптимизации запросов в PostgreSQL, при
+котором СУБД анализирует условие запроса (WHERE) и исключает из плана
+выполнения те партиции, которые заведомо не содержат подходящих данных.
+При использовании партиционирования по диапазону (RANGE), PostgreSQL:
+• сопоставляет условие фильтрации (например, order_date BETWEEN ...)
+• определяет, какие партиции пересекаются с этим диапазоном
+• сканирует только нужные партиции, игнорируя остальные.
+Пример запроса:
+SELECT *
+FROM orders_partitioned
+WHERE order_date BETWEEN &#x27;2023-04-01&#x27; AND &#x27;2023-06-01&#x27;;
+В данном случае будут задействованы только партиции второго квартала,
+остальные партиции физически не читаются.
+
+--- PAGE 3 ---
+Для анализа работы механизма pruning используется команда:
+EXPLAIN ANALYZE
+SELECT ...
+В плане выполнения видно, какие партиции были просканированы.
+Влияние на производительность:
+• уменьшается количество считываемых блоков;
+• сокращается время выполнения запроса;
+• снижается нагрузка на CPU и I/O.
+7.3.2. Индексация партиционированных таблиц и ограничения
+В PostgreSQL индексы для партиционированных таблиц могут создаваться:
+• либо на родительской таблице (логически),
+• либо физически отдельно для каждой партиции.
+Особенности:
+• PostgreSQL не создает единый физический индекс для всех партиций;
+• при добавлении новой партиции индексы необходимо создавать
+автоматически или вручную;
+• неправильная стратегия индексации может свести на нет преимущества
+partitioning.
+Пример:
+CREATE INDEX idx_orders_date ON orders_partitioned (order_date);
+Фактически PostgreSQL создаст отдельные индексы для каждой партиции.
+Ограничения партиционирования:
+• нельзя использовать уникальные ограничения, не включающие ключ
+партиционирования;
+• не все типы запросов эффективно используют pruning;
+• сложные выражения в WHERE могут мешать оптимизации.
+7.3.3. Управление жизненным циклом партиций
+
+--- PAGE 4 ---
+Партиционирование удобно использовать для управления жизненным циклом
+данных:
+• добавление новых партиций;
+• удаление устаревших данных;
+• автоматизация обслуживания.
+Добавление партиции:
+CREATE TABLE orders_2024_q1
+PARTITION OF orders_partitioned
+FOR VALUES FROM (&#x27;2024-01-01&#x27;) TO (&#x27;2024-04-01&#x27;);
+Удаление устаревших данных:
+DROP TABLE orders_2022_q1;
+Обслуживание:
+• VACUUM ANALYZE — обновление статистики;
+• REINDEX — восстановление индексов;
+• pg_cron — автоматизация операций по расписанию.
+7.4. Оборудование и материалы
+Для выполнения лабораторной работы необходим персональный компьютер с
+установленной ОС Linux или виртуальная машина c гостевой ОС Linux. На
+компьютере должна быть обеспечена возможность установки и настройки
+СУБД PostgreSQL. В качестве редактора SQL-скриптов используется VS Code
+(возможно применение любого редактора).
+7.5. Методика и порядок выполнения работы
+7.5.1. Решение учебной задачи
+Этап 1: Подготовка среды разработки
+Создайте новую базу данных для лабораторных работ согласно ранее
+выбранному варианту.
+Настройте учетную запись с правами разработчика и подключитесь к базе
+данных через выбранный инструмент управления базой данных.
+Этап 2: Создание таблицы с большим объемом данных
+
+--- PAGE 5 ---
+Создайте таблицу для хранения большого объема данных. Например,
+таблица записей заказов интернет-магазина:
+CREATE TABLE orders (
+id SERIAL PRIMARY KEY,
+order_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+customer_id INT NOT NULL REFERENCES customers(id),
+product_id INT NOT NULL REFERENCES products(id),
+quantity INT NOT NULL CHECK (quantity &gt; 0),
+price NUMERIC(10, 2) NOT NULL CHECK (price &gt;= 0)
+);
+Этап 3: Применение технологии Table Partitioning
+Разделите таблицу orders на несколько секций («partition»), основываясь на
+диапазоне дат заказа (order_date). Это позволит ускорить выборку данных и
+снизить нагрузку на систему при выполнении сложных запросов.
+Пример команды для создания секционированной таблицы:
+CREATE TABLE orders_partitioned PARTITION BY RANGE(order_date);
+-- Создаем секции для каждого квартала текущего года
+CREATE TABLE q1_orders PARTITION OF orders_partitioned FOR VALUES
+FROM (&#x27;2023-01-01&#x27;) TO (&#x27;2023-04-01&#x27;);
+CREATE TABLE q2_orders PARTITION OF orders_partitioned FOR VALUES
+FROM (&#x27;2023-04-01&#x27;) TO (&#x27;2023-07-01&#x27;);
+CREATE TABLE q3_orders PARTITION OF orders_partitioned FOR VALUES
+FROM (&#x27;2023-07-01&#x27;) TO (&#x27;2023-10-01&#x27;);
+CREATE TABLE q4_orders PARTITION OF orders_partitioned FOR VALUES
+FROM (&#x27;2023-10-01&#x27;) TO (&#x27;2024-01-01&#x27;);
+Этап 4: Наполнение тестовыми данными
+Используя Python и библиотеку psycopg2, создайте скрипт для вставки
+случайных данных в таблицу orders_partitioned. Скрипт должен
+поддерживать генерацию большого количества строк для демонстрации
+преимуществ технологии Table Partitioning.
+Пример простого скрипта на Python:
+import random
+from datetime import timedelta, date
+import psycopg2
+
+--- PAGE 6 ---
+conn = psycopg2.connect(&quot;dbname=testdb user=postgres
+password=yourpassword&quot;)
+cur = conn.cursor()
+def generate_random_data(start_date, end_date):
+current_date = start_date
+while current_date &lt;= end_date:
+# Генерируем случайные значения для остальных полей
+yield {
+&#x27;customer_id&#x27;: random.randint(1, 1000),
+&#x27;product_id&#x27;: random.randint(1, 100),
+&#x27;quantity&#x27;: random.randint(1, 10),
+&#x27;price&#x27;: round(random.uniform(10, 100), 2)
+}
+current_date += timedelta(days=random.randint(1, 3))
+start_date = date(2023, 1, 1)
+end_date = date(2023, 12, 31)
+for data in generate_random_data(start_date, end_date):
+cur.execute(
+&quot;&quot;&quot;
+INSERT INTO orders_partitioned (order_date, customer_id, product_id,
+quantity, price)
+&quot;&quot;&quot;,
+data[&#x27;price&#x27;])
+)
+VALUES (%s, %s, %s, %s, %s)
+(data[&#x27;order_date&#x27;], data[&#x27;customer_id&#x27;], data[&#x27;product_id&#x27;], data[&#x27;quantity&#x27;],
+conn.commit()
+cur.close()
+conn.close()
+Этап 5: Анализ влияния Partition Pruning на производительность
+запросов
+1. Выполните SELECT-запрос с фильтрацией по order_date к:
+o несекционированной таблице orders;
+o секционированной таблице orders_partitioned.
+2. Для каждого запроса используйте команду:
+EXPLAIN ANALYZE
+3. Сравните:
+o общее время выполнения;
+
+--- PAGE 7 ---
+o количество просканированных строк;
+o количество задействованных партиций.
+4. Сделайте вывод о влиянии механизма Partition Pruning, опираясь на
+теоретический материал раздела 7.3.1.
+Результат этапа: студент понимает почему запрос стал быстрее, а не
+просто фиксирует цифры.
+Этап 6: Индексация партиций и анализ ограничений
+1. Создайте индекс по полю order_date для секционированной таблицы.
+2. Проверьте наличие индексов на каждой партиции.
+3. Повторите SELECT-запросы с EXPLAIN ANALYZE.
+4. Сравните планы выполнения с индексами и без них.
+5. Сделайте выводы с опорой на раздел 7.3.2.
+Этап 7: Обработка ошибок и восстановление данных
+Изучите методы восстановления данных в случае потери одной из секций
+(PARTITION). Используйте команду REINDEX для обновления индексов и
+VACUUM ANALYZE для анализа статистики распределения данных.
+7.6. Содержание отчета и его форма
+Отчет по лабораторной работе должен содержать:
+1. Номер и название лабораторной работы; задачи лабораторной работы.
+2. Реализация каждого пункта подраздела «Индивидуальное задание» с
+приведением исходного кода программы, диаграмм и графиков для
+визуализации данных.
+3. Ответы на контрольные вопросы.
+4. Экранные формы (консольный вывод) и листинг программного кода с
+комментариями, показывающие порядок выполнения лабораторной работы, и
+результаты, полученные в ходе её выполнения.
+Отчет о выполнении лабораторной работы подписывается студентом и сдается
+преподавателю.
+7.7. Контрольные вопросы
+1. Что такое таблицы партиционирования в PostgreSQL и как они помогают в
+управлении большими данными?
+2. Какие типы партиционирования поддерживает PostgreSQL? Приведите
+примеры использования каждого типа.
+
+--- PAGE 8 ---
+3. Как создать партиционированную таблицу в PostgreSQL? Опишите шаги и
+приведите пример SQL-запроса.
+4. Каковы преимущества использования партиционирования таблиц по
+сравнению с обычными таблицами в PostgreSQL?
+5. Объясните, как работает механизм &quot;вытаскивания&quot; (pruning) в контексте
+партиционирования таблиц. Как это влияет на производительность запросов?
+6. Какие ограничения существуют при использовании партиционирования в
+PostgreSQL? Например, какие типы данных не поддерживаются для
+партиционирования?
+7. Как можно изменить структуру партиционированной таблицы после её
+создания? Приведите примеры команд, которые могут быть использованы для
+добавления или удаления партиций.
+8. Как управлять индексами в партиционированных таблицах? Нужно ли
+создавать индексы для каждой партиции отдельно?
+9. Объясните, как можно осуществлять миграцию данных между партициями
+и какие команды для этого используются.
+10. Как использовать планировщик задач PostgreSQL (например, pg_cron) для
+автоматизации процессов управления партиционированными таблицами,
+такими как удаление устаревших партиций?</div>
+              </details>
+            </div>
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная презентация С.П. Новикова — Лекция 13: Trino, Spark SQL, Dremio, Pushdown, Федерация (47 слайдов)</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📊 Презентация преподавателя (48 слайдов)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="prev-btn">← Пред.</button>
+        <span id="cnt-lbl" style="align-self:center;font-size:13px;font-weight:700;">1 / 48</span>
+        <button class="btn" id="next-btn">След. →</button>
+        <button class="btn" id="mode-btn">Показать все лентой</button>
+        <a class="btn btn-primary back-site-btn" href="../../site/index.html">← На сайт</a>
+      </div>
+    </div>
+    <h1 style="margin-bottom:16px;">Полная презентация С.П. Новикова — Лекция 13: Trino, Spark SQL, Dremio, Pushdown, Федерация (47 слайдов)</h1>
+
+    <div id="single-view" class="card">
+      <div class="slide-frame"><a id="cur-link" href="#" target="_blank"><img id="cur-img" src="" alt="Слайд"/></a></div>
+      <div style="text-align:center;color:var(--muted);font-size:12.5px;">Используй клавиши ← и → на клавиатуре для листания слайдов (клик по слайду открывает full-HD)</div>
+    </div>
+
+    <div id="list-view" style="display:none;"><div class="card" id="slide-1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 1 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_01_photo_444.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_01_photo_444.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_01_photo_444.jpg" loading="lazy" alt="Слайд 1"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗДЕЛ 1
+Движки поверх озёр
+3
+движка разберём: Trino,
+Spark SQL, Dremio
+2 слоя
+compute u storage теперь
+независимы
+1 формат
+Parquet читают все, кому
+нужен</pre></details>
+            </div><div class="card" id="slide-2">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 2 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_02_photo_445.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_02_photo_445.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_02_photo_445.jpg" loading="lazy" alt="Слайд 2"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">КОНТЕКСТ
+Где в архитектуре живёт движение
+01
+02
+03
+04
+05
+Клиент
+SQL из ВІ, ноутбука или
+приложения
+Движок
+разбирает запрос и
+строит план
+Коннекторы
+знают, как читать
+каждый источник
+Данные
+файлы в озере, таблицы
+в СУБД, топики
+Ответ
+строки возвращаются
+клиенту
+В лекции 12 мы управляли тем, что лежит внизу: файлами, партициями, статистикой. Теперь смотрим на слой над
+данными - движок, который решает, что и где читать.</pre></details>
+            </div><div class="card" id="slide-3">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 3 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_03_photo_446.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_03_photo_446.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_03_photo_446.jpg" loading="lazy" alt="Слайд 3"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Три движка - три характера
+4
+Trino (Presto)
+Spark SQL
+Dremio
+• Своего хранилища нет - только
+коннекторы
+• МРР в памяти, без промежуточного
+диска
+• Интерактивные запросы: секунды
+• SQL и DataFrame в одном движке
+• SQL-движок поверх озера данных
+• Batch и потоковая обработка
+• Arrow в памяти, векторное исполнение
+• Умеет писать: INSERT, MERGE, UPDATE
+• Reflections - управляемые ускорители
+→ интерактив
+→ пакетная обработка
+→ ВІ поверх озера
+Presto и Trino - один проект с общей историей: Presto создан в Facebook, Trino - форк 2020 года. Для пользователя
+различия невелики, для эксплуатации - заметны.</pre></details>
+            </div><div class="card" id="slide-4">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 4 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_04_photo_447.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_04_photo_447.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_04_photo_447.jpg" loading="lazy" alt="Слайд 4"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Координатор и воркеры
+ВОРКЕРЫ • МРР
+Клиент
+Координатор
+Iceberg
+split 1 • чтение
+JDBC / ODBC
+BI - CLI - SDK
+парсинг - анализ
+план и оптимизация
+нарезка на splits
+split 2 • join
+I
+Коннекторы
+метаданные,
+pushdown
+Postgres
+split 3 • агрегат
+обмен no cemu • shuffle
+Kafka
+stateless
+воркеры не хранят данные
+pushdown
+фильтр уезжает в источник
+in-memory
+обмен через сеть, не через диск
+Воркеры не хранят данные между запросами: любой узел может взять любой split. Поэтому отказ воркера стоит перезапуска задачи, а не потери данных.</pre></details>
+            </div><div class="card" id="slide-5">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 5 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_05_photo_449.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_05_photo_449.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_05_photo_449.jpg" loading="lazy" alt="Слайд 5"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Путь запроса внутри движка
+B
+Parse
+SQL разбирается в
+дерево: таблицы,
+предикаты, соединения,
+агрегаты.
+Analyze
+Сверка со схемой
+каталога, проверка типов
+и прав доступа.
+*
+Optimize
+Порядок соединений,
+pushdown предикатов,
+оценка кардинальностей.
+Schedule
+План режется на стадии,
+стадии - на splits o
+файлам.
+Execute
+Воркеры читают splits
+параллельно и
+обмениваются данными.
+Оптимизатор - место, где решается судьба запроса: именно он решает, какие файлы не читать и какая часть работы
+уйдёт в источник.</pre></details>
+            </div><div class="card" id="slide-6">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 6 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_06_photo_450.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_06_photo_450.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_06_photo_450.jpg" loading="lazy" alt="Слайд 6"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Где выполняется работа
+Trino
+Spark SQL
+Dremio
+Хранение
+коннекторы к источникам
+файлы и каталог
+коннекторы и Iceberg
+Режим
+pipeline в памяти
+batch, shuffle на диск
+Arrow, векторно
+Запись
+ограниченная (CTAS)
+полная: INSERT, MERGE
+через источники
+Нагрузка
+Bl, ad-hoc, федерация
+ETL, ML, отчёты
+ВІ-слой над озером
+Все три читают и Различаются неформа, режиме италь джок гото писать обратно в хранилище.</pre></details>
+            </div><div class="card" id="slide-7">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 7 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_07_photo_451.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_07_photo_451.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_07_photo_451.jpg" loading="lazy" alt="Слайд 7"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Подключение источников: каталоги
+-etc/catalog/postgres.properties
+connector. name=postgresql
+connection-ur1=jdbc:postgresql://db:5432/sales
+connection-user=trino
+-- etc/catalog/iceberg.properties
+connector. name=iceberg
+iceberg.catalog.type=hive_metastore
+hive.metastore.uri=thrift://metastore:9083
+Как это устроено
+• Один файл - один каталог: sales.order в SQL
+• Пароли - через переменные окружения
+• Новый каталог виден после перезапуска
+• Права выдаются на каталог и схему
+Каталог — одновременно единица подключения и единица прав: один коннектор описывается одним файлом, а доступ
+выдаётся на каталог, схему или таблицу.</pre></details>
+            </div><div class="card" id="slide-8">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 8 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_08_photo_452.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_08_photo_452.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_08_photo_452.jpg" loading="lazy" alt="Слайд 8"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗДЕЛ 2
+Pushdown и
+векторизация
+I
+pushdown
+работа уезжает туда, где
+лежат данные
+1024
+значения за один вызов
+оператора
+x10
+типичный выигрыш на
+фильтрах и проекциях</pre></details>
+            </div><div class="card" id="slide-9">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 9 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_09_photo_453.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_09_photo_453.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_09_photo_453.jpg" loading="lazy" alt="Слайд 9"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Что разберём
+01
+Движки поверх
+озёр
+Presto/Trino, Spark SQL,
+Dremio: архитектура,
+общее ядро и различия.
+02
+Pushdown
+векторизация
+Как предикат доходит до
+файла и почему батчи
+быстрее строк.
+03
+Федерация
+доступа
+Federated queries
+виртуализация: когда
+это уместно, а когда —
+нет.
+db
+04
+МРР и выбор
+Концепции массивно-
+параллельной
+обработки и критерии
+выбора движка.</pre></details>
+            </div><div class="card" id="slide-10">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 10 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_10_photo_454.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_10_photo_454.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_10_photo_454.jpg" loading="lazy" alt="Слайд 10"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Disaggregated storage
+SHARED-NOTHING • 1990-2010
+Диск и процессор в одном узле
+DISAGGREGATED • 2015 →
+Compute и storage - разные слои
+узел 1
+CPU + локальные
+узел 2
+CPU + локальные
+ДИСКИ
+SQL
+интерактив
+BI
+дашборды
+ETL/ML
+пакеты
+узел 3
+CPU + локальные
+ДИСКИ
+узел 4
+CPU + локальные
+ДискИ
+1
+объектное хранилище
+Parquet - Iceberg / Delta • открытые форматы
+Данные прибиты к железу: чтобы стало быстрее, меняют узлы
+целиком.
+Один экземпляр данных читают несколько движков, а пул вычислений
+масштабируется под нагрузку и гаснет после неё.
+Отсюда главное следствие: движок больше не владеет данными. Он подключается к чужому хранилищу и должен уметь читать его
+эффективно - иначе весь выигрыш съедает сеть.</pre></details>
+            </div><div class="card" id="slide-11">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 11 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_11_photo_455.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_11_photo_455.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_11_photo_455.jpg" loading="lazy" alt="Слайд 11"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Dremio: ускорение вместо копирования
+4
+Arrow
+in-memory
+columnar
+единый формат обмена между слоями
+Reflections
+raw
+aggregation
+материализации, подставляются в план
+Semantics
+views
+spaces
+физика скрыта от ВІ-инструмента
+Lakehouse
+Iceberg
+Delta
+данные остаются открытыми
+Идея Dremio: не копировать данные в свою СУБД, а держать рядом управляемые материализации и подставлять их в план
+автоматически.</pre></details>
+            </div><div class="card" id="slide-12">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 12 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_12_photo_456.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_12_photo_456.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_12_photo_456.jpg" loading="lazy" alt="Слайд 12"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Откуда берётся ускорение
+Кэш процессора
+Один плотный массив значений помещается в L1/L2, и процессор не ждёт
+память на каждом значении.
+Колоночное сжатие
+У К
+як
+Словари и RLE уменьшают объём в разы: меньше байт читаем - быстрее
+сеть и диск.
+SIMD-инструкции
+Одна инструкция сравнивает или складывает 8-16 значений сразу:
+фильтр и агрегат идут паками.
+Кодогенерация
+Whole-stage codegen склеивает операторы в один цикл и убирает
+виртуальные вызовы между ними.</pre></details>
+            </div><div class="card" id="slide-13">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 13 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_13_photo_457.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_13_photo_457.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_13_photo_457.jpg" loading="lazy" alt="Слайд 13"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Что реально читается из файла
+ЧТО УХОДИТ ВНИЗ, В ИСТОЧНИК
+Предикат WHERE
+order_date &gt;= DATE 2026-11-01&#x27; отсекает row groups
+ФАЙЛ PARQUET • 12 ROW GROUPS
+прочитано 4
+rg01
+rg07
+rg02
+rg08
+Проекция
+3 колонки из 40: остальные не распаковываются
+rg03
+rg09
+rg04
+rg10
+rg05
+rg11
+LIMIT
+источник останавливает чтение, не отдавая всё
+rg06
+rg12฿
+Серые блоки не открываются: статистика min/тах отсекла их до чтения.
+-О• Один и тот же запрос без pushdown читает 1,2 ГБ за 4,8 с, с pushdown - 90 МБ за 0,6 с. Разница не в процессоре, а в объёме прочитанного</pre></details>
+            </div><div class="card" id="slide-14">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 14 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_14_photo_458.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_14_photo_458.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_14_photo_458.jpg" loading="lazy" alt="Слайд 14"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Что ломает проталкивание
+Проходит
+V Фильтр по столбцу партиционирования
+/ Проекция нужных колонок
+V LIMIT и простые агрегаты
+У JO с маленькой таблицей
+Не проходит
+04
+40
+UDF и нестандартные выражения
+Х Неявные CAST между типами
+× Фильтр по вычисляемому полю view
+X OR по колонкам из разных источников
+Правило: чем «обычнее» предикат, тем выше шанс, что коннектор его поймёт. Сложную логику лучше вынести в
+отдельный шаг обработки.</pre></details>
+            </div><div class="card" id="slide-15">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 15 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_15_photo_459.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_15_photo_459.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_15_photo_459.jpg" loading="lazy" alt="Слайд 15"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Четыре уровня отсечения
+• Партиции
+year
+month
+каталог не читатся вообще
+Файлы
+min/max
+null count
+статистика отсекает файл и row group
+Колонки
+projection
+распаковываются только нужные
+Строки
+filter
+limit
+фильтр и лимит - в источнике
+Порядок неслучаен: сначала отбрасываются каталоги, потом файлы, потом колонки и лишь в конце - строки. Чем раньше
+отсечение, тем дешевле запрос.</pre></details>
+            </div><div class="card" id="slide-16">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 16 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_16_photo_460.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_16_photo_460.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_16_photo_460.jpg" loading="lazy" alt="Слайд 16"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Как увидеть pushdown в плане
+- - фрагмент плана Trino
+ScanFilterProject[table = iceberg: sales.orders,
+filterPredicate = (&quot;order_date&quot; ›= DATE &quot;2026-11-01&#x27;)]
+Layout: [order_date, region, amount]
+Estimates: {rows: 1.2M, cpu: 18ms, memory: 4MB}
+-- EXPLAIN ANALYZE: что прочитано на самом деле
+Input: 1.2M rows, 90 MB
+Filtered: 3.1 % (37 200 rows)
+Что смотреть
+• filterPredicate - фильтр, ушедший в источник
+• Layout - только 3 колонки из 40
+• Estimates - оценка по статистике Iceberg
+• Input - реально прочитанный объём
+• Filtered - доля строк после фильтра
+Если в плане стоит TableScan без filterPredicate, предикат не ушёл в источник: проверьте типы, формулировку условия и
+поддержку его коннектором.</pre></details>
+            </div><div class="card" id="slide-17">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 17 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_17_photo_461.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_17_photo_461.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_17_photo_461.jpg" loading="lazy" alt="Слайд 17"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Строка за строкой против батча
+ROW-AT-A-TIME
+Volcano: одно значение за вызов
+VECTORIZED
+Батч: 1024-8192 значения за вызов
+8 вызовов next() на 8 строк
+1024 значения
+2 вызова на 2048 строк
+1024 значения
+использование CPU = 15 %
+На каждое значение - виртуальный вызов, проверка типа и промах кэша.
+Процессор простаивает в ожидании памяти.
+использование CPU - 85%
+Цикл по массиву без ветвлений: значения уже в кэше, SIMD обрабатывает по 8-16
+штук за инструкцию.
+Векторизация не меняет математику запроса - она меняет способ передать данные процессору. Выигрыш берётся из кэша и
+предсказуемости циклов.</pre></details>
+            </div><div class="card" id="slide-18">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 18 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_18_photo_462.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_18_photo_462.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_18_photo_462.jpg" loading="lazy" alt="Слайд 18"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ТЕХНОЛОГИИ БОЛЬШИХ ДАННЫХ • ЛЕКЦИЯ 13
+Запросные движки и
+федерация доступа
+Trino • Spark SQL • Dremio • pushdown • MPP
+Кто на самом деле выполняет запрос к озеру данных
+Я к
+Движки поверх озёр
+compute отдельно от storage
+Pushdown
+предикаты, проекции, векторизация
+Федерация
+один SQL на много источников
+Выбор движка
+интерактивность против скана</pre></details>
+            </div><div class="card" id="slide-19">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 19 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_19_photo_463.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_19_photo_463.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_19_photo_463.jpg" loading="lazy" alt="Слайд 19"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Почему классическое хранилище перестало устраивать
+х Ограничения shared-nothing
+Масштабирование только вместе с дисками
+Х Одна нагрузка мешает другой: ETL тормозит
+Не вписывается в облачную модель оплаты
+X Vendor lock: данные и движок - одно
+целое
+Что изменилось
+V Дешёвое объектное хранилище вместо
+локальных дисков
+V Открытые форматы: Parquet, ORC, Iceberg,
+Delta
+/ Вычисления запускаются на минуты и гаснут
+v Несколько движков читают одни и те же
+данные
+Хранилище стало общим и дешёвым, а вычисления - эластичными. Движок превратился в отдельный сервис, который
+можно заменить, не трогая данные.</pre></details>
+            </div><div class="card" id="slide-20">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 20 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_20_photo_464.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_20_photo_464.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_20_photo_464.jpg" loading="lazy" alt="Слайд 20"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Trino и Spark SQL: два разных режима
+4
+Trino
+~ Данные идут потоком, без материализации
+/ Память вместо диска: цена - риск ООМ
+V Нет своего storage - только коннекторы
+У Лучший друг ВІ и ad-hoc запросов
+40
+Spark SQL
+V Catalyst + Tungsten: кодогенерация планов
+• Shuffle и spill на диск - переживает
+объёмы
+У Полноценная запись: MERGE, UPDATE,
+DELETE
+V ETL, ML и отчёты в одном движке
+Trino отвечает на вопрос «что сейчас происходит», Spark - «пересчитай всё за ночь». Это не конкуренты, а разные
+инструменты в одном озере.</pre></details>
+            </div><div class="card" id="slide-21">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 21 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_21_photo_465.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_21_photo_465.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_21_photo_465.jpg" loading="lazy" alt="Слайд 21"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Кто фильтрует строки
+Без pushdown
+X
+X
+Источник отдаёт все строки и все колонки
+Сеть и память везут лишние гигабайты
+Фильтр выполняется уже в движке
+Чем шире таблица, тем хуже
+→
+V Предикат уходит в источник или в файл
+V Читаются только нужные колонки
+~ По сети едет уже отфильтрованное
+V Меньше строк - быстрее всё дальше
+Pushdown - не одна техника, а набор: предикаты, проекции, агрегаты, LIMIT. Каждый уровень отсекает работу на своём
+этапе.</pre></details>
+            </div><div class="card" id="slide-22">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 22 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_22_photo_535.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_22_photo_535.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_22_photo_535.jpg" loading="lazy" alt="Слайд 22"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ТЕХНОЛОГИЙ БОЛЬШИХ ДАННЫХ • ЛЕКЦИЯ 13
+Запросные движки и
+федерация доступа
+Trino • Spark SQL • Dremio • pushdown • MPP
+Кто на самом деле выполняет за проск озеру данных
+Движки поверх озёр
+compute отдельно от storage
+Pushdown
+предикаты, проекции, векторизация
+Федерация
+один SQL на много источников
+db
+Выбор движка
+интерактивность против скана</pre></details>
+            </div><div class="card" id="slide-23">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 23 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_23_photo_536.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_23_photo_536.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_23_photo_536.jpg" loading="lazy" alt="Слайд 23"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ПЛАН ЛЕКЦИИ
+Что разберём
+01
+02
+Движки поверх
+озёр
+Presto/Trino, Spark SQL,
+Dremio: архитектура,
+общее ядро и различия.
+Pushdown и
+векторизация
+Как предикат доходит до
+файла и почему батчи
+быстрее строк.
+Запросные двинот и федерация доступа: Лекция 13
+03
+Федерация
+доступа
+Federated queries u
+виртуализация: когда
+это уместно, а когда -
+HOTE
+do
+04
+МРР и выбор
+Концепции массивно-
+параллельной
+обработки и критерии
+выбора движка.</pre></details>
+            </div><div class="card" id="slide-24">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 24 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_24_photo_537.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_24_photo_537.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_24_photo_537.jpg" loading="lazy" alt="Слайд 24"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">КОНТЕКСТ
+Где в архитектуре живёт движение
+04
+01
+02
+О)
+Клиент
+Движок
+разбирает запрос и
+строит план
+Коннекторы
+знают, как читать
+каждый источник
+Данные
+файлы в озере, таблицы
+в СУБД. топикИ
+Ответ
+SOL из ВІ, ноутбука или
+приложения
+клиенту
+В лекции 12 мы управляли тем, что лежит внизу: файлами, партициями, статистикой. Теперь смотрим на слой над
+данными — движок, который решает, что и где читать.
+Запросные движим и федерация лоступа Лекция 13</pre></details>
+            </div><div class="card" id="slide-25">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 25 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_25_photo_538.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_25_photo_538.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_25_photo_538.jpg" loading="lazy" alt="Слайд 25"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗДЕЛ 1
+Движки поверх озёр
+3
+движка разберём: Trino,
+Spark SQL, Dremio
+2 слоя
+compute u storage теперь
+независимы
+Запросные длока: и федерация доступа - Лекция 13
+1 формат
+Parquet читают все, кому
+нужен</pre></details>
+            </div><div class="card" id="slide-26">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 26 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_26_photo_539.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_26_photo_539.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_26_photo_539.jpg" loading="lazy" alt="Слайд 26"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ПРЕДПОСЫЛКИ
+Почему классическое хранилище перестало устраивать
+X
+Ограничения shared-nothing
+× Масштабирование только вместе с дисками
+Одна нагрузка мешает другой: ETL тормозит
+BI
+× Не вписывается в облачную модель оплаты
+× Vendor lock: данные и движок — одно
+целое
+Что изменилось
+Дешёвое объектное хранилище вместо
+локальных дисков
+Открытые форматы: Parquet, ORC, Iceberg.
+Delta
+Вычисления запускаются на минуты и гаснут
+Несколько движков читают одни и те же
+данные
+Хранилище стало общим и дешёвым, а вычисления — эластичными. Движок превратился в отдельный сервис, который
+можно заменить, не трогая данные.
+Запроскые леньки и палеозия постила пекино т</pre></details>
+            </div><div class="card" id="slide-27">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 27 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_27_photo_540.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_27_photo_540.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_27_photo_540.jpg" loading="lazy" alt="Слайд 27"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ПРЕДПОСЫЛКИ
+Disaggregated storage
+SHARED-NOTHING • 1990-2010
+Диски процессор в одном узле
+узел 1
+CPU + локальные
+диски
+узел 2
+CPU + локальные
+диски
+DISAGGREGATED • 2015 →
+Compute и storage - разные слои
+SQL
+интерактив
+BI
+дашборды
+ETL/ML
+узел 3
+CPU+ локальные
+Диски
+узел 4
+CPU + локальные
+диски
+Объектное хранилище
+Parquet • Iceberg / Delta: открытые форматы
+Данные прибиты к железу: чтобы стало быстрее, меняют узлы
+Один экземпляр данных читают несколько движков, з пул вымислений
+масштабируется под нагрузку и гаснет после нее.
+Отсюда главное следствие: движок больше не владеет данными. Он подключается к чужому хранилищу и должен уметь читать его
+эффективно - иначе весь выигрыш съедает сеть.
+Запросные движки и федерация доступа Лекция 13</pre></details>
+            </div><div class="card" id="slide-28">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 28 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_28_photo_541.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_28_photo_541.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_28_photo_541.jpg" loading="lazy" alt="Слайд 28"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">УСТРОЙСТВО ДВИЖКА
+Путь запроса внутри движка
+Parse
+SOL разбирается в
+дерево: таблицы,
+предикаты, соединения,
+агрегаты.
+Analyze
+Сверка со схемой
+каталога, проверка типов
+и прав доступа.
+Optimize
+Порядок соединений,
+pushdown предикатов,
+оценка кардинальностей.
+Schedule
+План режется на стадии,
+стадии — на splits no
+файлам.
+Execute
+Воркеры читают splits
+параллельно и
+обмениваются данными.
+Оптимизатор — место, где решается судьба за проса: именно он решает, какие файлы не читать и какая часть работы
+уйдёт в источник.
+Запросные движим и федерация доступа- Лекция 1о</pre></details>
+            </div><div class="card" id="slide-29">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 29 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_29_photo_543.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_29_photo_543.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_29_photo_543.jpg" loading="lazy" alt="Слайд 29"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ДВИЖКИ ПОВЕРХ ОЗЁР
+Три движка - три характера
+4
+Trino (Presto)
+• Своего хранилища нет - только
+коннекторы
+• MPP в памяти, без промежуточного
+диска
+• Интерактивные запросы: секунды
+Spark SQL
+Dremio
+• SQL и Dataframe в одном движке
+• Batch и потоковая обработка
+• Умеет писать: INSERT, MERGE, UPDATE
+• SOL-движок поверх озера данных
+• Arrow в памяти, векторное исполнение
+• Reflections — управляемые ускорители
+→ интерактив
+→ пакетная обработка
+→ ВІ поверх озера
+Presto и Trino — один проект с общей историей: Presto создан в Facebook, Trino — форк 2020 года. Для пользователя
+различия невелики, для эксплуатации — заметны.</pre></details>
+            </div><div class="card" id="slide-30">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 30 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_30_photo_544.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_30_photo_544.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_30_photo_544.jpg" loading="lazy" alt="Слайд 30"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">УСТРОЙСТВО ДВИЖКА
+Координатор и воркеры
+Координатор
+ВОРКЕРЫ • МРР.
+split1 чтение
+Iceber
+Клиент
+JDBC/ ODBC
+HE CSUR
+парсинг - анализ
+плани оптимиз ация
+нарезка на solits
+Pasteres
+split2 join
+метаданным.
+pushdown
+split 3 arperat
+асль н по cemu shumle
+stateless
+воркеры не хранят данные
+pushdown
+фильтр уезкает в источник
+in-memory
+обмен через сеть, не череа диск
+Воркеры не хранят данные между запросами: любой узел может взять любой spit. Повтому отказ воркера стоит перезалуска задочи, а не потери данных.
+Запросные деном и федерация доступа Лекция 13</pre></details>
+            </div><div class="card" id="slide-31">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 31 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_31_photo_545.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_31_photo_545.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_31_photo_545.jpg" loading="lazy" alt="Слайд 31"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ДВИЖКИ ПОВЕРХ ОЗЕР
+Trino и Spark SQL: два разных режима
+4
+Trino
+/ Данные идут потоком, без материализации
+/ Память вместо диска: цена - риск ООМ
+Нет своего storage - только коннекторы
+• Лучший друг ВІ и ad-hoc за просов
+Spark SQL
+V Catalyst + Tungsten: кодогенерация планов
+Shuffle и spill на диск — переживает
+объёмы
+V
+Полноценная запись: MERGE, UPDATE,
+DELETE
+~ ETL, ML и отчёты в одном движке
+Trino отвечает на вопрос «что сейчас происходит», Spark - «пересчитай всё за ночь». Это не конкуренты, а разные
+инструменты в одном озере.
+Запросные дено и федерация доступа: Лекция 13
+10</pre></details>
+            </div><div class="card" id="slide-32">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 32 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_32_photo_546.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_32_photo_546.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_32_photo_546.jpg" loading="lazy" alt="Слайд 32"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ДВИЖКИ ПОВЕРХ ОЗЁР
+Dremio: ускорение вместо копирования
+единый формат обмена между слоями
+Arrow
+In-memory
+columnar
+Reflections
+raw
+aggregation
+материализации, подставляются в план
+Semantics
+views
+spaces
+физина скрыта от В/-инструмента
+Lakehouse
+Iceberg
+Delta
+S3
+данные остаются открытыми
+Идея Dremio: не копировать данные в свою СУБД, а держать рядом управляемые материализации и подставлять их в план
+автоматически.
+Запросные двини и федерация доступа- Лекция 13</pre></details>
+            </div><div class="card" id="slide-33">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 33 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_33_photo_547.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_33_photo_547.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_33_photo_547.jpg" loading="lazy" alt="Слайд 33"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ДВИЖКИ ПОВЕРХ ОЗЕР
+Где выполняется работа
+Trino
+Spark SQL
+Dremio
+Хранение
+коннекторы к источникам
+файлы и каталог
+коннекторы и Iceberg
+Режим
+pipeline в памяти
+batch, shuffle на диск
+Arrow, векторно
+Запись
+ограниченная (CAS)
+полная: INSERT, MERGE
+через источники
+Нагрузка
+Bl, ad-hoc, федерация
+ETL, ML, отчёты
+ВІ-слой над озером
+Все три читают Parquet и Iceberg. Различаются не форматы, а режим испанения и то, насиолько деижок готов писать обратно в хранилище</pre></details>
+            </div><div class="card" id="slide-34">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 34 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_34_photo_548.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_34_photo_548.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_34_photo_548.jpg" loading="lazy" alt="Слайд 34"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ДВИЖКИ ПОВЕРХ ОЗЁР
+Подключение источников: каталоги
+..etc/catalog/postgres.properties
+connector .name-postgresql
+connection-url-jdbc:postgresql://db:5432/sales
+connection-user-tr ino
+--etc/catalog/iceberg-propertles
+connector-name-iceberg
+iceberg.catalog.type-hive_metastore
+hive.metastore.uri-thrift://metastore: 9083
+Как это устроено
+• Один файл — один каталог: sales. order в SOL
+• Пароли — через переменные окружения
+• Новый каталог виден после перезапуска
+• Права выдаются на каталог и схему
+Каталог — одновременно единица подключения и единица прав: один коннектор описывается одним файлом, а доступ
+выдаётся на каталог, схему или таблицу.
+Запросные дежки и федерация доступа- Лекция 13</pre></details>
+            </div><div class="card" id="slide-35">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 35 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_35_photo_549.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_35_photo_549.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_35_photo_549.jpg" loading="lazy" alt="Слайд 35"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">1SP8rA 3
+Pushdown
+векторизация
+1834</pre></details>
+            </div><div class="card" id="slide-36">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 36 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_36_photo_550.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_36_photo_550.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_36_photo_550.jpg" loading="lazy" alt="Слайд 36"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">PUSHDOWN
+Кто фильтрует строки
+X
+Без pushdown
+* Источник отдаёт все строки и все колонки
+× Сеть и память везут лишние гигабайты
+× Фильтр выполняется уже в движке
+× Чем шире таблица, тем хуже
+→
+C pushdown
+/ Предикат уходит в источник или в файл
+/ Читаются только нужные колонки
+По сети едет уже отфильтрованное
+~ Меньше строк - быстрее всё дальше
+Pushdown - не одна техника, а набор: предикаты, проекции, агрегаты, LIMIT. Каждый уровень отсекает работу на своём
+этапе.
+15</pre></details>
+            </div><div class="card" id="slide-37">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 37 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_37_photo_551.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_37_photo_551.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_37_photo_551.jpg" loading="lazy" alt="Слайд 37"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">PUSHDOWN
+Что реально читается из файла
+прочитано 4
+ФАЙЛ PARQUET • 12 ROW GROUPS
+ЧТО УХОДИТ ВНИЗ, В ИСТОЧнИк
+Предикат WHERE
+order_date »= DATE 2026-11-01&#x27; orcerae row groups
+Tg07
+Проекция
+З колонки из 40: остальные не распаковываются
+LIMIT
+источник останавливает чтение, не отдавая все
+гg01
+rg02
++203
+Tg04
+rg05
+rg06
+rg10
+(g12
+Серые блоки не отрываются: статистика min/max отсеклаих дочтения
+Один и тот же запрос без pushdown читает 1,2 ГБ за 4,3 с, с pushdown - 90 МБ за 0,6 с. Разница не в процессоре, а в объёме прочитанного.
+Запросные движки и федерация доступа Лекция 13</pre></details>
+            </div><div class="card" id="slide-38">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 38 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_38_photo_552.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_38_photo_552.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_38_photo_552.jpg" loading="lazy" alt="Слайд 38"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">PUSHDOWN
+Что реально читается из файла
+ФАИЛ PARQUET • 12 ROW GROUPS
+прочитано 4
+что уходит вниз, в источник
+Предикат WHERE
+order_date &gt;= DATE 2026-11-01&#x27; отсекает row groups
+TE07
+rg01
+C102
+Проекция
+З колонки из 40: остальные не распаковываются
+LIMIT
+источник останавливаетчтение, не отдавая все
+5203)
+гg04
+rges
+rg06
+relo
+rEk2
+Серые блоки не стхрываются: стотистика min/тах отсекла их до чтения
+•О Один и тот же запрос без pushdown читает 1,2 ГБ за 4,8 с, с pushdown - 90 МБ за 0,6 с. Разница не в процессоре, а в объеме прочитанного.
+Запросные движки и федерация доступа Лекция 13</pre></details>
+            </div><div class="card" id="slide-39">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 39 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_39_photo_553.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_39_photo_553.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_39_photo_553.jpg" loading="lazy" alt="Слайд 39"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">PUSHDOWN
+Четыре уровня отсечения
+Партиции
+year
+month
+каталог не читается сообще
+Файлы
+min/max
+null count
+статистика отсенает файл и row group
+Колонки
+projection
+распаковываются только нужные
+Строки
+filter
+limit
+фильтр и лимит - в источнике
+Порядок неслучаен: сначала отбрасываются каталоги, потом файлы, потом колонки и лишь в конце — строки. Чем раньше
+отсечение, тем дешевле запрос.
+Запросные девког и федерация доступа: Лекция 13</pre></details>
+            </div><div class="card" id="slide-40">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 40 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_40_photo_554.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_40_photo_554.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_40_photo_554.jpg" loading="lazy" alt="Слайд 40"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">PUSHDOWN
+Как увидеть pushdown в плане
+-- фрагмент плана Trino
+ScanFilterProject[table = iceberg: sales.orders
+filterPredicate = (&quot;order_date&quot; &gt;= DATE
+2026-11-011
+Layout: [order_date,
+region, amount]
+Estimates: (rows: 1.2M, cpu: 18ms, memory: 4MB)
+-- EXPLAIN ANALYZ мо прочитано на самом деле
+Input: 1.2M rows,
+Filtered: 3.1 % (37 200 rows)
+Что смотреть
+• filterPredicate — фильтр, ушедший в источник
+• Layout — только 3 колонки из 40
+• Estimates - оценка по статистике Iceberg
+• Input - реально прочитанный объем
+• Filtered — доля строк после фильтра
+Если в плане стоит Ta bleScan без filterPredicate, предикат не ушёл в источник: проверьте типы, формулировку условия и
+поддержку его коннектором.
+Запросные движки и федерация доступа - Ленция 13</pre></details>
+            </div><div class="card" id="slide-41">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 41 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_41_photo_555.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_41_photo_555.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_41_photo_555.jpg" loading="lazy" alt="Слайд 41"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ФЕДЕРАЦИЯ ДОСТУПА
+Цена зависит от того, что делает источник
+Источник
+Цена
+Чтоделает коннектор
+PostgreSQL
+SELECT c WHERE и LIMIT по ключу
+дешево: миллисекунды
+PostgreSQL
+GROUP BY по 10 млн строк без индекса
+дорого: конкурирует с OLTP
+53 / Iceberg
+список файлов и чтение трёх партиций
+средне: сеть и распаковка
+Kafka
+чтение потока с текущей позиции
+зависит от окна чтения
+Один и тот же источник может быть дешёвым и дорогим — все решает форма запроса. Тяжелый агрегат по OLTP-таблице мешает рабочим системам.
+Запросные деижки и федерация доступа Лекция 13</pre></details>
+            </div><div class="card" id="slide-42">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 42 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_42_photo_556.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_42_photo_556.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_42_photo_556.jpg" loading="lazy" alt="Слайд 42"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ВЕКТОРИЗАЦИЯ
+Откуда берётся ускорение
+Кэш процессора
+Один плотный массив значений помещается в L1/L2, и процессор не ждёт
+память на каждом значении.
+Колоночное сжатие
+Словари и RLE уменьшают объём в разы: меньше байт читаем - быстрее
+сеть и диск
+SIMD-инструкции
+4
+Одна инструкция сравнивает или складывает 8-16 значений сразу:
+фильтр и агрегат идут пачками.
+Кодогенерация
+Whole-stage codegen склеивает операторы в один цикли убирает
+виртуальные вызовы между ними.</pre></details>
+            </div><div class="card" id="slide-43">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 43 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_43_photo_557.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_43_photo_557.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_43_photo_557.jpg" loading="lazy" alt="Слайд 43"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">PUSHDOWN
+Что ломает проталкивание
+EE
+Проходит
+Фильтр по столбцу партиционирования
+Проекция нужных колонок
+ЦІМІТ и простые агрегаты
+JOIN с маленькой таблицей
+→0
+X
+Не проходит
+× UDF и нестандартные выражения
+× Неявные CAST между типами
+× Фильтр по вычисляемому полю view
+× OR по колонкам из разных источников
+Правило: чем «обычнее» предикат, тем выше шанс, что коннектор его поймёт. Сложную логику
+отдельный шаг обработки.
+ше вынести в
+рация доступа Лекция 1g</pre></details>
+            </div><div class="card" id="slide-44">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 44 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_44_photo_558.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_44_photo_558.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_44_photo_558.jpg" loading="lazy" alt="Слайд 44"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ФЕДЕРАЦИЯ ДОСТУПА
+Один запрос - четыре источника
+ОДИН ЗАПРОС
+Движок
+PostgreSQL
+pushdown: фильтр по дате и грегат no region
+sum(o. amount) AS revenue,
+count (e. click_id) AS clicks
+FROM PE.sales. orders o
+Jomi lake-clicks e
+on e.order_id - o.1d
+WHERE o.order_date
+2 - DATE
+: 2026-11-01
+GROUP BY o.region
+→
+DaToMDaeTSUl
+и нарезает работу
+pruning партиций и 12 splits параллельно
+Kafka
+чтение потока сз адериной, без агрегатов
+JOIN, агрегаты и сортировку считает декок
+источники друг о друге не знают.
+MongoDB
+справочник с пла отнимется опамать
+4 источника • 1 SQL • 0 копий: цена — сеть и скорость самого медленного источника.
+Запросные двюкки и федерациа доступа- Лекция 13</pre></details>
+            </div><div class="card" id="slide-45">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 45 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_45_photo_559.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_45_photo_559.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_45_photo_559.jpg" loading="lazy" alt="Слайд 45"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ФЕДЕРАЦИЯ ДОСТУПА
+Как выполняется федеративный запрос
+01
+02
+0G
+Разбор
+SOL разбивается на части
+по источникам
+Чтение
+параллельные запросы к
+источникам
+Обмен
+строки стекаются в
+воркеры движка
+Соединение
+JOIN и агрегаты считает
+движок
+Ответ
+один результат для
+•O.
+Скорость такого запроса равна скорости самого медленного источника: движок ждёт все части, а не собирает их по мере
+готовности.
+Запросные дею и федерация доступа Лекция 13</pre></details>
+            </div><div class="card" id="slide-46">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 46 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_46_photo_560.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_46_photo_560.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_46_photo_560.jpg" loading="lazy" alt="Слайд 46"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ФЕДЕРАЦИЯ ДОСТУПА
+Копировать или читать на месте
+СНАЧАЛА КОПИРУЕМ — ПОТОМ ЗАПРАШИВАЕМ
+Источник
+PostgreSQL - OLTP
+Озеро
+Parquet/Iceberg
+Запрос
+по копии, быстро
+2x storage
+СПРАШИВАЕМ ТАМ, ГДЕ ЛЕЖИТ
+Trino / Dremio
+транслирует SQL
+в диалект источника
+свежесть — сейчас
+без копии
+нагрузка на источник
+Колия нужна, когда источник не выдержит
+аналитических запросов.
+Виртуализация выигрывает на свежести и стоимости хранения, но проигрывает на тяжёлой аналитике: источник не оптимизирован под
+запросные дсижи и фелеозиия лостула-Лекинятз</pre></details>
+            </div><div class="card" id="slide-47">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 47 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_47_photo_561.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_47_photo_561.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_47_photo_561.jpg" loading="lazy" alt="Слайд 47"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DATA VIRTUALIZATION
+Что даёт слой виртуализации
+Единый каталог
+Семантика
+Происхождение
+• Одни мена таблиц для всех ВІ
+• Права и политики в одном месте
+• Источник меняется без правок SQL
+• Бизнес-представления поверх сырых
+таблиц
+• Метрики описаны один раз
+• Логика отделена от физики
+• Lineage: от отчёта до колонки
+• Аудит доступа к источникам
+• Видно, кто и что читает
+→ одна точка вкода
+→ слой смысла
+→ прозрачность
+Виртуализация не создаёт новых данных: она создаёт договорённость о том, как эти данные называются и что означают.</pre></details>
+            </div><div class="card" id="slide-48">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 48 из 48</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_48_photo_562.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_48_photo_562.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_48_photo_562.jpg" loading="lazy" alt="Слайд 48"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DATA VIRTUALIZATION
+Когда это уместно
+ЕСЛИ...
+• Данные нужны свежими: копия
+устареет за час
+• Источник обновляется постоянно
+• Важен момент времени, а не срез
+ЕСЛИ...
+• Источники разнородны: СУБД,
+озеро, АРІ
+• Запросы разовые или
+интеграционные
+• Нет времени и смысла строить ETL
+ЕСЛИ...
+• Объёмы большие, запросы
+повторяются
+• Одни и те же JOIN изо дня в день
+• Есть SLA и требования к задержке
+→ читать на месте
+→ федерировать
+→ копировать в озеро
+Федерация - про доступ, а не про производительность. Если отчёт должен отвечать за 2 секунды по 4 ТБ, его данные
+надо положить в озеро за ранее.
+Запросные движои и Федерация доступа- Лекция 13</pre></details>
+            </div></div>
+  </div>
+  <script>
+    const SLIDES = [{"idx": 1, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_01_photo_444.jpg", "ocr": "РАЗДЕЛ 1\nДвижки поверх озёр\n3\nдвижка разберём: Trino,\nSpark SQL, Dremio\n2 слоя\ncompute u storage теперь\nнезависимы\n1 формат\nParquet читают все, кому\nнужен"}, {"idx": 2, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_02_photo_445.jpg", "ocr": "КОНТЕКСТ\nГде в архитектуре живёт движение\n01\n02\n03\n04\n05\nКлиент\nSQL из ВІ, ноутбука или\nприложения\nДвижок\nразбирает запрос и\nстроит план\nКоннекторы\nзнают, как читать\nкаждый источник\nДанные\nфайлы в озере, таблицы\nв СУБД, топики\nОтвет\nстроки возвращаются\nклиенту\nВ лекции 12 мы управляли тем, что лежит внизу: файлами, партициями, статистикой. Теперь смотрим на слой над\nданными - движок, который решает, что и где читать."}, {"idx": 3, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_03_photo_446.jpg", "ocr": "Три движка - три характера\n4\nTrino (Presto)\nSpark SQL\nDremio\n• Своего хранилища нет - только\nконнекторы\n• МРР в памяти, без промежуточного\nдиска\n• Интерактивные запросы: секунды\n• SQL и DataFrame в одном движке\n• SQL-движок поверх озера данных\n• Batch и потоковая обработка\n• Arrow в памяти, векторное исполнение\n• Умеет писать: INSERT, MERGE, UPDATE\n• Reflections - управляемые ускорители\n→ интерактив\n→ пакетная обработка\n→ ВІ поверх озера\nPresto и Trino - один проект с общей историей: Presto создан в Facebook, Trino - форк 2020 года. Для пользователя\nразличия невелики, для эксплуатации - заметны."}, {"idx": 4, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_04_photo_447.jpg", "ocr": "Координатор и воркеры\nВОРКЕРЫ • МРР\nКлиент\nКоординатор\nIceberg\nsplit 1 • чтение\nJDBC / ODBC\nBI - CLI - SDK\nпарсинг - анализ\nплан и оптимизация\nнарезка на splits\nsplit 2 • join\nI\nКоннекторы\nметаданные,\npushdown\nPostgres\nsplit 3 • агрегат\nобмен no cemu • shuffle\nKafka\nstateless\nворкеры не хранят данные\npushdown\nфильтр уезжает в источник\nin-memory\nобмен через сеть, не через диск\nВоркеры не хранят данные между запросами: любой узел может взять любой split. Поэтому отказ воркера стоит перезапуска задачи, а не потери данных."}, {"idx": 5, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_05_photo_449.jpg", "ocr": "Путь запроса внутри движка\nB\nParse\nSQL разбирается в\nдерево: таблицы,\nпредикаты, соединения,\nагрегаты.\nAnalyze\nСверка со схемой\nкаталога, проверка типов\nи прав доступа.\n*\nOptimize\nПорядок соединений,\npushdown предикатов,\nоценка кардинальностей.\nSchedule\nПлан режется на стадии,\nстадии - на splits o\nфайлам.\nExecute\nВоркеры читают splits\nпараллельно и\nобмениваются данными.\nОптимизатор - место, где решается судьба запроса: именно он решает, какие файлы не читать и какая часть работы\nуйдёт в источник."}, {"idx": 6, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_06_photo_450.jpg", "ocr": "Где выполняется работа\nTrino\nSpark SQL\nDremio\nХранение\nконнекторы к источникам\nфайлы и каталог\nконнекторы и Iceberg\nРежим\npipeline в памяти\nbatch, shuffle на диск\nArrow, векторно\nЗапись\nограниченная (CTAS)\nполная: INSERT, MERGE\nчерез источники\nНагрузка\nBl, ad-hoc, федерация\nETL, ML, отчёты\nВІ-слой над озером\nВсе три читают и Различаются неформа, режиме италь джок гото писать обратно в хранилище."}, {"idx": 7, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_07_photo_451.jpg", "ocr": "Подключение источников: каталоги\n-etc/catalog/postgres.properties\nconnector. name=postgresql\nconnection-ur1=jdbc:postgresql://db:5432/sales\nconnection-user=trino\n-- etc/catalog/iceberg.properties\nconnector. name=iceberg\niceberg.catalog.type=hive_metastore\nhive.metastore.uri=thrift://metastore:9083\nКак это устроено\n• Один файл - один каталог: sales.order в SQL\n• Пароли - через переменные окружения\n• Новый каталог виден после перезапуска\n• Права выдаются на каталог и схему\nКаталог — одновременно единица подключения и единица прав: один коннектор описывается одним файлом, а доступ\nвыдаётся на каталог, схему или таблицу."}, {"idx": 8, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_08_photo_452.jpg", "ocr": "РАЗДЕЛ 2\nPushdown и\nвекторизация\nI\npushdown\nработа уезжает туда, где\nлежат данные\n1024\nзначения за один вызов\nоператора\nx10\nтипичный выигрыш на\nфильтрах и проекциях"}, {"idx": 9, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_09_photo_453.jpg", "ocr": "Что разберём\n01\nДвижки поверх\nозёр\nPresto/Trino, Spark SQL,\nDremio: архитектура,\nобщее ядро и различия.\n02\nPushdown\nвекторизация\nКак предикат доходит до\nфайла и почему батчи\nбыстрее строк.\n03\nФедерация\nдоступа\nFederated queries\nвиртуализация: когда\nэто уместно, а когда —\nнет.\ndb\n04\nМРР и выбор\nКонцепции массивно-\nпараллельной\nобработки и критерии\nвыбора движка."}, {"idx": 10, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_10_photo_454.jpg", "ocr": "Disaggregated storage\nSHARED-NOTHING • 1990-2010\nДиск и процессор в одном узле\nDISAGGREGATED • 2015 →\nCompute и storage - разные слои\nузел 1\nCPU + локальные\nузел 2\nCPU + локальные\nДИСКИ\nSQL\nинтерактив\nBI\nдашборды\nETL/ML\nпакеты\nузел 3\nCPU + локальные\nДИСКИ\nузел 4\nCPU + локальные\nДискИ\n1\nобъектное хранилище\nParquet - Iceberg / Delta • открытые форматы\nДанные прибиты к железу: чтобы стало быстрее, меняют узлы\nцеликом.\nОдин экземпляр данных читают несколько движков, а пул вычислений\nмасштабируется под нагрузку и гаснет после неё.\nОтсюда главное следствие: движок больше не владеет данными. Он подключается к чужому хранилищу и должен уметь читать его\nэффективно - иначе весь выигрыш съедает сеть."}, {"idx": 11, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_11_photo_455.jpg", "ocr": "Dremio: ускорение вместо копирования\n4\nArrow\nin-memory\ncolumnar\nединый формат обмена между слоями\nReflections\nraw\naggregation\nматериализации, подставляются в план\nSemantics\nviews\nspaces\nфизика скрыта от ВІ-инструмента\nLakehouse\nIceberg\nDelta\nданные остаются открытыми\nИдея Dremio: не копировать данные в свою СУБД, а держать рядом управляемые материализации и подставлять их в план\nавтоматически."}, {"idx": 12, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_12_photo_456.jpg", "ocr": "Откуда берётся ускорение\nКэш процессора\nОдин плотный массив значений помещается в L1/L2, и процессор не ждёт\nпамять на каждом значении.\nКолоночное сжатие\nУ К\nяк\nСловари и RLE уменьшают объём в разы: меньше байт читаем - быстрее\nсеть и диск.\nSIMD-инструкции\nОдна инструкция сравнивает или складывает 8-16 значений сразу:\nфильтр и агрегат идут паками.\nКодогенерация\nWhole-stage codegen склеивает операторы в один цикл и убирает\nвиртуальные вызовы между ними."}, {"idx": 13, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_13_photo_457.jpg", "ocr": "Что реально читается из файла\nЧТО УХОДИТ ВНИЗ, В ИСТОЧНИК\nПредикат WHERE\norder_date >= DATE 2026-11-01' отсекает row groups\nФАЙЛ PARQUET • 12 ROW GROUPS\nпрочитано 4\nrg01\nrg07\nrg02\nrg08\nПроекция\n3 колонки из 40: остальные не распаковываются\nrg03\nrg09\nrg04\nrg10\nrg05\nrg11\nLIMIT\nисточник останавливает чтение, не отдавая всё\nrg06\nrg12฿\nСерые блоки не открываются: статистика min/тах отсекла их до чтения.\n-О• Один и тот же запрос без pushdown читает 1,2 ГБ за 4,8 с, с pushdown - 90 МБ за 0,6 с. Разница не в процессоре, а в объёме прочитанного"}, {"idx": 14, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_14_photo_458.jpg", "ocr": "Что ломает проталкивание\nПроходит\nV Фильтр по столбцу партиционирования\n/ Проекция нужных колонок\nV LIMIT и простые агрегаты\nУ JO с маленькой таблицей\nНе проходит\n04\n40\nUDF и нестандартные выражения\nХ Неявные CAST между типами\n× Фильтр по вычисляемому полю view\nX OR по колонкам из разных источников\nПравило: чем «обычнее» предикат, тем выше шанс, что коннектор его поймёт. Сложную логику лучше вынести в\nотдельный шаг обработки."}, {"idx": 15, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_15_photo_459.jpg", "ocr": "Четыре уровня отсечения\n• Партиции\nyear\nmonth\nкаталог не читатся вообще\nФайлы\nmin/max\nnull count\nстатистика отсекает файл и row group\nКолонки\nprojection\nраспаковываются только нужные\nСтроки\nfilter\nlimit\nфильтр и лимит - в источнике\nПорядок неслучаен: сначала отбрасываются каталоги, потом файлы, потом колонки и лишь в конце - строки. Чем раньше\nотсечение, тем дешевле запрос."}, {"idx": 16, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_16_photo_460.jpg", "ocr": "Как увидеть pushdown в плане\n- - фрагмент плана Trino\nScanFilterProject[table = iceberg: sales.orders,\nfilterPredicate = (\"order_date\" ›= DATE \"2026-11-01')]\nLayout: [order_date, region, amount]\nEstimates: {rows: 1.2M, cpu: 18ms, memory: 4MB}\n-- EXPLAIN ANALYZE: что прочитано на самом деле\nInput: 1.2M rows, 90 MB\nFiltered: 3.1 % (37 200 rows)\nЧто смотреть\n• filterPredicate - фильтр, ушедший в источник\n• Layout - только 3 колонки из 40\n• Estimates - оценка по статистике Iceberg\n• Input - реально прочитанный объём\n• Filtered - доля строк после фильтра\nЕсли в плане стоит TableScan без filterPredicate, предикат не ушёл в источник: проверьте типы, формулировку условия и\nподдержку его коннектором."}, {"idx": 17, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_17_photo_461.jpg", "ocr": "Строка за строкой против батча\nROW-AT-A-TIME\nVolcano: одно значение за вызов\nVECTORIZED\nБатч: 1024-8192 значения за вызов\n8 вызовов next() на 8 строк\n1024 значения\n2 вызова на 2048 строк\n1024 значения\nиспользование CPU = 15 %\nНа каждое значение - виртуальный вызов, проверка типа и промах кэша.\nПроцессор простаивает в ожидании памяти.\nиспользование CPU - 85%\nЦикл по массиву без ветвлений: значения уже в кэше, SIMD обрабатывает по 8-16\nштук за инструкцию.\nВекторизация не меняет математику запроса - она меняет способ передать данные процессору. Выигрыш берётся из кэша и\nпредсказуемости циклов."}, {"idx": 18, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_18_photo_462.jpg", "ocr": "ТЕХНОЛОГИИ БОЛЬШИХ ДАННЫХ • ЛЕКЦИЯ 13\nЗапросные движки и\nфедерация доступа\nTrino • Spark SQL • Dremio • pushdown • MPP\nКто на самом деле выполняет запрос к озеру данных\nЯ к\nДвижки поверх озёр\ncompute отдельно от storage\nPushdown\nпредикаты, проекции, векторизация\nФедерация\nодин SQL на много источников\nВыбор движка\nинтерактивность против скана"}, {"idx": 19, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_19_photo_463.jpg", "ocr": "Почему классическое хранилище перестало устраивать\nх Ограничения shared-nothing\nМасштабирование только вместе с дисками\nХ Одна нагрузка мешает другой: ETL тормозит\nНе вписывается в облачную модель оплаты\nX Vendor lock: данные и движок - одно\nцелое\nЧто изменилось\nV Дешёвое объектное хранилище вместо\nлокальных дисков\nV Открытые форматы: Parquet, ORC, Iceberg,\nDelta\n/ Вычисления запускаются на минуты и гаснут\nv Несколько движков читают одни и те же\nданные\nХранилище стало общим и дешёвым, а вычисления - эластичными. Движок превратился в отдельный сервис, который\nможно заменить, не трогая данные."}, {"idx": 20, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_20_photo_464.jpg", "ocr": "Trino и Spark SQL: два разных режима\n4\nTrino\n~ Данные идут потоком, без материализации\n/ Память вместо диска: цена - риск ООМ\nV Нет своего storage - только коннекторы\nУ Лучший друг ВІ и ad-hoc запросов\n40\nSpark SQL\nV Catalyst + Tungsten: кодогенерация планов\n• Shuffle и spill на диск - переживает\nобъёмы\nУ Полноценная запись: MERGE, UPDATE,\nDELETE\nV ETL, ML и отчёты в одном движке\nTrino отвечает на вопрос «что сейчас происходит», Spark - «пересчитай всё за ночь». Это не конкуренты, а разные\nинструменты в одном озере."}, {"idx": 21, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_21_photo_465.jpg", "ocr": "Кто фильтрует строки\nБез pushdown\nX\nX\nИсточник отдаёт все строки и все колонки\nСеть и память везут лишние гигабайты\nФильтр выполняется уже в движке\nЧем шире таблица, тем хуже\n→\nV Предикат уходит в источник или в файл\nV Читаются только нужные колонки\n~ По сети едет уже отфильтрованное\nV Меньше строк - быстрее всё дальше\nPushdown - не одна техника, а набор: предикаты, проекции, агрегаты, LIMIT. Каждый уровень отсекает работу на своём\nэтапе."}, {"idx": 22, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_22_photo_535.jpg", "ocr": "ТЕХНОЛОГИЙ БОЛЬШИХ ДАННЫХ • ЛЕКЦИЯ 13\nЗапросные движки и\nфедерация доступа\nTrino • Spark SQL • Dremio • pushdown • MPP\nКто на самом деле выполняет за проск озеру данных\nДвижки поверх озёр\ncompute отдельно от storage\nPushdown\nпредикаты, проекции, векторизация\nФедерация\nодин SQL на много источников\ndb\nВыбор движка\nинтерактивность против скана"}, {"idx": 23, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_23_photo_536.jpg", "ocr": "ПЛАН ЛЕКЦИИ\nЧто разберём\n01\n02\nДвижки поверх\nозёр\nPresto/Trino, Spark SQL,\nDremio: архитектура,\nобщее ядро и различия.\nPushdown и\nвекторизация\nКак предикат доходит до\nфайла и почему батчи\nбыстрее строк.\nЗапросные двинот и федерация доступа: Лекция 13\n03\nФедерация\nдоступа\nFederated queries u\nвиртуализация: когда\nэто уместно, а когда -\nHOTE\ndo\n04\nМРР и выбор\nКонцепции массивно-\nпараллельной\nобработки и критерии\nвыбора движка."}, {"idx": 24, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_24_photo_537.jpg", "ocr": "КОНТЕКСТ\nГде в архитектуре живёт движение\n04\n01\n02\nО)\nКлиент\nДвижок\nразбирает запрос и\nстроит план\nКоннекторы\nзнают, как читать\nкаждый источник\nДанные\nфайлы в озере, таблицы\nв СУБД. топикИ\nОтвет\nSOL из ВІ, ноутбука или\nприложения\nклиенту\nВ лекции 12 мы управляли тем, что лежит внизу: файлами, партициями, статистикой. Теперь смотрим на слой над\nданными — движок, который решает, что и где читать.\nЗапросные движим и федерация лоступа Лекция 13"}, {"idx": 25, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_25_photo_538.jpg", "ocr": "РАЗДЕЛ 1\nДвижки поверх озёр\n3\nдвижка разберём: Trino,\nSpark SQL, Dremio\n2 слоя\ncompute u storage теперь\nнезависимы\nЗапросные длока: и федерация доступа - Лекция 13\n1 формат\nParquet читают все, кому\nнужен"}, {"idx": 26, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_26_photo_539.jpg", "ocr": "ПРЕДПОСЫЛКИ\nПочему классическое хранилище перестало устраивать\nX\nОграничения shared-nothing\n× Масштабирование только вместе с дисками\nОдна нагрузка мешает другой: ETL тормозит\nBI\n× Не вписывается в облачную модель оплаты\n× Vendor lock: данные и движок — одно\nцелое\nЧто изменилось\nДешёвое объектное хранилище вместо\nлокальных дисков\nОткрытые форматы: Parquet, ORC, Iceberg.\nDelta\nВычисления запускаются на минуты и гаснут\nНесколько движков читают одни и те же\nданные\nХранилище стало общим и дешёвым, а вычисления — эластичными. Движок превратился в отдельный сервис, который\nможно заменить, не трогая данные.\nЗапроскые леньки и палеозия постила пекино т"}, {"idx": 27, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_27_photo_540.jpg", "ocr": "ПРЕДПОСЫЛКИ\nDisaggregated storage\nSHARED-NOTHING • 1990-2010\nДиски процессор в одном узле\nузел 1\nCPU + локальные\nдиски\nузел 2\nCPU + локальные\nдиски\nDISAGGREGATED • 2015 →\nCompute и storage - разные слои\nSQL\nинтерактив\nBI\nдашборды\nETL/ML\nузел 3\nCPU+ локальные\nДиски\nузел 4\nCPU + локальные\nдиски\nОбъектное хранилище\nParquet • Iceberg / Delta: открытые форматы\nДанные прибиты к железу: чтобы стало быстрее, меняют узлы\nОдин экземпляр данных читают несколько движков, з пул вымислений\nмасштабируется под нагрузку и гаснет после нее.\nОтсюда главное следствие: движок больше не владеет данными. Он подключается к чужому хранилищу и должен уметь читать его\nэффективно - иначе весь выигрыш съедает сеть.\nЗапросные движки и федерация доступа Лекция 13"}, {"idx": 28, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_28_photo_541.jpg", "ocr": "УСТРОЙСТВО ДВИЖКА\nПуть запроса внутри движка\nParse\nSOL разбирается в\nдерево: таблицы,\nпредикаты, соединения,\nагрегаты.\nAnalyze\nСверка со схемой\nкаталога, проверка типов\nи прав доступа.\nOptimize\nПорядок соединений,\npushdown предикатов,\nоценка кардинальностей.\nSchedule\nПлан режется на стадии,\nстадии — на splits no\nфайлам.\nExecute\nВоркеры читают splits\nпараллельно и\nобмениваются данными.\nОптимизатор — место, где решается судьба за проса: именно он решает, какие файлы не читать и какая часть работы\nуйдёт в источник.\nЗапросные движим и федерация доступа- Лекция 1о"}, {"idx": 29, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_29_photo_543.jpg", "ocr": "ДВИЖКИ ПОВЕРХ ОЗЁР\nТри движка - три характера\n4\nTrino (Presto)\n• Своего хранилища нет - только\nконнекторы\n• MPP в памяти, без промежуточного\nдиска\n• Интерактивные запросы: секунды\nSpark SQL\nDremio\n• SQL и Dataframe в одном движке\n• Batch и потоковая обработка\n• Умеет писать: INSERT, MERGE, UPDATE\n• SOL-движок поверх озера данных\n• Arrow в памяти, векторное исполнение\n• Reflections — управляемые ускорители\n→ интерактив\n→ пакетная обработка\n→ ВІ поверх озера\nPresto и Trino — один проект с общей историей: Presto создан в Facebook, Trino — форк 2020 года. Для пользователя\nразличия невелики, для эксплуатации — заметны."}, {"idx": 30, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_30_photo_544.jpg", "ocr": "УСТРОЙСТВО ДВИЖКА\nКоординатор и воркеры\nКоординатор\nВОРКЕРЫ • МРР.\nsplit1 чтение\nIceber\nКлиент\nJDBC/ ODBC\nHE CSUR\nпарсинг - анализ\nплани оптимиз ация\nнарезка на solits\nPasteres\nsplit2 join\nметаданным.\npushdown\nsplit 3 arperat\nасль н по cemu shumle\nstateless\nворкеры не хранят данные\npushdown\nфильтр уезкает в источник\nin-memory\nобмен через сеть, не череа диск\nВоркеры не хранят данные между запросами: любой узел может взять любой spit. Повтому отказ воркера стоит перезалуска задочи, а не потери данных.\nЗапросные деном и федерация доступа Лекция 13"}, {"idx": 31, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_31_photo_545.jpg", "ocr": "ДВИЖКИ ПОВЕРХ ОЗЕР\nTrino и Spark SQL: два разных режима\n4\nTrino\n/ Данные идут потоком, без материализации\n/ Память вместо диска: цена - риск ООМ\nНет своего storage - только коннекторы\n• Лучший друг ВІ и ad-hoc за просов\nSpark SQL\nV Catalyst + Tungsten: кодогенерация планов\nShuffle и spill на диск — переживает\nобъёмы\nV\nПолноценная запись: MERGE, UPDATE,\nDELETE\n~ ETL, ML и отчёты в одном движке\nTrino отвечает на вопрос «что сейчас происходит», Spark - «пересчитай всё за ночь». Это не конкуренты, а разные\nинструменты в одном озере.\nЗапросные дено и федерация доступа: Лекция 13\n10"}, {"idx": 32, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_32_photo_546.jpg", "ocr": "ДВИЖКИ ПОВЕРХ ОЗЁР\nDremio: ускорение вместо копирования\nединый формат обмена между слоями\nArrow\nIn-memory\ncolumnar\nReflections\nraw\naggregation\nматериализации, подставляются в план\nSemantics\nviews\nspaces\nфизина скрыта от В/-инструмента\nLakehouse\nIceberg\nDelta\nS3\nданные остаются открытыми\nИдея Dremio: не копировать данные в свою СУБД, а держать рядом управляемые материализации и подставлять их в план\nавтоматически.\nЗапросные двини и федерация доступа- Лекция 13"}, {"idx": 33, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_33_photo_547.jpg", "ocr": "ДВИЖКИ ПОВЕРХ ОЗЕР\nГде выполняется работа\nTrino\nSpark SQL\nDremio\nХранение\nконнекторы к источникам\nфайлы и каталог\nконнекторы и Iceberg\nРежим\npipeline в памяти\nbatch, shuffle на диск\nArrow, векторно\nЗапись\nограниченная (CAS)\nполная: INSERT, MERGE\nчерез источники\nНагрузка\nBl, ad-hoc, федерация\nETL, ML, отчёты\nВІ-слой над озером\nВсе три читают Parquet и Iceberg. Различаются не форматы, а режим испанения и то, насиолько деижок готов писать обратно в хранилище"}, {"idx": 34, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_34_photo_548.jpg", "ocr": "ДВИЖКИ ПОВЕРХ ОЗЁР\nПодключение источников: каталоги\n..etc/catalog/postgres.properties\nconnector .name-postgresql\nconnection-url-jdbc:postgresql://db:5432/sales\nconnection-user-tr ino\n--etc/catalog/iceberg-propertles\nconnector-name-iceberg\niceberg.catalog.type-hive_metastore\nhive.metastore.uri-thrift://metastore: 9083\nКак это устроено\n• Один файл — один каталог: sales. order в SOL\n• Пароли — через переменные окружения\n• Новый каталог виден после перезапуска\n• Права выдаются на каталог и схему\nКаталог — одновременно единица подключения и единица прав: один коннектор описывается одним файлом, а доступ\nвыдаётся на каталог, схему или таблицу.\nЗапросные дежки и федерация доступа- Лекция 13"}, {"idx": 35, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_35_photo_549.jpg", "ocr": "1SP8rA 3\nPushdown\nвекторизация\n1834"}, {"idx": 36, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_36_photo_550.jpg", "ocr": "PUSHDOWN\nКто фильтрует строки\nX\nБез pushdown\n* Источник отдаёт все строки и все колонки\n× Сеть и память везут лишние гигабайты\n× Фильтр выполняется уже в движке\n× Чем шире таблица, тем хуже\n→\nC pushdown\n/ Предикат уходит в источник или в файл\n/ Читаются только нужные колонки\nПо сети едет уже отфильтрованное\n~ Меньше строк - быстрее всё дальше\nPushdown - не одна техника, а набор: предикаты, проекции, агрегаты, LIMIT. Каждый уровень отсекает работу на своём\nэтапе.\n15"}, {"idx": 37, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_37_photo_551.jpg", "ocr": "PUSHDOWN\nЧто реально читается из файла\nпрочитано 4\nФАЙЛ PARQUET • 12 ROW GROUPS\nЧТО УХОДИТ ВНИЗ, В ИСТОЧнИк\nПредикат WHERE\norder_date »= DATE 2026-11-01' orcerae row groups\nTg07\nПроекция\nЗ колонки из 40: остальные не распаковываются\nLIMIT\nисточник останавливает чтение, не отдавая все\nгg01\nrg02\n+203\nTg04\nrg05\nrg06\nrg10\n(g12\nСерые блоки не отрываются: статистика min/max отсеклаих дочтения\nОдин и тот же запрос без pushdown читает 1,2 ГБ за 4,3 с, с pushdown - 90 МБ за 0,6 с. Разница не в процессоре, а в объёме прочитанного.\nЗапросные движки и федерация доступа Лекция 13"}, {"idx": 38, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_38_photo_552.jpg", "ocr": "PUSHDOWN\nЧто реально читается из файла\nФАИЛ PARQUET • 12 ROW GROUPS\nпрочитано 4\nчто уходит вниз, в источник\nПредикат WHERE\norder_date >= DATE 2026-11-01' отсекает row groups\nTE07\nrg01\nC102\nПроекция\nЗ колонки из 40: остальные не распаковываются\nLIMIT\nисточник останавливаетчтение, не отдавая все\n5203)\nгg04\nrges\nrg06\nrelo\nrEk2\nСерые блоки не стхрываются: стотистика min/тах отсекла их до чтения\n•О Один и тот же запрос без pushdown читает 1,2 ГБ за 4,8 с, с pushdown - 90 МБ за 0,6 с. Разница не в процессоре, а в объеме прочитанного.\nЗапросные движки и федерация доступа Лекция 13"}, {"idx": 39, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_39_photo_553.jpg", "ocr": "PUSHDOWN\nЧетыре уровня отсечения\nПартиции\nyear\nmonth\nкаталог не читается сообще\nФайлы\nmin/max\nnull count\nстатистика отсенает файл и row group\nКолонки\nprojection\nраспаковываются только нужные\nСтроки\nfilter\nlimit\nфильтр и лимит - в источнике\nПорядок неслучаен: сначала отбрасываются каталоги, потом файлы, потом колонки и лишь в конце — строки. Чем раньше\nотсечение, тем дешевле запрос.\nЗапросные девког и федерация доступа: Лекция 13"}, {"idx": 40, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_40_photo_554.jpg", "ocr": "PUSHDOWN\nКак увидеть pushdown в плане\n-- фрагмент плана Trino\nScanFilterProject[table = iceberg: sales.orders\nfilterPredicate = (\"order_date\" >= DATE\n2026-11-011\nLayout: [order_date,\nregion, amount]\nEstimates: (rows: 1.2M, cpu: 18ms, memory: 4MB)\n-- EXPLAIN ANALYZ мо прочитано на самом деле\nInput: 1.2M rows,\nFiltered: 3.1 % (37 200 rows)\nЧто смотреть\n• filterPredicate — фильтр, ушедший в источник\n• Layout — только 3 колонки из 40\n• Estimates - оценка по статистике Iceberg\n• Input - реально прочитанный объем\n• Filtered — доля строк после фильтра\nЕсли в плане стоит Ta bleScan без filterPredicate, предикат не ушёл в источник: проверьте типы, формулировку условия и\nподдержку его коннектором.\nЗапросные движки и федерация доступа - Ленция 13"}, {"idx": 41, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_41_photo_555.jpg", "ocr": "ФЕДЕРАЦИЯ ДОСТУПА\nЦена зависит от того, что делает источник\nИсточник\nЦена\nЧтоделает коннектор\nPostgreSQL\nSELECT c WHERE и LIMIT по ключу\nдешево: миллисекунды\nPostgreSQL\nGROUP BY по 10 млн строк без индекса\nдорого: конкурирует с OLTP\n53 / Iceberg\nсписок файлов и чтение трёх партиций\nсредне: сеть и распаковка\nKafka\nчтение потока с текущей позиции\nзависит от окна чтения\nОдин и тот же источник может быть дешёвым и дорогим — все решает форма запроса. Тяжелый агрегат по OLTP-таблице мешает рабочим системам.\nЗапросные деижки и федерация доступа Лекция 13"}, {"idx": 42, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_42_photo_556.jpg", "ocr": "ВЕКТОРИЗАЦИЯ\nОткуда берётся ускорение\nКэш процессора\nОдин плотный массив значений помещается в L1/L2, и процессор не ждёт\nпамять на каждом значении.\nКолоночное сжатие\nСловари и RLE уменьшают объём в разы: меньше байт читаем - быстрее\nсеть и диск\nSIMD-инструкции\n4\nОдна инструкция сравнивает или складывает 8-16 значений сразу:\nфильтр и агрегат идут пачками.\nКодогенерация\nWhole-stage codegen склеивает операторы в один цикли убирает\nвиртуальные вызовы между ними."}, {"idx": 43, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_43_photo_557.jpg", "ocr": "PUSHDOWN\nЧто ломает проталкивание\nEE\nПроходит\nФильтр по столбцу партиционирования\nПроекция нужных колонок\nЦІМІТ и простые агрегаты\nJOIN с маленькой таблицей\n→0\nX\nНе проходит\n× UDF и нестандартные выражения\n× Неявные CAST между типами\n× Фильтр по вычисляемому полю view\n× OR по колонкам из разных источников\nПравило: чем «обычнее» предикат, тем выше шанс, что коннектор его поймёт. Сложную логику\nотдельный шаг обработки.\nше вынести в\nрация доступа Лекция 1g"}, {"idx": 44, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_44_photo_558.jpg", "ocr": "ФЕДЕРАЦИЯ ДОСТУПА\nОдин запрос - четыре источника\nОДИН ЗАПРОС\nДвижок\nPostgreSQL\npushdown: фильтр по дате и грегат no region\nsum(o. amount) AS revenue,\ncount (e. click_id) AS clicks\nFROM PE.sales. orders o\nJomi lake-clicks e\non e.order_id - o.1d\nWHERE o.order_date\n2 - DATE\n: 2026-11-01\nGROUP BY o.region\n→\nDaToMDaeTSUl\nи нарезает работу\npruning партиций и 12 splits параллельно\nKafka\nчтение потока сз адериной, без агрегатов\nJOIN, агрегаты и сортировку считает декок\nисточники друг о друге не знают.\nMongoDB\nсправочник с пла отнимется опамать\n4 источника • 1 SQL • 0 копий: цена — сеть и скорость самого медленного источника.\nЗапросные двюкки и федерациа доступа- Лекция 13"}, {"idx": 45, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_45_photo_559.jpg", "ocr": "ФЕДЕРАЦИЯ ДОСТУПА\nКак выполняется федеративный запрос\n01\n02\n0G\nРазбор\nSOL разбивается на части\nпо источникам\nЧтение\nпараллельные запросы к\nисточникам\nОбмен\nстроки стекаются в\nворкеры движка\nСоединение\nJOIN и агрегаты считает\nдвижок\nОтвет\nодин результат для\n•O.\nСкорость такого запроса равна скорости самого медленного источника: движок ждёт все части, а не собирает их по мере\nготовности.\nЗапросные дею и федерация доступа Лекция 13"}, {"idx": 46, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_46_photo_560.jpg", "ocr": "ФЕДЕРАЦИЯ ДОСТУПА\nКопировать или читать на месте\nСНАЧАЛА КОПИРУЕМ — ПОТОМ ЗАПРАШИВАЕМ\nИсточник\nPostgreSQL - OLTP\nОзеро\nParquet/Iceberg\nЗапрос\nпо копии, быстро\n2x storage\nСПРАШИВАЕМ ТАМ, ГДЕ ЛЕЖИТ\nTrino / Dremio\nтранслирует SQL\nв диалект источника\nсвежесть — сейчас\nбез копии\nнагрузка на источник\nКолия нужна, когда источник не выдержит\nаналитических запросов.\nВиртуализация выигрывает на свежести и стоимости хранения, но проигрывает на тяжёлой аналитике: источник не оптимизирован под\nзапросные дсижи и фелеозиия лостула-Лекинятз"}, {"idx": 47, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_47_photo_561.jpg", "ocr": "DATA VIRTUALIZATION\nЧто даёт слой виртуализации\nЕдиный каталог\nСемантика\nПроисхождение\n• Одни мена таблиц для всех ВІ\n• Права и политики в одном месте\n• Источник меняется без правок SQL\n• Бизнес-представления поверх сырых\nтаблиц\n• Метрики описаны один раз\n• Логика отделена от физики\n• Lineage: от отчёта до колонки\n• Аудит доступа к источникам\n• Видно, кто и что читает\n→ одна точка вкода\n→ слой смысла\n→ прозрачность\nВиртуализация не создаёт новых данных: она создаёт договорённость о том, как эти данные называются и что означают."}, {"idx": 48, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_13_слайды_полные/слайд_48_photo_562.jpg", "ocr": "DATA VIRTUALIZATION\nКогда это уместно\nЕСЛИ...\n• Данные нужны свежими: копия\nустареет за час\n• Источник обновляется постоянно\n• Важен момент времени, а не срез\nЕСЛИ...\n• Источники разнородны: СУБД,\nозеро, АРІ\n• Запросы разовые или\nинтеграционные\n• Нет времени и смысла строить ETL\nЕСЛИ...\n• Объёмы большие, запросы\nповторяются\n• Одни и те же JOIN изо дня в день\n• Есть SLA и требования к задержке\n→ читать на месте\n→ федерировать\n→ копировать в озеро\nФедерация - про доступ, а не про производительность. Если отчёт должен отвечать за 2 секунды по 4 ТБ, его данные\nнадо положить в озеро за ранее.\nЗапросные движои и Федерация доступа- Лекция 13"}];
+    let idx = 0, listMode = false;
+    const img = document.getElementById('cur-img'), lnk = document.getElementById('cur-link'), lbl = document.getElementById('cnt-lbl');
+    function show() {
+      if (!SLIDES.length) return;
+      img.src = SLIDES[idx].src; lnk.href = SLIDES[idx].src;
+      lbl.textContent = (idx + 1) + ' / ' + SLIDES.length;
+    }
+    document.getElementById('prev-btn').onclick = () => { idx = (idx - 1 + SLIDES.length) % SLIDES.length; show(); };
+    document.getElementById('next-btn').onclick = () => { idx = (idx + 1) % SLIDES.length; show(); };
+    document.getElementById('mode-btn').onclick = (e) => {
+      listMode = !listMode;
+      document.getElementById('single-view').style.display = listMode ? 'none' : 'block';
+      document.getElementById('list-view').style.display = listMode ? 'block' : 'none';
+      e.target.textContent = listMode ? 'Режим по 1 слайду' : 'Показать все лентой';
+    };
+    document.addEventListener('keydown', (e) => {
+      if (listMode) return;
+      if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+      if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+    });
+    show();
+    if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');
+  </script>
+</body>
+</html>

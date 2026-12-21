@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: Лаб 6. Бинарные данные (BLOB) в PostgreSQL: BYTEA vs Large Objects vs ФС/S3</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Большие данные)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Лабораторные 1–8: PostgreSQL и TimescaleDB • Лабораторная работа №6 • Хранение файлов, TOAST и psycopg2.Binary()</div>
+      <h1>Лаб 6. Бинарные данные (BLOB) в PostgreSQL: BYTEA vs Large Objects vs ФС/S3</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/04_%D0%9B%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D0%B5_%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B_1_8/%D0%9B%D0%B0%D0%B1_6_BLOB_BYTEA_LargeObjects.pdf" target="_blank">📄 Методичка Лаб 6 — BLOB, BYTEA и Large Objects (PDF, 20 стр.)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=I_PXPlVFmPw" target="_blank" rel="noopener">▶️ YouTube (4:25): Как загрузить данные в PostgreSQL при помощи Python? / How — Корсаков о Data</a><a class="btn" href="https://www.youtube.com/watch?v=30TBpI4lEPI" target="_blank" rel="noopener">▶️ YouTube (20:06): Шифруем и бэкапим PostgreSQL в Яндекс Object Storage / S3  — Диджитализируй!</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>BLOB (Binary Large Object)</b> — любые двоичные данные (картинки, PDF, аудио, архивы). С точки зрения СУБД между JPEG и PDF разницы нет — это просто массив байтов + колонки с метаданными (имя файла, расширение, MIME-тип).</li><li><b>Два механизма в самом PostgreSQL:</b> <b>BYTEA</b> (хранится прямо в поле таблицы/TOAST, лимит ~1 ГБ, прост, автоматически чистится <code>VACUUM</code> и попадает в <code>pg_dump</code>; хорош для файлов до 10–50 МБ) и <b>Large Objects (LO / OID)</b> (хранится отдельно в системном каталоге <code>pg_largeobject</code>, в таблице лежит только числовой указатель <code>OID</code>, лимит до 4 ТБ, поддерживает потоковое чтение/запись кусками по 8 КБ, но требует ручного удаления).</li><li><b>Архитектурный вывод для больших файлов (&gt; 100 МБ – 1 ГБ):</b> гигантские видео и архивы НЕ хранят внутри реляционной БД (она раздувается и тормозит бэкапы), а кладут в файловую систему или объектное хранилище <b>S3</b>, сохраняя в таблице PostgreSQL только путь/URL и хеш!</li><li><b>Зачем нужен psycopg2.Binary(data):</b> корректно экранирует нулевые байты <code>\x00</code> и спецсимволы при передаче сырых байтов в столбец <code>BYTEA</code>.</li></ul>
+      </div>
+
+      <div class="warn-box"><h3>⚠️ Исправленные ошибки и опечатки в методичках по этой теме</h3><p><b>✗ В методичке:</b> В примере write_blob() из методички Лаб 6 (стр. 18) после cur.execute(&#x27;INSERT INTO part_drawings...&#x27;) пропущен вызов conn.commit()!<br><b>✓ Как правильно:</b> Без conn.commit() (или блока with conn:) при закрытии соединения conn.close() вставленный BLOB откатится и в таблице будет пусто.<br><small style='color:var(--muted);'>Обязательно вызывай conn.commit() после вставки бинарных данных.</small></p></div>
+      <h2>Сравнение BYTEA, Large Objects (OID) и внешнего хранилища (ФС / S3)</h2>
+                <table>
+                  <thead><tr><th>Критерий</th><th>Тип столбца BYTEA</th><th>Large Objects (OID)</th><th>Файловая система / S3 + путь в БД</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>Макс. размер</b></td><td>До ~1 ГБ (вся ячейка грузится в RAM!)</td><td>До 4 ТБ</td><td>Практически не ограничен</td></tr>
+                    <tr><td><b>Потоковое чтение чанками</b></td><td>Нет (читается и пишется целиком)</td><td><b>Да</b> (<code>conn.lobject(oid, 'rb')</code> по 8 КБ)</td><td><b>Да</b> (напрямую с диска / по HTTP)</td></tr>
+                    <tr><td><b>ACID и бэкап</b></td><td>Полный автомат вместе с таблицей</td><td>Транзакционен, но удаление строки НЕ удаляет LO без триггера <code>lo_manage</code>!</td><td>Нужно синхронизировать удаление файла и записи в БД</td></tr>
+                    <tr><td><b>Где уместно</b></td><td>Аватарки, чеки, сканы документов (&lt; 10 МБ)</td><td>Крупные документы 50–500 МБ строго внутри БД</td><td>Видео, датасеты, медиатека (&gt; 100 МБ – ТБ)</td></tr>
+                  </tbody>
+                </table>
+                <p><i>Бонус на плюс в карму от преподавателя:</i> в PostgreSQL страница таблицы имеет размер 8 КБ, поэтому любые значения <code>BYTEA / TEXT</code> крупнее ~2 КБ автоматически сжимаются и выносятся в фоновую теневую таблицу с помощью внутреннего механизма <b>TOAST (The Oversized-Attribute Storage Technique)</b>.</p>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Запись и чтение файла в BYTEA на Python (psycopg2.Binary)</h3><pre><code>import psycopg2
+
+def save_blob(conn, filename: str, filepath: str):
+    with open(filepath, &quot;rb&quot;) as f:
+        raw_bytes = f.read()
+    with conn, conn.cursor() as cur:
+        cur.execute(
+            &quot;INSERT INTO files (filename, file_data) VALUES (%s, %s)&quot;,
+            (filename, psycopg2.Binary(raw_bytes)),
+        )
+
+def restore_blob(conn, file_id: int, out_path: str):
+    with conn.cursor() as cur:
+        cur.execute(&quot;SELECT file_data FROM files WHERE file_id = %s&quot;, (file_id,))
+        row = cur.fetchone()
+        if row and row[0] is not None:
+            with open(out_path, &quot;wb&quot;) as f:
+                f.write(bytes(row[0]))  # BYTEA возвращается как memoryview</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный разбор Лабораторной работы №6: внутреннее устройство TOAST, Large Objects и ответы на 7 контрольных вопросов</h3>
+<ul>
+  <li><b>Как PostgreSQL хранит файл 50 МБ в колонке <code>BYTEA</code>, если размер страницы диска в PostgreSQL жёстко равен 8 КБ?</b> Срабатывает подсистема <b>TOAST (The Oversized-Attribute Storage Technique)</b>: как только строка превышает ~2 КБ, PostgreSQL пытается сжать поле быстрым алгоритмом <code>pglz / lz4</code>, а если оно всё равно не влезает — нарезает бинарный массив на чанки по ~2 КБ и уносит их в отдельную скрытую системную TOAST-таблицу, оставляя в основной строке лишь компактный 18-байтовый указатель! Благодаря этому запросы <code>SELECT id, filename FROM files</code> (без выбора самой колонки <code>file_data</code>!) летают мгновенно, вообще не прикасаясь к тяжёлым мегабайтам в TOAST!</li>
+  <li><b>Подводный камень Large Objects (<code>lo_creat / lo_import</code>):</b> все большие объекты всех таблиц БД складываются в единую системную таблицу <code>pg_largeobject</code>. Если выполнить <code>DELETE FROM videos WHERE id = 5;</code>, удалится только строчка с числом <code>video_oid</code>, а сам 2-гигабайтный фильм останется навечно висеть «сиротой» на диске, пока не вызовешь <code>SELECT lo_unlink(oid)</code> (или не подключишь стандартное расширение <code>lo</code> с триггером <code>lo_manage</code> / утилиту <code>vacuumlo</code>).</li>
+</ul>
+
+    </div>
+
+    
+    
+            <div class="card">
+              <h2>📄 Полный дословный текст исходной методички / презентации кафедры</h2>
+              <p style="color:var(--muted);font-size:13.5px;margin-top:0;">Весь текст документа без сокращений (удобно искать нужный термин через <code>Cmd+F</code> / <code>Ctrl+F</code>):</p>
+              <details open>
+                <summary style="cursor:pointer;font-weight:700;color:var(--primary);margin-bottom:12px;">Свернуть / развернуть полный текст документа (17,782 символов)</summary>
+                <div class="raw-manual">FILE: ЛАБОРАТОРНАЯ РАБОТА 6.pdf | PAGES: 20
+
+--- PAGE 1 ---
+ЛАБОРАТОРНАЯ РАБОТА 6. РАБОТА С BLOB В PYTHON
+6.1. Цель и содержание
+Цель лабораторной работы: научиться обрабатывать данные бинарного
+формата, хранящиеся в базе данных.
+В рамках лабораторной работы необходимо решить следующие задачи:
+– освоение принципов работы с BLOB-данными;
+– научиться осуществлять выборку BLOB-данных.
+6.2. Формируемые компетенции
+Лабораторная работа направлена на формирование следующих компетенций:
+ОПК-2, ОПК-5.
+6.3. Теоретическая часть
+6.3.1. Что такое BLOB и типы данных в PostgreSQL
+BLOB (Binary Large OBject) - это большой двоичный объект для хранения
+бинарных данных в базе данных.
+Что можно хранить в BLOB:
+• Изображения (JPEG, PNG, GIF)
+• Документы (PDF, DOCX, XLSX)
+• Аудио файлы (MP3, WAV)
+• Видео файлы (MP4, AVI)
+• Архивы (ZIP, RAR)
+• Любые бинарные данные
+Типы данных для бинарных данных в PostgreSQL:
+1. BYTEA (byte array) - основной тип для BLOB:
+CREATE TABLE documents (
+id SERIAL PRIMARY KEY,
+filename TEXT,
+content BYTEA, -- Хранение бинарных данных
+created_at TIMESTAMP DEFAULT NOW()
+);
+
+--- PAGE 2 ---
+Характеристики BYTEA:
+• Максимальный размер: ~1 GB (технически до 1 GB - 1 байт)
+• Хранится непосредственно в таблице
+• Поддерживает транзакции
+• Участвует в VACUUM и резервном копировании
+• Увеличивает размер таблицы
+2. Large Objects (LO) - альтернативный механизм:
+-- Создание large object
+SELECT lo
+_
+create(0); -- возвращает OID
+-- Хранение только ссылки в таблице
+CREATE TABLE videos (
+id SERIAL PRIMARY KEY,
+title TEXT,
+video_oid OID -- Ссылка на large object
+);
+Характеристики Large Objects:
+• Максимальный размер: 4 TB (теоретически)
+• Хранится отдельно от таблицы
+• Поддерживает потоковое чтение/запись
+• Требует ручной очистки (не участвует в CASCADE)
+• Более сложный API
+Сравнение BYTEA vs Large Objects:
+Характеристика BYTEA Large Objects
+Макс. размер ~1 GB 4 TB
+Простота использования ✅ Простой Сложный
+
+--- PAGE 3 ---
+Характеристика BYTEA Large Objects
+Транзакции ✅ Полная поддержка ✅ Полная поддержка
+Потоковая обработка ❌ Нет ✅ Есть
+VACUUM ✅ Автоматически Требует lo_manage
+Резервное копирование ✅ Автоматически Нужен pg_largeobject
+Рекомендация Файлы &lt; 100 MB Файлы &gt; 100 MB
+Вывод: Для большинства случаев используйте BYTEA (проще и надежнее).
+6.3.2. Метод psycopg2.Binary() - назначение и использование
+Вопрос 2 контрольных вопросов!
+Что делает psycopg2.Binary():
+psycopg2.Binary() - это функция для корректного экранирования бинарных
+данных перед вставкой в PostgreSQL.
+Зачем нужна:
+• Бинарные данные могут содержать спецсимволы (\0, \x00, кавычки)
+• PostgreSQL требует специального формата для BYTEA
+• Без экранирования данные будут повреждены
+Пример проблемы БЕЗ Binary():
+# ❌ НЕПРАВИЛЬНО - данные повредятся!
+image_data = open(&#x27;photo.jpg&#x27;, &#x27;rb&#x27;).read()
+cursor.execute(
+&quot;INSERT INTO images (data) VALUES (%s)&quot;,
+(image_data,) # Ошибка или поврежденные данные!
+)
+# ✅ ПРАВИЛЬНО
+cursor.execute(
+
+--- PAGE 4 ---
+&quot;INSERT INTO images (data) VALUES (%s)&quot;,
+(psycopg2.Binary(image_data),) # Корректное экранирование
+)
+Как работает Binary():
+import psycopg2
+# Читаем файл
+with open(&#x27;document.pdf&#x27;, &#x27;rb&#x27;) as f:
+file_content = f.read() # bytes объект
+# Оборачиваем в Binary
+binary_data = psycopg2.Binary(file_content)
+# Теперь можно безопасно вставить
+cursor.execute(
+&quot;INSERT INTO documents (filename, content) VALUES (%s, %s)&quot;,
+(&#x27;document.pdf&#x27;, binary_data)
+)
+Что происходит внутри:
+1. Binary() создает объект-обертку
+2. psycopg2 конвертирует его в формат PostgreSQL
+3. PostgreSQL получает правильно экранированные данные
+4. Данные сохраняются в BYTEA без потерь
+Альтернативы:
+# Способ 1: psycopg2.Binary (рекомендуется)
+cursor.execute(&quot;INSERT INTO t (data) VALUES (%s)&quot;,
+(psycopg2.Binary(data),))
+
+--- PAGE 5 ---
+# Способ 2: bytes напрямую (работает в psycopg2 &gt;= 2.9)
+cursor.execute(&quot;INSERT INTO t (data) VALUES (%s)&quot;, (data,))
+# Способ 3: memoryview (для больших файлов)
+cursor.execute(&quot;INSERT INTO t (data) VALUES (%s)&quot;, (memoryview(data),))
+Рекомендация: Используйте psycopg2.Binary() для совместимости и ясности
+кода.
+6.3.3. Хранение различных типов файлов
+Принципиальное отличие: НЕТ!
+С точки зрения PostgreSQL и psycopg2 все файлы хранятся одинаково - как
+поток байтов.
+Различия только в:
+1. Метаданных (расширение, MIME-type)
+2. Размере файла
+3. Последующей обработке при извлечении
+Универсальная структура таблицы:
+CREATE TABLE files (
+file_id SERIAL PRIMARY KEY,
+filename TEXT NOT NULL,
+file_extension TEXT,
+mime_type TEXT,
+file_size INTEGER,
+file_data BYTEA NOT NULL,
+uploaded_at TIMESTAMP DEFAULT NOW(),
+-- Дополнительные метаданные
+uploaded_by INTEGER REFERENCES users(user_id),
+description TEXT
+
+--- PAGE 6 ---
+);
+Примеры для разных типов:
+1. Изображения (JPEG, PNG, GIF):
+def save_image(cursor, filename, image_path):
+with open(image_path, &#x27;rb&#x27;) as f:
+image_data = f.read()
+cursor.execute(&quot;&quot;&quot;
+INSERT INTO files (filename, file_extension, mime_type, file_size,
+file_data)
+VALUES (%s, %s, %s, %s, %s)
+&quot;&quot;&quot;, (
+filename,
+&#x27;jpg&#x27;,
+&#x27;image/jpeg&#x27;,
+len(image_data),
+psycopg2.Binary(image_data)
+))
+2. Документы (PDF, DOCX):
+def save_document(cursor, filename, doc_path):
+with open(doc_path, &#x27;rb&#x27;) as f:
+doc_data = f.read()
+cursor.execute(&quot;&quot;&quot;
+INSERT INTO files (filename, file_extension, mime_type, file_size,
+file_data)
+VALUES (%s, %s, %s, %s, %s)
+&quot;&quot;&quot;, (
+
+--- PAGE 7 ---
+filename,
+&#x27;pdf&#x27;,
+&#x27;application/pdf&#x27;,
+len(doc_data),
+psycopg2.Binary(doc_data)
+))
+3. Аудио (MP3, WAV):
+def save_audio(cursor, filename, audio_path):
+with open(audio_path, &#x27;rb&#x27;) as f:
+audio_data = f.read()
+cursor.execute(&quot;&quot;&quot;
+INSERT INTO files (filename, file_extension, mime_type, file_size,
+file_data)
+VALUES (%s, %s, %s, %s, %s)
+&quot;&quot;&quot;, (
+filename,
+&#x27;mp3&#x27;,
+&#x27;audio/mpeg&#x27;,
+len(audio_data),
+psycopg2.Binary(audio_data)
+))
+Вывод: Метод вставки идентичен для всех типов файлов. Различия только в
+метаданных.
+6.3.4. Методы psycopg2 - детальное описание
+Вопросы 4-7 контрольных вопросов!
+1. psycopg2.connect() - создание подключения
+Назначение: Установить соединение с базой данных PostgreSQL.
+
+--- PAGE 8 ---
+Основные параметры:
+connection = psycopg2.connect(
+host=&#x27;localhost&#x27;, # Адрес сервера БД
+port=5432, # Порт (по умолчанию 5432)
+database=&#x27;mydb&#x27;, # Имя базы данных
+user=&#x27;postgres&#x27;, # Имя пользователя
+password=&#x27;password&#x27;, # Пароль
+# Дополнительные параметры
+connect_timeout=10, # Таймаут подключения (сек)
+options=&#x27;-c search_path=public&#x27;, # Опции PostgreSQL
+sslmode=&#x27;prefer&#x27;, # SSL режим (disable/allow/prefer/require)
+application_name=&#x27;my_app&#x27; # Имя приложения (видно в pg_stat_activity)
+)
+Возвращает: Объект connection для работы с БД.
+Пример с обработкой ошибок:
+import psycopg2
+from psycopg2 import OperationalError
+try:
+connection = psycopg2.connect(
+host=&#x27;localhost&#x27;,
+database=&#x27;mydb&#x27;,
+user=&#x27;postgres&#x27;,
+password=&#x27;wrong_password&#x27;
+)
+print(&quot;Connected successfully&quot;)
+
+--- PAGE 9 ---
+except OperationalError as e:
+print(f&quot;Connection failed: {e}&quot;)
+# Error: FATAL: password authentication failed for user &quot;postgres&quot;
+Важно:
+• Соединение нужно закрыть после работы: connection.close()
+• Используйте менеджер контекста with для автоматического закрытия
+2. connection.cursor() - создание курсора
+Назначение: Создать курсор для выполнения SQL-команд и получения
+результатов.
+Синтаксис:
+cursor = connection.cursor()
+Параметры (необязательные):
+# Курсор с именем (server-side cursor для больших данных)
+cursor = connection.cursor(name=&#x27;my_cursor&#x27;)
+# Курсор с фабрикой (для получения результатов как словарей)
+from psycopg2.extras import RealDictCursor
+cursor = connection.cursor(cursor_factory=RealDictCursor)
+Возвращает: Объект cursor для выполнения запросов.
+Типы курсоров:
+1. Обычный курсор (client-side):
+cursor = connection.cursor()
+cursor.execute(&quot;SELECT * FROM large_table&quot;)
+rows = cursor.fetchall() # ВСЕ строки загружаются в память!
+2. Именованный курсор (server-side) для больших данных:
+cursor = connection.cursor(name=&#x27;large_data_cursor&#x27;)
+cursor.execute(&quot;SELECT * FROM large_table&quot;)
+
+--- PAGE 10 ---
+# Читаем порциями
+while True:
+rows = cursor.fetchmany(1000) # По 1000 строк
+if not rows:
+break
+process(rows)
+3. Курсор с RealDictCursor:
+from psycopg2.extras import RealDictCursor
+cursor = connection.cursor(cursor_factory=RealDictCursor)
+cursor.execute(&quot;SELECT id, name FROM users WHERE id = 1&quot;)
+row = cursor.fetchone()
+# Доступ по имени колонки
+print(row[&#x27;name&#x27;]) # Вместо row[1]
+3. cursor.execute() - выполнение SQL-команды
+Назначение: Выполнить SQL-запрос или команду.
+Синтаксис:
+cursor.execute(query, parameters=None)
+Параметры:
+• query (str): SQL-запрос
+• parameters (tuple/dict, optional): Параметры для подстановки
+Примеры использования:
+1. Запрос без параметров:
+cursor.execute(&quot;SELECT * FROM users&quot;)
+2. Запрос с параметрами (защита от SQL injection):
+# ✅ ПРАВИЛЬНО - параметризованный запрос
+
+--- PAGE 11 ---
+user_id = 123
+cursor.execute(
+&quot;SELECT * FROM users WHERE id = %s&quot;,
+(user_id,) # Кортеж с параметрами
+)
+# ❌ НЕПРАВИЛЬНО - SQL injection!
+cursor.execute(f&quot;SELECT * FROM users WHERE id = {user_id}&quot;)
+3. Вставка данных:
+cursor.execute(
+&quot;INSERT INTO users (name, email) VALUES (%s, %s)&quot;,
+(&#x27;Alice&#x27;, &#x27;alice@example.com&#x27;)
+)
+4. Именованные параметры:
+cursor.execute(
+&quot;INSERT INTO users (name, email) VALUES (%(name)s, %(email)s)&quot;,
+{&#x27;name&#x27;: &#x27;Bob&#x27;, &#x27;email&#x27;: &#x27;bob@example.com&#x27;}
+)
+5. Вставка BLOB:
+with open(&#x27;file.pdf&#x27;, &#x27;rb&#x27;) as f:
+file_data = f.read()
+cursor.execute(
+&quot;INSERT INTO documents (filename, data) VALUES (%s, %s)&quot;,
+(&#x27;file.pdf&#x27;, psycopg2.Binary(file_data))
+)
+Возвращает: None (данные получаются через fetchone(), fetchall())
+
+--- PAGE 12 ---
+Важно:
+• ВСЕГДА используйте параметры вместо f-строк (защита от SQL
+injection)
+• Для бинарных данных используйте psycopg2.Binary()
+• После INSERT/UPDATE/DELETE нужен connection.commit()
+4. cursor.close() - закрытие курсора
+Назначение: Освободить ресурсы, занятые курсором.
+Синтаксис:
+cursor.close()
+Параметры: Нет.
+Когда вызывать:
+• После завершения всех операций с курсором
+• Перед закрытием соединения
+• Автоматически при использовании with
+Примеры:
+1. Ручное закрытие:
+connection = psycopg2.connect(...)
+cursor = connection.cursor()
+try:
+cursor.execute(&quot;SELECT * FROM users&quot;)
+rows = cursor.fetchall()
+finally:
+cursor.close() # Обязательно закрыть!
+connection.close()
+2. Автоматическое закрытие с with:
+with psycopg2.connect(...) as connection:
+with connection.cursor() as cursor:
+cursor.execute(&quot;SELECT * FROM users&quot;)
+
+--- PAGE 13 ---
+rows = cursor.fetchall()
+# cursor автоматически закрывается
+# connection автоматически закрывается
+Что происходит при close():
+• Освобождается память, занятая результатами
+• Закрываются серверные ресурсы (для именованных курсоров)
+• Курсор больше нельзя использовать
+Важно: Если не закрыть курсор, может произойти утечка памяти!
+6.3.5. BLOB и большие данные - стратегии работы
+Проблема: хранение больших файлов
+Ограничения PostgreSQL:
+• BYTEA: максимум ~1 GB на поле
+• Вся строка в памяти при SELECT
+• Большие таблицы с BLOB медленные
+Стратегия 1: BYTEA для маленьких файлов (&lt; 10 MB)
+def save_small_file(connection, filename, filepath):
+&quot;&quot;&quot;Для файлов &lt; 10 MB - простое хранение&quot;&quot;&quot;
+with open(filepath, &#x27;rb&#x27;) as f:
+file_data = f.read() # Весь файл в память - OK
+with connection.cursor() as cursor:
+cursor.execute(
+&quot;INSERT INTO files (filename, data) VALUES (%s, %s)&quot;,
+(filename, psycopg2.Binary(file_data))
+)
+connection.commit()
+Стратегия 2: Large Objects для больших файлов (&gt; 100 MB)
+
+--- PAGE 14 ---
+def save_large_file(connection, filename, filepath):
+&quot;&quot;&quot;Для файлов &gt; 100 MB - потоковая запись&quot;&quot;&quot;
+with connection.cursor() as cursor:
+# Создать large object
+cursor.execute(&quot;SELECT lo_create(0)&quot;)
+oid = cursor.fetchone()[0]
+# Открыть для записи
+lo = connection.lobject(oid, &#x27;wb&#x27;)
+# Записать порциями
+with open(filepath, &#x27;rb&#x27;) as f:
+while True:
+chunk = f.read(8192) # По 8 KB
+if not chunk:
+break
+lo.write(chunk)
+lo.close()
+# Сохранить ссылку
+cursor.execute(
+&quot;INSERT INTO large_files (filename, oid) VALUES (%s, %s)&quot;,
+(filename, oid)
+)
+connection.commit()
+Стратегия 3: Файловая система + путь в БД (рекомендуется для &gt; 1 GB)
+
+--- PAGE 15 ---
+import os
+import shutil
+def save_huge_file(connection, filename, filepath, storage_dir=&#x27;/data/files&#x27;):
+&quot;&quot;&quot;Для файлов &gt; 1 GB - хранить на диске&quot;&quot;&quot;
+# Создать уникальное имя
+file_id = str(uuid.uuid4())
+storage_path = os.path.join(storage_dir, file_id)
+# Скопировать файл
+shutil.copy2(filepath, storage_path)
+# Сохранить только путь в БД
+with connection.cursor() as cursor:
+cursor.execute(
+&quot;INSERT INTO files (filename, storage_path, file_size) VALUES (%s, %s,
+%s)&quot;,
+(filename, storage_path, os.path.getsize(filepath))
+)
+connection.commit()
+Рекомендации по размеру:
+Размер файла Метод хранения Причина
+&lt; 1 MB BYTEA Быстро, просто
+1-10 MB BYTEA Приемлемо
+10-100 MB BYTEA или LO На выбор
+100 MB - 1 GB Large Objects Потоковая обработка
+
+--- PAGE 16 ---
+Размер файла Метод хранения Причина
+&gt; 1 GB Файловая система БД не предназначена для этого
+Производительность:
+Тест: вставка 1000 файлов по 1 MB
+• BYTEA: ~15 секунд
+• Large Objects: ~18 секунд
+• Файловая система: ~3 секунды
+Вывод: Для больших объемов файлов используйте файловую систему!
+6.3.6. Альтернативы BLOB в БД
+Хранение в БД vs Файловая система
+Преимущества хранения в БД:
+• ✅ ACID-транзакции (целостность данных)
+• ✅ Резервное копирование вместе с данными
+• ✅ Контроль доступа через SQL
+• ✅ Связи с другими таблицами
+Недостатки хранения в БД:
+• ❌ Большой размер базы данных
+• ❌ Медленные резервные копии
+• ❌ Нагрузка на СУБД
+• ❌ Проблемы с масштабированием
+Гибридный подход (рекомендуется):
+CREATE TABLE documents (
+doc_id SERIAL PRIMARY KEY,
+filename TEXT NOT NULL,
+file_size INTEGER,
+mime_type TEXT,
+
+--- PAGE 17 ---
+-- Маленькие файлы в БД
+file_data BYTEA,
+-- Большие файлы на диске
+storage_path TEXT,
+storage_type TEXT CHECK (storage_type IN (&#x27;database&#x27;, &#x27;filesystem&#x27;, &#x27;s3&#x27;)),
+created_at TIMESTAMP DEFAULT NOW()
+);
+Логика:
+def save_file(connection, filename, filepath, threshold_mb=10):
+file_size = os.path.getsize(filepath)
+if file_size &lt; threshold_mb * 1024 * 1024:
+# Маленький файл - в БД
+with open(filepath, &#x27;rb&#x27;) as f:
+file_data = f.read()
+cursor.execute(&quot;&quot;&quot;
+INSERT INTO documents (filename, file_size, file_data, storage_type)
+VALUES (%s, %s, %s, &#x27;database&#x27;)
+&quot;&quot;&quot;, (filename, file_size, psycopg2.Binary(file_data)))
+else:
+# Большой файл - на диск
+storage_path = move_to_storage(filepath)
+cursor.execute(&quot;&quot;&quot;
+
+--- PAGE 18 ---
+INSERT INTO documents (filename, file_size, storage_path, storage_type)
+VALUES (%s, %s, %s, &#x27;filesystem&#x27;)
+&quot;&quot;&quot;, (filename, file_size, storage_path))
+6.4. Оборудование и материалы
+Для выполнения лабораторной работы необходим персональный компьютер с
+установленной ОС Linux или виртуальная машина c гостевой ОС Linux. На
+компьютере должна быть обеспечена возможность установки и настройки
+СУБД PostgreSQL. В качестве редактора SQL-скриптов используется VS Code
+(возможно применение любого редактора).
+6.5. Методика и порядок выполнения работы
+6.5.1. Решение учебной задачи
+Постановка задачи. Разработать модуль Python, реализующий добавление и
+чтение BLOB-данных из базы данных.
+1. Создадим БД, а также связанные таблицы, представленные на рисунке 1.
+Рисунок 1 – Структура таблиц
+2. Для решения задачи вставки необходимо реализовать следующий код:
+import psycopg2from config import configdef write_blob(part_id, path_to_file,
+file_extension):conn = None try:drawing = open(path_to_file, &#x27;rb&#x27;).read()
+params = config()conn = psycopg2.connect(**params) cur =
+conn.cursor()cur.execute(&quot;INSERT INTO
+part_drawings(part_id,file_extension,drawing_data) &quot; +
+&quot;VALUES(%s,%s,%s)&quot;,(part_id, file_extension, psycopg2.Binary(drawing)))
+cur.close()except (Exception, psycopg2.DatabaseError) as error:
+print(error)finally:if conn is not None: conn.close()
+Метод для вставки BLOB-данных в приложении Python
+3. Представлен пример извлечения BLOB-данных из таблицы БД:
+def read_blob(part_id, path_to_dir):conn = None try:params = config()conn =
+psycopg2.connect(**params) cur = conn.cursor()cur.execute(&quot;&quot;&quot; SELECT
+part_name, file_extension, drawing_data FROM part_drawingsINNER JOIN parts
+
+--- PAGE 19 ---
+on parts.part_id = part_drawings.part_id WHERE parts.part_id = %s
+&quot;&quot;&quot;,(part_id,)) blob = cur.fetchone()open(path_to_dir + blob[0] + &#x27;.&#x27; + blob[1],
+&#x27;wb&#x27;).write(blob[2]) cur.close()except (Exception, psycopg2.DatabaseError) as
+error: print(error)finally:if conn is not None: conn.close()
+Рисунок 3 – Извлечение BLOB-данных в приложении Python
+6.6.2. Выполнение индивидуального задания
+В соответствии с вариантами индивидуальных заданий, выбранными в
+рамках лабораторной работы №1, создайте python-приложение для
+сохранения / чтения BLOB-данных:
+1. Добавьте поле для хранения бинарных данных в базу данных (более двух).
+2. Реализуйте метод чтения и восстановления документа из базы данных.
+3. Реализуйте метод чтения и восстановления изображения из базы данных.
+6.7. Содержание отчета и его форма
+Отчет по лабораторной работе должен содержать:
+1. Номер и название лабораторной работы; задачи лабораторной работы.
+2. Реализация каждого пункта подраздела «Индивидуальное задание» с
+приведением исходного кода программы, диаграмм и графиков для
+визуализации данных.
+3. Ответы на контрольные вопросы.
+4. Экранные формы (консольный вывод) и листинг программного кода с
+комментариями, показывающие порядок выполнения лабораторной работы, и
+результаты, полученные в ходе её выполнения.
+Отчет о выполнении лабораторной работы подписывается студентом и
+сдается преподавателю.
+6.8. Контрольные вопросы
+1. Что такое BLOB? Какой тип данных используется в PostgreSQL для
+хранения BLOB?
+2. Для чего используется метод psycopg2.Binary( )?
+3. Чем отличаются методы добавления бинарного содержимого различного
+типа (изображения, документы, аудио, …)?
+4. Опишите назначение и параметры метода psycopg2.connect( ).
+5. Опишите назначение и параметры метода connection.cursor( ).
+
+--- PAGE 20 ---
+6. Опишите назначение и параметры метода cursor.execute( ).
+7. Опишите назначение и параметры метода cursor.close( )</div>
+              </details>
+            </div>
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

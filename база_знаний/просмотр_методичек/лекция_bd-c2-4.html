@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: 11. Каталоги и управление метаданными: Hive Metastore, Glue, Nessie и Lineage</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Большие данные)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Коллоквиум 2: Lakehouse, CDC, каталоги и движки • Лекция 11 (полностью восстановленная теория) • Блок 4 Коллоквиума №2</div>
+      <h1>11. Каталоги и управление метаданными: Hive Metastore, Glue, Nessie и Lineage</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/01_%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B_%D0%BA%D0%BE%D0%BB%D0%BB%D0%BE%D0%BA%D0%B2%D0%B8%D1%83%D0%BC%D0%BE%D0%B2_%D0%B8_%D1%8D%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD%D0%B0/%D0%A1%D0%BA%D1%80%D0%B8%D0%BD%D1%88%D0%BE%D1%82_%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D0%BE%D0%B2_%D0%9A%D0%BE%D0%BB%D0%BB%D0%BE%D0%BA%D0%B2%D0%B8%D1%83%D0%BC_2_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2.jpg" target="_blank">📄 Скриншот плана Коллоквиума 2 от Новикова</a><a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/02_%D0%9B%D0%B5%D0%BA%D1%86%D0%B8%D0%B8_PDF/%D0%92%D1%81%D0%B5_%D1%81%D0%BB%D0%B0%D0%B9%D0%B4%D1%8B_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2%D0%B0_%D1%81%D0%B1%D0%BE%D1%80%D0%BD%D0%B8%D0%BA.pdf" target="_blank">📄 Сборник слайдов Новикова (PDF)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=h9gB4eKNHrM" target="_blank" rel="noopener">▶️ YouTube (2:56): СПРОСИ ЭКСПЕРТА: Выпуск 9. Что такое Data Lineage? — DIS Group</a><a class="btn" href="https://www.youtube.com/watch?v=3xuNp5L_ikU" target="_blank" rel="noopener">▶️ YouTube (32:24): Как мы строим Metadata Managemen — Юлия Кошелева и Энрика  — Код Желтый</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Зачем нужен каталог в Lakehouse:</b> в S3 лежат тысячи Parquet-файлов, и именно каталог хранит единый реестр схем, таблиц, прав доступа и <b>атомарный указатель на текущий снапшот</b> (<code>metadata.json</code>), чтобы движки (Spark, Trino) видели согласованную таблицу.</li><li><b>Эволюция каталогов:</b> <b>Hive Metastore (HMS)</b> — классика Hadoop (хранит список всех папок-партиций во внешней РСУБД Postgres/MySQL, тормозит на миллионах партиций) → <b>AWS Glue</b> — облачный бессерверный каталог с авто-краулерами → <b>Современные каталоги Iceberg REST / Apache Polaris / Databricks Unity Catalog</b> — лёгкий атомарный указатель на метаданные таблицы + единые права доступа (RBAC) вплоть до строк/колонок.</li><li><b>Project Nessie («Git для данных»):</b> позволяет создавать изолированные ветки каталога (<code>dev</code>, <code>etl-feature</code>) от боевой ветки <code>main (prod)</code> <b>без копирования файлов данных (zero-copy)</b>, тестировать пайплайны и атомарно сливать изменения (<code>MERGE BRANCH</code>) или откатываться по тегам.</li><li><b>Data Lineage (происхождение данных):</b> граф того, из каких источников, через какие джобы и формулы получилась каждая витрина и колонка отчёта (нужен для поиска причин поломок, оценки влияния изменений и аудита).</li></ul>
+      </div>
+
+      
+      <h2>Роль каталога данных: Технические, Бизнес- и Операционные метаданные</h2>
+                <p>В сборнике PDF в чате Лекция 11 отсутствовала, но её полный план дан самим С.П. Новиковым в Блоке 4 Коллоквиума №2. Каталог управляет тремя видами метаданных:</p>
+                <ul>
+                  <li><b>Технические метаданные:</b> имена схем и таблиц, типы колонок, расположение в S3, текущий активный снапшот <code>vN.metadata.json</code>, ключи партиционирования.</li>
+                  <li><b>Бизнес-метаданные и контракты:</b> владелец таблицы (домен/стюард), описание смысла метрик, теги персональных данных (PII), условия <b>Data Contract</b>.</li>
+                  <li><b>Операционные метаданные:</b> когда таблица последний раз обновлялась, какой пайплайн её записал, объём и число строк.</li>
+                </ul>
+                <p><b>Критическая функция для ACID:</b> когда два кластера Spark одновременно пишут в таблицу Iceberg, именно каталог выполняет атомарную операцию <i>Compare-And-Swap (CAS)</i> указателя версии <code>v3 → v4</code>, гарантируя сериализуемость коммитов над S3.</p>
+                <h2>Сравнение: Hive Metastore, AWS Glue, Unity / Iceberg Catalogs и Project Nessie</h2>
+                <table>
+                  <thead><tr><th>Каталог</th><th>Как устроен</th><th>Сильные стороны</th><th>Ограничения</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>Hive Metastore (HMS)</b></td><td>Сервис поверх MySQL/PostgreSQL, хранит таблицы и каждую папку-партицию</td><td>Поддерживается абсолютно всеми старыми и новыми движками</td><td>Узкое место РСУБД на десятках тысяч партиций; нет версионности каталога</td></tr>
+                    <tr><td><b>AWS Glue Data Catalog</b></td><td>Управляемый serverless-каталог в AWS (совместим с HMS API) + Crawlers</td><td>Не нужно администрировать серверы, автообнаружение схем файлов в S3, IAM-права</td><td>Привязка к облаку AWS (vendor lock-in)</td></tr>
+                    <tr><td><b>Iceberg REST / Unity Catalog</b></td><td>Хранит в каталоге только указатель на корень таблицы, а партиции и файлы — в манифестах в S3</td><td>Масштабируется до миллиардов файлов, единый RBAC, аудит и встроенный Lineage</td><td>Требует современных табличных форматов (Iceberg / Delta)</td></tr>
+                    <tr><td><b>Project Nessie</b></td><td>Транзакционный каталог для Iceberg с моделью веток/коммитов как в <b>Git</b></td><td><b>Zero-copy ветки</b> <code>main / dev</code>, атомарные мульти-табличные транзакции!</td><td>Работает преимущественно со стеком Apache Iceberg (Dremio, Spark, Trino)</td></tr>
+                  </tbody>
+                </table>
+                <h2>Изоляция сред (DEV / STAGE / PROD), Lineage и Data Contracts</h2>
+                <ul>
+                  <li><b>Как разделяют окружения без удвоения счёта за S3:</b> раньше для теста ETL приходилось копировать терабайты из <code>prod</code> в <code>dev</code> (дорого и долго) или тестировать на крошечном сэмпле (не всплывают баги реальных данных). В <b>Nessie</b> (или через shallow clone в Iceberg/Delta) создание ветки <code>CREATE BRANCH dev FROM main</code> занимает миллисекунду и 0 байт копий: ветка <code>dev</code> просто ссылается на те же неизменяемые Parquet-файлы. Новые записи пишутся в отдельные файлы ветки <code>dev</code>, не задевая <code>main</code>! После проверки ветка атомарно вливается в <code>main</code>.</li>
+                  <li><b>Data Lineage (происхождение данных):</b> собирается автоматически (стандарт <i>OpenLineage / Marquez / DataHub / Unity Catalog</i>) на уровне таблиц и отдельных столбцов (<i>column-level lineage</i>). Если бизнес видит странную цифру в отчёте или инженер хочет удалить колонку в Silver, граф Lineage за секунду показывает все связанные дашборды и источники.</li>
+                </ul>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Git-подобное ветвление данных в Project Nessie (Spark / Trino SQL)</h3><pre><code>-- Создаём изолированную ветку разработки от прод-каталога БЕЗ копирования данных (0 байт)
+CREATE BRANCH etl_experiment IN nessie FROM main;
+
+-- Переключаемся в ветку и безопасно меняем данные/схему
+USE REFERENCE etl_experiment IN nessie;
+DELETE FROM sales.orders WHERE amount &lt; 0;
+
+-- Прод (ветка main) всё это время нетронут! После проверки сливаем атомарно:
+MERGE BRANCH etl_experiment INTO main IN nessie;</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Углублённый разбор лекции 11: архитектура каталогов метаданных, Project Nessie, Unity Catalog / Polaris и Lineage</h3>
+<p><b>1. Почему в Lakehouse каталог — это «сердце транзакционности», а не просто справочник таблиц:</b></p>
+<p>В классической СУБД и данные, и каталог системных таблиц (<code>pg_class</code>) живут внутри одного процесса сервера. В Lakehouse файлы лежат в пассивном S3, а читают и пишут их десятки независимых кластеров Spark, Trino, Flink и Dremio. Как читателю понять, какие именно 450 Parquet-файлов из 600 лежащих в папке бакета составляют текущую зафиксированную версию таблицы (а какие 150 — мусор от старых версий или ещё не дописанная чужая транзакция)? Только спросив <b>Каталог</b>, который хранит атомарную ссылку: <code>sales.orders → s3://.../metadata/v42.metadata.json</code>!</p>
+
+<p><b>2. Три поколения каталогов в деталях:</b></p>
+<ul>
+  <li><b>Поколение 1 — Apache Hive Metastore (HMS):</b> Java-сервис (Thrift RPC) поверх реляционной БД (PostgreSQL/MySQL). Хранит список всех таблиц и <b>каждую партицию отдельно</b> вместе со схемой и путём к папке. Если в таблице 3650 дней × 200 стран = 730 000 партиций, запрос планирования должен вытащить сотни тысяч строк из MySQL по Thrift и сделать дорогой листинг файлов в S3 — планирование запроса тормозит на десятки секунд.</li>
+  <li><b>Поколение 2 — Облачные управляемые каталоги (AWS Glue Data Catalog):</b> полностью управляемый сервис AWS с HMS-совместимым API, встроенной интеграцией с правами AWS IAM и автоматическими <i>Glue Crawlers</i> (роботами, которые обходят бакеты S3, распознают схемы CSV/JSON/Parquet и регистрируют таблицы).</li>
+  <li><b>Поколение 3 — Современные открытые каталоги Lakehouse (Iceberg REST Catalog / Apache Polaris, Databricks Unity Catalog, Lakekeeper):</b>
+    <ul>
+      <li>Общаются по стандартизированному легковесному <b>REST API</b>; список партиций больше НЕ забивает РСУБД каталога, а хранится в масштабируемых Avro-манифестах самого Iceberg.</li>
+      <li><b>Централизованная безопасность (Fine-Grained Access Control):</b> единые правила <code>GRANT</code> не только на таблицу, но и маскирование колонок с ПДн (Column-level security) и фильтрация строк по региону менеджера (Row-level security), плюс выдачу временных <i>vended credentials</i> (токенов S3 только на нужную таблицу на 1 час).</li>
+    </ul>
+  </li>
+</ul>
+
+<p><b>3. Project Nessie и паттерн Write–Audit–Publish (WAP):</b></p>
+<p>С помощью ветвления каталога в <b>Project Nessie</b> (или веток снапшотов Iceberg) реализуют промышленный паттерн качества <b>WAP (Write–Audit–Publish)</b>:</p>
+<ol>
+  <li><b>Write:</b> ночной ETL-джоб создаёт ветку <code>etl_run_2026_12_21</code> от <code>main</code> и записывает новые витрины туда (пользователи BI в <code>main</code> ничего не видят).</li>
+  <li><b>Audit:</b> автоматические тесты качества данных (dbt tests / Great Expectations) проверяют данные в ветке (нет ли <code>NULL</code>, сходится ли баланс выручки до копейки, не упало ли число строк в 10 раз).</li>
+  <li><b>Publish:</b> если все проверки зелёные — выполняется мгновенный атомарный <code>MERGE BRANCH</code> в <code>main</code> (одновременно обновляются сразу 5 связанных таблиц!). Если тест упал — ветка остаётся для спокойного разбора инженером утром, а в проде у директора остаются чистые вчерашние данные без битых цифр!</li>
+</ol>
+
+    </div>
+
+    
+    
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

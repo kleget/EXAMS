@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: Лаб 4. Приложение на Python + psycopg2 (PEP 249) и GUI Tkinter</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Большие данные)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Лабораторные 1–8: PostgreSQL и TimescaleDB • Лабораторная работа №4 • Стадии взаимодействия приложения с PostgreSQL</div>
+      <h1>Лаб 4. Приложение на Python + psycopg2 (PEP 249) и GUI Tkinter</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/04_%D0%9B%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D0%B5_%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B_1_8/%D0%9B%D0%B0%D0%B1_4_Python_psycopg2_%D0%B8_GUI_Tkinter.pdf" target="_blank">📄 Методичка Лаб 4 — Python psycopg2 и Tkinter (PDF, 11 стр.)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=s6nrJdSuuJk" target="_blank" rel="noopener">▶️ YouTube (21:25): Python + postgreSQL: работаем с базой данных — Александр Викторович</a><a class="btn" href="https://www.youtube.com/watch?v=UZ7vCwbnn2c" target="_blank" rel="noopener">▶️ YouTube (10:23): Как подключиться к PostgreSQL на Python | Создание таблицы — PythonToday</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Стандарт PEP 249 (Python DB-API 2.0):</b> единый интерфейс драйверов БД в Python (<code>psycopg2</code>, <code>pg8000</code>, <code>sqlite3</code>) — одинаковые методы <code>connect()</code>, <code>cursor()</code>, <code>execute()</code>, <code>fetchone()/fetchall()</code>, <code>commit()</code>, <code>rollback()</code>, <code>close()</code>.</li><li><b>Потокобезопасность в psycopg2:</b> объект <code>connection</code> потокобезопасен (можно делить между потоками), а объекты <code>cursor</code> — <b>не потокобезопасны</b> и не изолированы друг от друга внутри одного соединения.</li><li><b>Защита от SQL-инъекций:</b> параметры передаются ТОЛЬКО вторым аргументом-кортежем <code>cursor.execute('SELECT * FROM t WHERE id = %s', (user_id,))</code> — никогда не через <code>f-строки</code>!</li></ul>
+      </div>
+
+      <div class="warn-box"><h3>⚠️ Исправленные ошибки и опечатки в методичках по этой теме</h3><p><b>✗ В методичке:</b> В методичке Лаб 4 написан IP localhost как «127.0.0.0», метод «fetcthall()» и «connectio = psycopg2.connect(...)».<br><b>✓ Как правильно:</b> IP петли localhost — 127.0.0.1, метод называется fetchall(), а опечатка connectio вызовет NameError в блоке finally.<br><small style='color:var(--muted);'>При показе кода преподавателю используй исправленный шаблон выше.</small></p></div>
+      <h2>5 обязательных стадий работы с PostgreSQL из Python</h2>
+                <ol>
+                  <li><b>Установка соединения:</b> <code>conn = psycopg2.connect(host='127.0.0.1', port=5432, dbname='cloud', user='puser', password='...')</code>.</li>
+                  <li><b>Создание курсора:</b> <code>cur = conn.cursor()</code> (для гигантских выборок создают именованный <i>server-side</i> курсор <code>conn.cursor(name='big_cur')</code> и читают пачками через <code>fetchmany(1000)</code>, чтобы не переполнить RAM клиента).</li>
+                  <li><b>Выполнение запроса:</b> <code>cur.execute(sql, params)</code> и чтение ответа (<code>fetchone()</code> → один кортеж или <code>None</code>, <code>fetchall()</code> → список кортежей).</li>
+                  <li><b>Фиксация транзакции:</b> после <code>INSERT / UPDATE / DELETE</code> обязательно вызвать <code>conn.commit()</code> (в psycopg2 по умолчанию транзакция открывается автоматически и без <code>commit()</code> откатится при закрытии!).</li>
+                  <li><b>Освобождение ресурсов в блоке <code>finally</code> (или через <code>with</code>):</b> закрыть <code>cur.close()</code> и <code>conn.close()</code>.</li>
+                </ol>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Чистый и безопасный шаблон CRUD на psycopg2 без багов методички</h3><pre><code>import psycopg2
+
+conn = None
+try:
+    conn = psycopg2.connect(
+        host=&quot;127.0.0.1&quot;, port=5432, dbname=&quot;cloud&quot;, user=&quot;puser&quot;, password=&quot;puserxxx&quot;
+    )
+    with conn:  # автоматически сделает commit() при успехе или rollback() при исключении!
+        with conn.cursor() as cur:
+            cur.execute(
+                &quot;INSERT INTO mobile (id, model, price) VALUES (%s, %s, %s)&quot;,
+                (5, &quot;Pixel 9&quot;, 899.0),
+            )
+            cur.execute(&quot;SELECT id, model, price FROM mobile WHERE price &gt; %s&quot;, (500.0,))
+            for row in cur.fetchall():
+                print(row)
+except psycopg2.Error as err:
+    print(&quot;Ошибка БД:&quot;, err)
+finally:
+    if conn is not None:
+        conn.close()</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный разбор Лабораторной работы №4 (и продолжения по CRUD в Python): ответы на все 11 контрольных вопросов</h3>
+<ul>
+  <li><b>Архитектура взаимодействия GUI (Tkinter) → Драйвер (psycopg2, PEP 249) → СУБД (PostgreSQL по протоколу libpq):</b> виджеты интерфейса (поля <code>Entry</code>, таблица <code>ttk.Treeview</code>, кнопки <code>Button</code>) никогда не формируют SQL склейкой строк. Обработчик нажатия кнопки читает значения через <code>entry.get()</code>, валидирует типы (например, что цена — число <code>float</code>), вызывает параметризованный <code>cursor.execute("INSERT ... VALUES (%s, %s)", (model, price))</code> в блоке <code>try ... except psycopg2.Error as e:</code>, при успехе вызывает <code>connection.commit()</code> и обновляет таблицу <code>Treeview</code>, а при ошибке делает <code>connection.rollback()</code> (важно! Если в PostgreSQL запрос внутри транзакции упал с ошибкой, вся транзакция переходит в состояние <i>aborted</i> — пока не вызовешь <code>connection.rollback()</code>, все следующие запросы в этом соединении будут отвергаться!) и показывает окно <code>messagebox.showerror</code>.</li>
+  <li><b>Методы выборки курсора:</b> <code>fetchone()</code> возвращает одну строку-кортеж (или <code>None</code>, если строки кончились); <code>fetchmany(size)</code> возвращает список до <code>size</code> кортежей (экономит память на больших таблицах в связке с именованным серверным курсором); <code>fetchall()</code> загружает весь остаток ответа в список Python; свойство <code>cursor.rowcount</code> показывает, сколько строк было реально затронуто последним <code>UPDATE / DELETE / INSERT</code>.</li>
+</ul>
+
+    </div>
+
+    
+    
+            <div class="card">
+              <h2>📄 Полный дословный текст исходной методички / презентации кафедры</h2>
+              <p style="color:var(--muted);font-size:13.5px;margin-top:0;">Весь текст документа без сокращений (удобно искать нужный термин через <code>Cmd+F</code> / <code>Ctrl+F</code>):</p>
+              <details open>
+                <summary style="cursor:pointer;font-weight:700;color:var(--primary);margin-bottom:12px;">Свернуть / развернуть полный текст документа (16,639 символов)</summary>
+                <div class="raw-manual">FILE: ЛАБОРАТОРНАЯ РАБОТА 4.pdf | PAGES: 11
+
+--- PAGE 1 ---
+ЛАБОРАТОРНАЯ РАБОТА 4.
+КАРКАС ПРИЛОЖЕНИЯ С ИСПОЛЬЗОВАНИЕМ PYTHON.
+4.1. Цель и содержание
+Цель лабораторной работы: научиться разрабатывать приложения баз данных
+с использованием языка Python.
+В рамках лабораторной работы необходимо решить следующие задачи:
+– использовать библиотеки Python для работы с СУБД;
+– научиться выполнять простейшие запросы к БД;
+– изучить принципы взаимодействия языков программирования и СУБД.
+4.2. Формируемые компетенции
+Лабораторная работа направлена на формирование следующих компетенций
+согласно РПД.
+4.3. Теоретическая часть
+В Python доступен сервисный модуль для подключения и работы с PostgreSQL,
+их несколько: Psycopg2, pg8000, py-postgresql, PyGreSQL, ocpgdb, bpgsql,
+SQLAlchemy. Для SQLAlchemy необходимо, чтобы все вышеперечисленное
+было установлено отдельно.
+Прежде всего, интерфейсы или модули соответствуют спецификации API базы
+данных Python Database API v2.0 (PEP 249). Этот API был разработан для
+поддержания схожести между модулями Python, которые используются для
+доступа к базам данных. Другими словами, синтаксис, метод и способ доступа
+к базе данных одинаковы во всех модулях.
+В рамках данного курса предлагается использование Psycopg2. Psycopg2 –
+самый популярный питонный драйвер для PostgreSQL. Он необходим для
+большинства программ Python и Postgres. Активно поддерживается и
+поддерживается основная версия питона, т.е. питон 3 и питон 2.
+Psycopg2 является потоко-безопасным и разработан для многопоточных
+приложений с большой нагрузкой.
+4.3.1. Графический интерфейс Python для работы с базой данных
+Для удобной работы с базой данных можно создавать графический интерфейс
+(GUI). В Python для этого можно использовать библиотеку Tkinter. Основные
+элементы:
+
+--- PAGE 2 ---
+• Окна (Tk()) — основной контейнер интерфейса;
+• Виджеты — кнопки (Button), поля ввода (Entry), метки (Label), таблицы
+(Treeview через ttk);
+• Обработка событий — методы, вызываемые при нажатии кнопок,
+изменении полей ввода и т.д.;
+• Связь с базой данных — в обработчиках событий можно вызывать
+функции для вставки, удаления, выборки данных через psycopg2.
+4.3.2. Связь GUI и CRUD-операций
+• Пользователь вводит данные в поле Entry → нажимает кнопку
+«Добавить» → вызывается функция вставки записи в базу.
+• Пользователь выбирает запись из таблицы → нажимает «Удалить» →
+вызывается функция удаления.
+• Для обновления записей можно использовать диалоговое окно с полями
+для изменения значений.
+4.4. Оборудование и материалы
+Для выполнения лабораторной работы необходим персональный компьютер с
+установленной ОС Linux или виртуальная машина c гостевой ОС Linux. На
+компьютере должна быть обеспечена возможность установки и настройки
+СУБД PostgreSQL. В качестве редактора SQL-скриптов используется VS Code
+(возможно применение любого редактора).
+4.5. Указания по технике безопасности
+Студенты должны следовать общепринятой технике безопасности для
+пользователей персональных компьютеров. Не следует самостоятельно
+производить ремонт технических средств, установку и удаление
+программного обеспечения. В случае обнаружения неисправностей
+необходимо сообщить об этом администратору компьютерного класса
+(обслуживающему персоналу лаборатории).
+4.6. Методика и порядок выполнения работы
+4.6.1. Решение учебной задачи
+Постановка задачи. Установите, настройте и протестируйте
+работоспособность Psycopg2. Создайте простейшее приложение Python для
+работы с СУБД.
+Для решения задачи необходимо выполнить следующее:
+
+--- PAGE 3 ---
+1. Используя команду pip, вы можете установить Psycopg2 в любой
+операционной системе, включая Windows, MacO, Linux, Unix и Ubuntu.
+Используйте следующую команду pip для установки Psycopg2.
+pip install psycopg2
+Вы должны получить следующие сообщения после выполнения
+вышеуказанной команды.
+Collecting psycopg2 Downloading psycopg2-2.7.5
+Installing collected packages: psycopg2 Successfully installed psycopg2-2.7.5
+Для подключения к СУБД разработчику необходимообладать следующей
+информацией:
+1. Имя пользователя, которое вы используете для работы с PostgreSQL. Имя
+пользователя по умолчанию для базы данных PostgreSQL – postgres.
+2. Пароль – пароль предоставляется пользователем во время установки
+PostgreSQL.
+3. Имя хоста – это имя сервера или IP-адрес, на котором работает PostgreSQL.
+если вы работаете на localhost, то вы можете использовать localhost или его
+IP, т.е. 127.0.0.0.
+4. Имя базы данных – имя базы данных, к которой вы хотите подключиться.
+Здесь мы используем базу данных с именем cloud.
+Для подключения к СУБД с использованием приложения Python необходимо
+выполнить следующие щаги:
+1. Используя метод connect() библиотеки psycopg2 с установленными
+параметрами установить соединение с PostgreSQL.
+2. Для получения данных из БД необходимо создать курсор. Курсор
+создается с использованием ранее созданного соединения.
+3. По завершении работы необходимо закрыть как курсор, таки объект
+соединения.
+4. В процессе работы с СУБД средствами Python может возникнуть
+необходимость обработки исключений.
+На рисунке 2 представлен образец кода, демонстрирующий все стадии:
+import psycopg2try:connection = psycopg2.connect(user = &quot;puser&quot;,
+password = &quot; puserxxx &quot;,host = &quot;127.0.0.1&quot;, port = &quot;5432&quot;, database =
+&quot;cloud&quot;)cursor = connection.cursor()print (
+
+--- PAGE 4 ---
+connection.get_dsn_parameters(),&quot;\n&quot;)cursor.execute(&quot;SELECT
+version();&quot;) record = cursor.fetchone()
+print(&quot;You are connected to - &quot;, record,&quot;\n&quot;)except (Exception,
+psycopg2.Error) as error :print (&quot;Error while connecting to PostgreSQL&quot;,
+error) finally:#closing database connection.if(connection): cursor.close()
+connection.close()print(&quot;PostgreSQL connection is closed&quot;)
+Рисунок 5.2 – Стадии взаимодействия Python-приложения и СУБД через
+Psycopg2
+После выполнения кода будет выведена следующая информация:
+{&#x27;user&#x27;: &#x27;postgres&#x27;, &#x27;dbname&#x27;: &#x27;pynative_DB&#x27;, &#x27;host&#x27;: &#x27;127.0.0.1&#x27;, &#x27;port&#x27;:
+&#x27;5432&#x27;, &#x27;tty&#x27;: &#x27;&#x27;, &#x27;options&#x27;: &#x27;&#x27;, &#x27;sslmode&#x27;: &#x27;prefer&#x27;, &#x27;sslcompression&#x27;: &#x27;1&#x27;,
+&#x27;krbsrvname&#x27;: &#x27;postgres&#x27;, &#x27;target_session_attrs&#x27;: &#x27;any&#x27;}You are connected to
+- (&#x27;PostgreSQL 10.3&#x27;)PostgreSQL connection is closed
+Рассмотрим схему работы с СУБД средствами Python более детально:
+import psycopg2
+Эта строка импортирует модуль psycopg2 в нашу программу. Используя
+классы и методы, определенные модулем psycopg2, мы можем
+взаимодействовать с PostgreSQL.
+from psycopg2 import Error
+Используя класс Error класса psycopg2, мы можем обрабатывать любые
+ошибки и исключения из базы данных, которые могут возникнуть при работе
+с PostgreSQL из Python. Используя этот подход, мы можем сделать наше
+приложение надежным. Этот модуль помогает описать ошибку более
+подробно. Возвращает сообщение об ошибке и код ошибки.
+psycopg2.connect()
+С помощью метода connect() мы можем создать соединение с экземпляром
+базы данных PostgreSQL. Это возвращает объект PostgreSQL Connection
+Object. Это соединение является потокобезопасным и может быть разделено
+между многими потоками. Метод connect() принимает различные аргументы.
+В нашем примере для подключения PostgreSQL мы передали следующие
+аргументы подключения.
+user = &quot;puser&quot;, password = &quot; puserxxx &quot;, host = &quot;127.0.0.1&quot;, port = &quot;5432&quot;,
+database = &quot;cloud&quot;
+rcursor = connection.cursor()
+
+--- PAGE 5 ---
+Используя connection.cursor( ), мы можем создать объект курсора, который
+позволяет нам выполнять команду PostgreSQL через исходный код Python.
+Мы можем создать столько курсоров, сколько захотим из одного объекта
+подключения. Курсоры, созданные из одного и того же соединения, не
+являются изолированными, то есть любые изменения, внесенные в базу
+данных курсором, сразу же видны другим курсорам.
+Курсоры не являются потокобезопасными. После этого мы распечатали
+свойства соединения PostgreSQL, используя connection.get_dsn_parameters( ).
+cursor.execute()
+Используя метод execute курсора, мы можем выполнить операцию или запрос
+к базе данных. Метод execute принимает запрос SQL в качестве параметра. Мы
+можем получить результат запроса, используя методы курсора, такие как
+fetchone (), fetchmany (), fetcthall ().
+В нашем примере мы выполняем SELECT version( ); запрос для получения
+версии PostgreSQL.
+try-except-finally
+Мы поместили весь наш код в блок try. Кроме того, чтобы перехватывать
+исключения базы данных и ошибки, которые могут возникнуть во время
+этого процесса.
+cursor.close( ) и connection.close( )
+Во избежание проблем с базой данных всегда рекомендуется закрывать курсор
+и объект соединения после завершения работы.
+2. Рассмотрим процесс создания таблицы с использованием языка Python
+import psycopg2from psycopg2 import Error try:connection =
+psycopg2.connect(user = &quot;puser&quot;, password = &quot;puserxxx&quot;,host = &quot;127.0.0.1&quot;,
+port = &quot;5432&quot;, database = &quot;cloud&quot;)cursor = connection.cursor()
+create_table_query = &#x27;&#x27;&#x27;CREATE TABLE mobile(ID INT PRIMARY KEY
+NOT NULL,MODEL TEXT NOT NULL,PRICE REAL);
+&#x27;&#x27;&#x27;cursor.execute(create_table_query) connection.commit()print(&quot;Table
+created successfully in PostgreSQL &quot;) except (Exception,
+psycopg2.DatabaseError) as error :print (&quot;Error while creating PostgreSQL
+table&quot;, error) finally:if(connection): cursor.close()
+connection.close()print(&quot;PostgreSQL connection is closed&quot;)
+В результате выполнения должно быть отображено сообщение:
+
+--- PAGE 6 ---
+Table created successfully in PostgreSQL PostgreSQL connection is closed
+4.6.2. Создание простого интерфейса для CRUD-операций
+1. Установить библиотеку Tkinter (если не установлена):
+pip install tk
+2. Создать Python-скрипт с GUI для CRUD:
+import psycopg2
+from tkinter import *
+from tkinter import ttk
+from tkinter import messagebox
+def fetch_data():
+cursor.execute(&quot;SELECT * FROM mobile&quot;)
+rows = cursor.fetchall()
+for i in tree.get_children():
+tree.delete(i)
+for row in rows:
+tree.insert(&quot;&quot;, &quot;end&quot;, values=row)
+def add_data():
+try:
+cursor.execute(&quot;INSERT INTO mobile (ID, MODEL, PRICE) VALUES (%s,
+%s, %s)&quot;,
+(id_entry.get(), model_entry.get(), price_entry.get()))
+connection.commit()
+fetch_data()
+messagebox.showinfo(&quot;Success&quot;, &quot;Record added successfully&quot;)
+except Exception as e:
+messagebox.showerror(&quot;Error&quot;, str(e))
+
+--- PAGE 7 ---
+# Соединение с PostgreSQL
+connection = psycopg2.connect(user=&quot;puser&quot;, password=&quot;puserxxx&quot;,
+host=&quot;127.0.0.1&quot;,
+port=&quot;5432&quot;, database=&quot;cloud&quot;)
+cursor = connection.cursor()
+# Настройка GUI
+root = Tk()
+root.title(&quot;Mobile Database Manager&quot;)
+Label(root, text=&quot;ID&quot;).grid(row=0, column=0)
+Label(root, text=&quot;Model&quot;).grid(row=0, column=1)
+Label(root, text=&quot;Price&quot;).grid(row=0, column=2)
+id_entry = Entry(root)
+id_entry.grid(row=1, column=0)
+model_entry = Entry(root)
+model_entry.grid(row=1, column=1)
+price_entry = Entry(root)
+price_entry.grid(row=1, column=2)
+Button(root, text=&quot;Add&quot;, command=add_data).grid(row=2, column=0)
+Button(root, text=&quot;Refresh&quot;, command=fetch_data).grid(row=2, column=1)
+tree = ttk.Treeview(root, columns=(&quot;ID&quot;, &quot;Model&quot;, &quot;Price&quot;), show=&quot;headings&quot;)
+tree.heading(&quot;ID&quot;, text=&quot;ID&quot;)
+tree.heading(&quot;Model&quot;, text=&quot;Model&quot;)
+tree.heading(&quot;Price&quot;, text=&quot;Price&quot;)
+tree.grid(row=3, column=0, columnspan=3)
+
+--- PAGE 8 ---
+fetch_data()
+root.mainloop()
+cursor.close()
+connection.close()
+5.6.3. Выполнение индивидуального задания
+В соответствии с вариантами индивидуальных заданий, выбранными в рамках
+лабораторной работы №1, создайте python-скрипты для подключения к базе
+данных, а также для выполнения следующих операций:
+1. Создание таблицы.
+2. Вывод информации о версии СУБД.
+3. Необходимо реализовать и документировать все стадии, рассмотренные в
+методических указаниях.
+5.7. Содержание отчета и его форма
+Отчет по лабораторной работе должен содержать:
+1. Номер и название лабораторной работы; задачи лабораторной работы.
+2. Реализация каждого пункта подраздела «Индивидуальное задание» с
+приведением исходного кода программы, диаграмм и графиков для
+визуализации данных.
+3. Ответы на контрольные вопросы.
+4. Экранные формы (консольный вывод) и листинг программного кода с
+комментариями, показывающие порядок выполнения лабораторной работы, и
+результаты, полученные в ходе её выполнения.
+Отчет о выполнении лабораторной работы подписывается студентом и сдается
+преподавателю.
+5.8. Контрольные вопросы
+1. Опишите основные стадии работы с СУБД на языке Python.
+2. Опишите назначение и параметры метода psycopg2.connect( ).
+
+--- PAGE 9 ---
+3. Опишите назначение и параметры метода connection.cursor( ).
+4. Опишите назначение и параметры метода cursor.execute( ).
+5. Опишите назначение и параметры метода cursor.close( ).
+6. Опишите модули, используемые для работы с СУБД на языке Python.
+7. Какая команда используется для установки psycopg2?
+8. Поясните механизм применения конструкции try-except-finally.
+9. Какие библиотеки можно использовать для создания интерфейса Python-
+приложения?
+10. Как связать события GUI с CRUD-операциями в базе данных?
+11. Как обрабатывать ошибки при работе с базой через интерфейс?
+ЛАБОРАТОРНАЯ РАБОТА 5 (продолжение) ОСНОВНЫЕ CRUD
+ОПЕРАЦИИ С ИСПОЛЬЗОВАНИЕМ PYTHON
+Цель и содержание
+Цель лабораторной работы: научиться реализовывать полный спектр CRUD-
+операций с использованием языка Python. В рамках лабораторной работы
+необходимо решить следующие задачи: – научиться использовать команды
+для выборки данных; – научиться использовать команды для удаления
+данных; – научиться использовать команды для обновления данных;
+научиться использовать команды для добавления данных.
+Теоретическая часть
+Для работы с СУБД с использованием языка Python необходимо выполнить
+следующие щаги:
+1. Используя метод connect() библиотеки psycopg2 с установленными
+параметрами установить соединение с PostgreSQL.
+2. Для получения данных из БД необходимо создать курсор. Курсор создается
+с использованием ранее созданного соединения.
+3. По завершении работы необходимо закрыть как курсор, таки объект
+соединения.
+4. В процессе работы с СУБД средствами Python может возникнуть
+необходимость обработки исключений.
+Методика и порядок выполнения работы
+Постановка задачи. Разработайте приложение Python для реализации сервиса,
+реализующего полный спектр CRUD-операций.
+
+--- PAGE 10 ---
+1. Для реализации операции выборки данных необходимо использовать
+следующий код:
+import psycopg2try:connectio = psycopg2.connect(user=&quot;puser&quot;,
+password=&quot;puserxxx&quot;, host=&quot;127.0.0.1&quot;,
+port=&quot;5432&quot;, database=&quot;cloud&quot;)cursor = connection.cursor()
+postgreSQL_select_Query = &quot;select * from mobile&quot;
+cursor.execute(postgreSQL_select_Query) mobile_records =
+cursor.fetchall()for row in mobile_records: print(&quot;Id = &quot;, row[0], )
+print(&quot;Model = &quot;, row[1]) print(&quot;Price = &quot;, row[2], &quot;\n&quot;)except (Exception,
+psycopg2.Error) as error :print (&quot;Error while fetching data from
+PostgreSQL&quot;, error) finally:if(connection): cursor.close() connection.close()
+Для реализации операции удаления данных необходимо использовать
+следующий код:
+sql_delete_query = &quot;&quot;&quot;Delete from mobile where id = %s&quot;&quot;&quot;
+cursor.execute(sql_delete_query, (mobileId, )) connection.commit()count =
+cursor.rowcountprint(count, &quot;Record deleted successfully &quot;)
+Для реализации операции обновления данных необходимо использовать
+следующий код:
+sql_update_query = &quot;&quot;&quot;Update mobile set price = %s where id = %s&quot;&quot;&quot;
+cursor.execute(sql_update_query, (price, mobileId))
+connection.commit()count = cursor.rowcountprint(count, &quot;Record Updated
+successfully &quot;)
+Для реализации операции обновления данных необходимо использовать
+следующий код:
+postgres_insert_query =&quot;&quot;&quot; INSERT INTO mobile (ID, MODEL, PRICE)
+VALUES (%s,%s,%s)&quot;&quot;&quot; record_to_insert = (5, &#x27;One Plus 6&#x27;, 950)
+cursor.execute(postgres_insert_query, record_to_insert)
+connection.commit()count = cursor.rowcountprint (count, &quot;Record inserted
+successfully into mobile table&quot;)
+Данных операций достаточно, чтобы реализовать полноценный сервис,
+реализующий CRUD-операций.
+Выполнение индивидуального задания
+В соответствии с вариантами индивидуальных заданий, выбранными в рамках
+лабораторной работы №1, создайте python-приложение для реализации
+CRUD-операций:
+
+--- PAGE 11 ---
+1. Добавление данных.
+2. Удаление данных.
+3. Обновление данных.
+4. Выборка данных
+Добавить блок GUI:
+1. Создать окно приложения с таблицей для отображения данных.
+2. Реализовать кнопки для добавления, удаления, обновления и выборки
+данных.
+3. Обеспечить обработку ошибок через try-except.
+Контрольные вопросы
+1. Приведите пример исходного кода на языке Python для вставки записей в
+таблицу базы данных.
+2. Приведите пример исходного кода на языке Python для обновления
+множества записей в таблице базы данных.
+3. Приведите пример исходного кода на языке Python для удаления множества
+записей в таблице базы данных.
+4. Приведите пример исходного кода на языке Python для выборки множества
+записей из таблицы базы данных.
+5. Приведите пример исходного кода на языке Python для создания соединения
+с базой данных.
+6. Опишите модули, используемые для работы с СУБД на языке Python.</div>
+              </details>
+            </div>
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

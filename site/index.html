@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Подготовка к экзаменам ВМО-31 • Большие данные (9 янв) и C++ (12 янв)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Компактный экран входа / регистрации (виден только до авторизации) -->
+  <div id="auth-gate" class="auth-gate" style="display:none;">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="brand-badge">Личный прогресс изолирован</span>
+        <h1>База экзаменов ВМО-31</h1>
+        <p>БД (9 янв) • C++ (12 янв) • Войди, чтобы сохранять свой прогресс</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Вход</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Регистрация</button>
+      </div>
+
+      <form id="auth-form" class="auth-form" autocomplete="on">
+        <label class="auth-field">
+          <span>Логин</span>
+          <input id="auth-username" name="username" type="text" required minlength="3" maxlength="32" autocomplete="username" placeholder="Придумай логин (без пробелов)" />
+        </label>
+
+        <label class="auth-field">
+          <span>Пароль</span>
+          <input id="auth-password" name="password" type="password" required minlength="6" maxlength="128" autocomplete="current-password" placeholder="Минимум 6 символов" />
+        </label>
+
+        <label class="auth-field" id="auth-invite-wrap" style="display:none;">
+          <span>Инвайт-код группы</span>
+          <input id="auth-invite" name="inviteCode" type="text" autocomplete="off" placeholder="Код из общего чата группы" />
+        </label>
+
+        <div id="auth-error" class="auth-error" style="display:none;"></div>
+
+        <button id="auth-submit" type="submit" class="primary-btn auth-submit-btn">Войти в базу знаний</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Основной интерфейс сайта (дизайн и вёрстка без изменений, скрыт до входа) -->
+  <div id="app-shell" class="app-shell" style="display:none;">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">Цель: уверенная 3</span>
+        <h1>База экзаменов ВМО-31</h1>
+        <p>БД (9 янв) • C++ (12 янв)<br/>Без воды и без ошибок методичек</p>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-nav="dashboard">
+          <span>🏠 Дашборд • Что учить</span>
+        </button>
+        <button class="nav-btn" data-nav="bd">
+          <span>🗄 Большие данные</span>
+          <span class="nav-pill" id="nav-pill-bd">0/21</span>
+        </button>
+        <button class="nav-btn" data-nav="cpp">
+          <span>⚙️ Язык C++ и билеты</span>
+          <span class="nav-pill" id="nav-pill-cpp">0/21</span>
+        </button>
+        <button class="nav-btn" data-nav="schedule">
+          <span>📅 План по дням</span>
+          <span class="nav-pill">21.12–12.01</span>
+        </button>
+        <button class="nav-btn" data-nav="trainer">
+          <span>🧠 Тренажёр (119 вопр.)</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-mini-progress">
+        <div class="mini-prog-row">
+          <div class="mini-prog-head">
+            <span>БД (9 янв • Новиков)</span>
+            <span id="sb-bd-pct">0/21 (0%)</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill bd" id="sb-bd-fill" style="width:0%"></div></div>
+        </div>
+        <div class="mini-prog-row">
+          <div class="mini-prog-head">
+            <span>C++ (12 янв • Скляренко)</span>
+            <span id="sb-cpp-pct">0/21 (0%)</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill cpp" id="sb-cpp-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="ghost-btn" id="theme-btn">☀️ Светлая тема</button>
+        <button class="ghost-btn" id="export-btn">💾 Сохранить прогресс (.json)</button>
+        <button class="ghost-btn" id="import-btn">📂 Загрузить прогресс</button>
+        <input type="file" id="import-file" accept="application/json" style="display:none" />
+        <button class="ghost-btn" id="logout-btn">🚪 Выйти</button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-view"></main>
+  </div>
+
+  <!-- Встроенное окно быстрого чтения полных лекций, методичек, PDF и слайдов -->
+  <div id="doc-modal" class="doc-modal-backdrop" style="display:none;">
+    <div class="doc-modal-window">
+      <div class="doc-modal-header">
+        <div class="doc-modal-title" id="doc-modal-title">Полная теория и методичка</div>
+        <div class="doc-modal-actions">
+          <a id="doc-modal-newtab" class="ghost-btn" href="#" target="_blank" rel="noopener" style="text-decoration:none;">↗ Открыть в новой вкладке</a>
+          <button id="doc-modal-close" class="primary-btn" style="padding:7px 14px;">✕ Закрыть (Esc)</button>
+        </div>
+      </div>
+      <iframe id="doc-modal-frame" class="doc-modal-frame" src="about:blank" title="Просмотр полной теории и методички"></iframe>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: Лаб 5. Транзакции, ACID vs BASE, SAVEPOINT и 4 уровня изоляции</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Большие данные)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Лабораторные 1–8: PostgreSQL и TimescaleDB • Лабораторная работа №5 • Гарантированный вопрос на защите и экзамене!</div>
+      <h1>Лаб 5. Транзакции, ACID vs BASE, SAVEPOINT и 4 уровня изоляции</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/04_%D0%9B%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D0%B5_%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B_1_8/%D0%9B%D0%B0%D0%B1_5_%D0%A2%D1%80%D0%B0%D0%BD%D0%B7%D0%B0%D0%BA%D1%86%D0%B8%D0%B8_ACID_%D0%A3%D1%80%D0%BE%D0%B2%D0%BD%D0%B8_%D0%B8%D0%B7%D0%BE%D0%BB%D1%8F%D1%86%D0%B8%D0%B8_SAVEPOINT.pdf" target="_blank">📄 Методичка Лаб 5 — Транзакции и уровни изоляции (PDF, 10 стр.)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=yVlCjzJAOOo" target="_blank" rel="noopener">▶️ YouTube (16:45): УРОВНИ ИЗОЛЯЦИИ ТРАНЗАКЦИЙ в БД и MVCC за 16 минут — Listen IT</a><a class="btn" href="https://www.youtube.com/watch?v=s4_bROEL4vQ" target="_blank" rel="noopener">▶️ YouTube (24:05): Что такое ACID — самый популярный вопрос Backend разработч — Артём Шумейко</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>ACID:</b> <b>Atomicity</b> (атомарность — всё или ничего), <b>Consistency</b> (согласованность — переход из одного валидного по ограничениям состояния в другое), <b>Isolation</b> (параллельные транзакции не портят друг друга), <b>Durability</b> (долговечность — после <code>COMMIT</code> данные не пропадут даже если выдернуть шнур питания, за счёт записи в WAL).</li><li><b>Команды управления:</b> <code>BEGIN</code> (старт) → <code>COMMIT</code> (зафиксировать) / <code>ROLLBACK</code> (откатить всё) → <code>SAVEPOINT sp1</code> и <code>ROLLBACK TO sp1</code> (частичный откат только до контрольной точки внутри живой транзакции!).</li><li><b>4 аномалии конкурентности:</b> <b>Dirty Read</b> (чтение чужих незакоммиченных данных), <b>Non-Repeatable Read</b> (повторный SELECT той же строки дал другое значение после чужого UPDATE), <b>Phantom Read</b> (появились новые строки после чужого INSERT), <b>Lost Update</b> (две транзакции прочитали 10 и перезатёрли изменения друг друга).</li><li><b>Уровни изоляции в PostgreSQL:</b> по умолчанию стоит <b>READ COMMITTED</b> (грязных чтений нет; кстати, <code>READ UNCOMMITTED</code> в Postgres работает точно как <code>READ COMMITTED</code>!). На уровне <b>REPEATABLE READ</b> в Postgres благодаря архитектуре MVCC решены сразу и неповторяемое, и фантомное чтение! Самый строгий — <b>SERIALIZABLE</b>.</li></ul>
+      </div>
+
+      <div class="warn-box"><h3>⚠️ Исправленные ошибки и опечатки в методичках по этой теме</h3><p><b>✗ В методичке:</b> В методичке Лаб 5 (стр. 7–8) написано: record = cursor.fetchone(); balance_account_A = int(record).<br><b>✓ Как правильно:</b> cursor.fetchone() возвращает КОРТЕЖ ( например (2500,) ), поэтому int(record) падает с TypeError! Правильно писать: balance_account_A = int(record[0]).<br><small style='color:var(--muted);'>Классическая ошибка, из-за которой код из методички не запускается без правки индекса [0].</small></p></div>
+      <h2>Матрица уровней изоляции и аномалий в PostgreSQL</h2>
+                <table>
+                  <thead><tr><th>Уровень изоляции</th><th>Dirty Read (Грязное чтение)</th><th>Non-Repeatable Read</th><th>Phantom Read (Фантомы)</th><th>Lost Update / Аномалии сериализации</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>READ UNCOMMITTED</b><br><small>(в PG = READ COMMITTED)</small></td><td>В стандарте SQL возможна; <b>в PostgreSQL защищено!</b></td><td>Возможна</td><td>Возможна</td><td>Возможна</td></tr>
+                    <tr><td><b>READ COMMITTED</b><br><small>(по умолчанию в PG)</small></td><td><b>Защищено</b></td><td>Возможна</td><td>Возможна</td><td>Возможна</td></tr>
+                    <tr><td><b>REPEATABLE READ</b></td><td><b>Защищено</b></td><td><b>Защищено</b></td><td>В стандарте возможна; <b>в PostgreSQL защищено!</b></td><td>Выбросит ошибку конкурентного обновления при записи в ту же строку</td></tr>
+                    <tr><td><b>SERIALIZABLE</b></td><td><b>Защищено</b></td><td><b>Защищено</b></td><td><b>Защищено</b></td><td><b>Полная защита</b> (как если бы шли строго по очереди)</td></tr>
+                  </tbody>
+                </table>
+                <p><i>Важная деталь для ответа:</i> при высоких уровнях (<code>REPEATABLE READ</code>, <code>SERIALIZABLE</code>) PostgreSQL может прервать одну из конфликтующих транзакций с ошибкой сериализации — клиентское приложение должно быть готово поймать исключение и повторить транзакцию!</p>
+                <h2>ACID в SQL против BASE в NoSQL и менеджер контекста with в psycopg2</h2>
+                <ul>
+                  <li><b>NoSQL-подход BASE</b> (<i>Basically Available, Soft state, Eventually consistent</i> — например, Cassandra): жертвует строгой изоляцией и мульти-документной атомарностью ради горизонтального масштабирования на сотни серверов и безотказной записи (подходит для лайков, лент и метрик, но не для банковских переводов).</li>
+                  <li><b>Как работает <code>with connection:</code> в Python <code>psycopg2</code>:</b> вход в блок <code>with conn:</code> управляет именно <b>транзакцией</b> (если блок завершился без ошибок — автоматически делает <code>conn.commit()</code>, если вылетело исключение — автоматически делает <code>conn.rollback()</code>), но <b>не закрывает само соединение</b> (чтобы в одном соединении можно было провести несколько транзакций подряд!).</li>
+                </ul>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Точки сохранения SAVEPOINT и смена уровня изоляции в SQL</h3><pre><code>BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+UPDATE employee SET salary = salary * 1.10;
+SAVEPOINT after_general_bonus;
+
+-- Пробуем начислить спорную премию и откатываем ТОЛЬКО её, сохраняя общую индексацию 10%!
+UPDATE employee SET salary = salary + 50000 WHERE name = &#x27;John&#x27;;
+ROLLBACK TO SAVEPOINT after_general_bonus;
+
+COMMIT;</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный разбор Лабораторной работы №5: как работает MVCC в PostgreSQL и ответы на все 8 контрольных вопросов</h3>
+<p><b>1. Секрет PostgreSQL — многоверсионность MVCC (Multi-Version Concurrency Control):</b></p>
+<p>Главный принцип PostgreSQL: <b>«Читатели не блокируют писателей, а писатели не блокируют читателей!»</b> Как это возможно? Когда транзакция с номером <code>txid = 500</code> делает <code>UPDATE accounts SET balance = 1500 WHERE id = 1</code>, PostgreSQL НЕ затирает старую строку <code>balance = 1000</code> на месте! Он создаёт рядом <b>новую физическую версию строки (кортеж)</b> с системным полем <code>xmin = 500</code>, а у старой версии проставляет <code>xmax = 500</code>. Параллельные читатели со старым снимком спокойно дочитывают старую версию <code>1000</code> без единой блокировки, а после фиксации все новые запросы видят версию <code>1500</code> (старую версию позже уберёт фоновый <code>autovacuum</code>).</p>
+
+<p><b>2. Как именно защититься от Потерянного обновления (Lost Update) на уровне READ COMMITTED:</b></p>
+<ul>
+  <li><b>Способ 1 — атомарное выражение в самом SQL:</b> писать <code>UPDATE items SET qty = qty - 3 WHERE id = 10 AND qty &gt;= 3;</code> вместо чтения числа в Python и записи обратно! Вторая параллельная транзакция на <code>UPDATE</code> той же строки подождёт коммита первой, перечитает уже свежее значение <code>7</code> и корректно вычтет <code>5 → 2</code>!</li>
+  <li><b>Способ 2 — пессимистическая блокировка строки <code>SELECT ... FOR UPDATE</code>:</b> строка захватывается до конца транзакции, и второй покупатель ждёт в очереди.</li>
+  <li><b>Способ 3 — уровень <code>REPEATABLE READ</code> или <code>SERIALIZABLE</code>:</b> в PostgreSQL при попытке второй транзакции на уровне <code>REPEATABLE READ</code> обновить строку, которую уже успела изменить и закоммитить первая транзакция, СУБД немедленно выбросит ошибку <code>ERROR: could not serialize access due to concurrent update</code>, предотвратив тихую потерю данных!</li>
+</ul>
+
+    </div>
+
+    
+    
+            <div class="card">
+              <h2>📄 Полный дословный текст исходной методички / презентации кафедры</h2>
+              <p style="color:var(--muted);font-size:13.5px;margin-top:0;">Весь текст документа без сокращений (удобно искать нужный термин через <code>Cmd+F</code> / <code>Ctrl+F</code>):</p>
+              <details open>
+                <summary style="cursor:pointer;font-weight:700;color:var(--primary);margin-bottom:12px;">Свернуть / развернуть полный текст документа (16,517 символов)</summary>
+                <div class="raw-manual">FILE: ЛАБОРАТОРНАЯ РАБОТА 5.pdf | PAGES: 10
+
+--- PAGE 1 ---
+ЛАБОРАТОРНАЯ РАБОТА 5. УПРАВЛЕНИЕ ТРАНЗАКЦИЯМИ
+5.1. Цель и содержание
+Цель лабораторной работы: научиться использовать транзакции в
+приложениях Python.
+В рамках лабораторной работы необходимо решить следующие задачи:
+– научиться создавать транзакции на уровне СУБД;
+– научиться управлять транзакциями на уровне клиентского приложения;
+– изучить механизмы фиксации, отката транзакций, а также точки
+сохранения;
+– освоить навыки работы с точками сохранения.
+5.2. Формируемые компетенции
+Лабораторная работа направлена на формирование следующих компетенций:
+ОПК-2, ОПК-5.
+5.3. Теоретическая часть
+5.3.1. Основы транзакций в реляционной модели описана логическая
+единица обработки данных – транзакция. Можно сказать, что транзакция
+– это множество последовательно выполняемых операций. РСУБД
+предоставляет механизм блокировки, гарантирующий целостность
+транзакций.
+Транзакция – это множество операций, в состав которого могут входить
+операции обновления, удаления, вставки и выборки данных. Часто эти
+операции погружаются в язык более высокого уровня или явно обертываются
+в блок транзакции, заключенный между командами BEGIN и END. Транзакция
+считается успешно выполненной, если успешно выполнены все составляющие
+ее операции. Если какая-то операция транзакции завершается неудачно, то
+частично выполненные действия можно откатить.
+Для явного управления транзакцией можно поставить команду BEGIN в ее
+начале и команду END или COMMIT в конце. В следующем примере показано,
+как выполнить команду SQL в транзакции:
+BEGIN;
+CREATE TABLE employee (id serial primary key, name text, salary numeric);
+COMMIT;
+Помимо обеспечения целостности данных транзакции позволяют легко
+отменить изменения, внесенные в базу в процессе разработки и отладки. В
+
+--- PAGE 2 ---
+интерактивном режиме блок транзакции можно сочетать с командой
+SAVEPOINT, чтобы поставить отметку в точке сохранения состояния. Точка
+сохранения – это способ откатить не всю транзакцию целиком, а только ее
+часть. В примере ниже демонстрируется использование SAVEPOINT:
+BEGIN;
+UPDATE employee set salary = salary*1.1; SAVEPOINT increase_salary;
+UPDATE employee set salary = salary + 500 WHERE name =&#x27;john&#x27;; ROLLBACK
+to increase_salary;
+COMMIT;
+Здесь команда UPDATE employee SET salary = salary*1.1; зафиксирована в
+базе данных, а команда UPDATE employee SET salary = salary + 500 WHERE
+name = &#x27;john&#x27;; отменена.
+Все выполняемые PostgreSQL команды транзакционные, даже если блок
+транзакции не был открыт явно. Когда мы выполняем несколько команд, не
+обертывая их блоком транзакции, каждая команда выполняется в отдельной
+транзакции. Поведением транзакций управляют драйверы базы данных и
+каркасы приложений типа Java EE или Spring. Например, в случае JDBC мы
+можем при желании задать режим автоматической фиксации.
+5.3.2. Транзакции и свойства ACID
+Гарантия атомарности, согласованности, изолированности и долговечности
+(ACID) операций – фундаментальное свойство реляционной базы данных.
+Транзакция – это логическая единица выполнения, она неделима, или
+атомарна, т. е. либо выполнена целиком, либо не выполнена вовсе; и это
+утверждение справедливо вне зависимости от причины ошибки. Например,
+транзакция может завершиться неудачно из-за математической ошибки,
+неправильно написанного имени отношения и даже из-за аварии
+операционной системы.
+После успешной фиксации транзакции все произведенные в ней
+изменения должны сохраняться даже после отказов оборудования; это
+свойство называется долговечностью. В многопользовательской среде
+пользователи могут одновременно выполнять несколько транзакций, каждая
+из которых содержит несколько операций. Любая транзакция должна
+выполняться, не мешая другим транзакциям, выполняющимся вместе с ней;
+это свойство называется изолированностью.
+Наконец, согласованность – это не свойство транзакции как таковой, а
+желательное следствие изолированности и атомарности. Согласованность
+
+--- PAGE 3 ---
+базы данных непосредственно связана с бизнес-требованиями, которые
+определяются с помощью правил, триггеров и ограничений. Если база данных
+находилась в согласованном состоянии до выполнения транзакции, то
+состояние должно быть согласовано и после ее завершения. Следить за
+согласованностью базы данных – задача разработчика, запрограммировавшего
+транзакцию.
+Обеспечить свойства ACID нелегко. Например, долговечность –
+трудноисполнимое требование, потому что факторов, способных привести к
+потере данных, множество: крах операционной системы, прекращение
+электроснабжения, отказ жесткого диска и т. д. К тому же компьютерная
+архитектура весьма сложна, в частности до появления на жестком диске
+данные проходят через несколько уровней системы хранения: оперативная
+память, буферы ввода-вывода, кеш диска.
+5.3.3. Транзакции и конкурентность
+Конкурентность можно определить как чередование действий во
+времени для создания иллюзии одновременного выполнения. При этом
+необходимо решить несколько проблем, в т. ч. как обеспечить безопасный
+доступ к глобальным ресурсам и как обрабатывать ошибки, когда имеется
+несколько контекстов выполнения.
+Конкурентность встречается в компьютерах повсеместно, начиная с
+низкоуровневой аппаратной логики и кончая доступом к общим данным из
+любой точки земного шара. Примеры конкурентности можно найти в
+организации конвейера команд в микропроцессорах и в многопоточной
+архитектуре операционной системы. Даже в своей повседневной практике мы
+сталкиваемся с конкурентностью, работая, например, с системой Git. Взять
+типичную ситуацию – несколько разработчиков работают с одной и той же
+кодовой базой, при этом возникают конфликты, которые в конечном счете
+разрешаются в процедуре объединения.
+Не следует путать конкурентность и параллелизм. Под параллелизмом
+понимается использование дополнительных вычислительных устройств,
+которые могут выполнить больше работы в единицу времени, тогда как
+конкурентность касается логического доступа к разделяемым ресурсам.
+Можно считать, что физический параллелизм – частный случай
+конкурентности. Другой ее формой является квантование процессорного
+времени, т. е. виртуальный параллелизм.
+Во многих базах данных параллелизм является дополнением к
+конкурентности. В PostgreSQL параллелизм используется начиная с версии
+9.6, чтобы увеличить скорость выполнения запросов. В СУБД Greenplum,
+ответвившейся от PostgreSQL, также применяется массово параллельная
+
+--- PAGE 4 ---
+обработка (massively parallel processing – MPP), чтобы повысить
+производительность и справиться с нагрузками, характерными для хранилищ
+данных.
+5.3.5: ACID в SQL и NoSQL - сравнение
+Содержание:
+• Детальное описание каждого свойства ACID с примерами на Python
+• Таблица сравнения SQL vs NoSQL (MongoDB, Cassandra)
+• Подход BASE в NoSQL (Eventually Consistent)
+• Что теряется в NoSQL: атомарность между документами, strong
+consistency
+• Когда использовать SQL (финансы), когда NoSQL (социальные сети)
+Ключевая таблица:
+Свойство SQL (PostgreSQL) NoSQL (MongoDB) NoSQL (Cassandra)
+Atomicity ✅ Полная Один документ ❌ Нет
+Consistency ✅ Strong Eventual Eventual
+Isolation ✅ 4 уровня Ограничена ❌ Минимальная
+Durability ✅ Гарантирована ✅ Настраиваемая ✅ Настраиваемая
+5.3.6. Уровни изоляции транзакций
+Разработчик может задать уровень изоляции транзакции, выполнив такую
+коман ду SQL:
+SET TRANSACTION ISOLATION LEVEL { SERIALIZABLE | REPEATABLE
+READ | READ COMMITTED | READ UNCOMMITTED}
+Команда SET TRANSACTION ISOLATION LEVEL должна вызываться
+внутри блока транзакции до начала запроса, иначе она не возымеет эффекта.
+Существует и другой способ:
+BEGIN TRANSACTION ISOLATION LEVEL { SERIALIZABLE |
+REPEATABLE READ | READ
+
+--- PAGE 5 ---
+COMMITTED | READ UNCOMMITTED}
+Наконец, можно изменить уровень изоляции для всей базы данных,
+например:
+ALTER DATABASE &lt;DATABASE NAME&gt; SET
+DEFAULT_TRANSACTION_ISOLATION TO SERIALIZABLE;
+Как следует из этих примеров, существует четыре уровня изоляции:
+1. SERIALIZABLE: обеспечивает самую строгую согласованность и
+освобождает разработчика от необходимости думать о конкурентности. Но за
+это приходится расплачиваться производительностью. В стандарте SQL
+уровень SERIALIZABLE подразумевается по умолчанию. В PostgreSQL по
+умолчанию подразумевается уровень READ COMMITTED.
+2. REPEATABLE READ: следующий по строгости уровень изоляции. Он
+похож на READ COMMITTED тем, что допускает чтение только
+зафиксированных данных, но дополнительно гарантирует, что прочитанные
+данные не изменятся при повторном чтении.
+3. READ COMMITTED: уровень, подразумеваемый по умолчанию в
+PostgreSQL. Разрешает транзакции читать только зафиксированные данные.
+При таком уровне предпочтение отдается производительности, а не точности.
+4. READ UNCOMMITTED: самый нестрогий уровень изоляции. Допускает
+чтение незафиксированных данных.
+Уровень READ UNCOMMITTED в PostgreSQL не поддерживается и
+трактуется так же, как READ COMMITTED . PostgreSQL поддерживает
+только три уровня изоляции.
+1. Dirty Read (Грязное чтение)
+# Транзакция 1
+cursor1.execute(&quot;UPDATE accounts SET balance = 1000 WHERE id = 1&quot;)
+# НЕ сделан COMMIT!
+# Транзакция 2
+cursor2.execute(&quot;SELECT balance FROM accounts WHERE id = 1&quot;)
+# Читает 1000 (незафиксированное значение!)
+
+--- PAGE 6 ---
+# Транзакция 1 откатывается
+connection1.rollback() # balance снова 500
+# Транзакция 2 работала с неверными данными!
+2. Non-Repeatable Read
+# Читаем дважды - получаем разные значения!
+cursor1.execute(&quot;SELECT balance FROM accounts WHERE id = 1&quot;)
+balance1 = cursor1.fetchone()[0] # balance = 1000
+# Другая транзакция обновила
+cursor2.execute(&quot;UPDATE accounts SET balance = 1500 WHERE id = 1&quot;)
+connection2.commit()
+cursor1.execute(&quot;SELECT balance FROM accounts WHERE id = 1&quot;)
+balance2 = cursor1.fetchone()[0] # balance = 1500 (???)
+# balance1 != balance2 внутри одной транзакции!
+3. Phantom Read
+# Считаем дважды - разное количество строк!
+cursor1.execute(&quot;SELECT COUNT(*) FROM users WHERE active = true&quot;)
+count1 = cursor1.fetchone()[0] # count = 100
+# Другая транзакция добавила пользователя
+cursor2.execute(&quot;INSERT INTO users (name, active) VALUES (&#x27;Bob&#x27;, true)&quot;)
+connection2.commit()
+cursor1.execute(&quot;SELECT COUNT(*) FROM users WHERE active = true&quot;)
+count2 = cursor1.fetchone()[0] # count = 101 (???)
+4. Lost Update
+
+--- PAGE 7 ---
+# ОБЕ транзакции читают quantity = 10
+# Транзакция 1: продали 3 → записывает 7
+# Транзакция 2: продали 5 → записывает 5
+# Итог: 5, но должно быть 2!
+Таблица решений:
+Проблема READ
+COMMITTED
+REPEATABLE
+READ SERIALIZABLE
+Dirty Read ✅ Решена ✅ Решена ✅ Решена
+Non-Repeatable
+Read ❌ Возможна ✅ Решена ✅ Решена
+Phantom Read ❌ Возможна В PG решена ✅ Решена
+Lost Update ❌ Возможна Возможна ✅ Решена
+5.4. Оборудование и материалы
+Для выполнения лабораторной работы необходим персональный компьютер с
+установленной ОС Linux или виртуальная машина c гостевой ОС Linux. На
+компьютере должна быть обеспечена возможность установки и настройки
+СУБД PostgreSQL. В качестве редактора SQL-скриптов используется VS Code
+(возможно применение любого редактора).
+5.5. Методика и порядок выполнения работы
+5.5.1. Решение учебной задачи Постановка задачи. Разработать модуль
+Python, демонстрирующий выполнение транзакций. Для решения задачи
+необходимо реализовать следующий код:
+import psycopg2from psycopg2 import Error try:connection =
+psycopg2.connect(user=&quot;puser&quot;, password=&quot;puserxxx&quot;, host=&quot;127.0.0.1&quot;,
+port=&quot;5432&quot;, database=&quot;cloud&quot;)connection.autocommit=Falsecursor =
+connection.cursor()amount = 2500query = &quot;&quot;&quot;select balance from account where id =
+624001562408&quot;&quot;&quot; cursor.execute(query)record = cursor.fetchone()
+balance_account_A = int(record) balance_account_A -= amountsql_update_query =
+&quot;&quot;&quot;Update account set balance = %s where id = 624001562408&quot;&quot;&quot;
+cursor.execute(sql_update_query,(balance_account_A,))query = &quot;&quot;&quot;select balance
+from account where id = 2236781258763&quot;&quot;&quot; cursor.execute(query)record =
+
+--- PAGE 8 ---
+cursor.fetchone() balance_account_B = int(record) balance_account_B +=
+amountsql_update_query = &quot;&quot;&quot;Update account set balance = %s where id =
+2236781258763&quot;&quot;&quot;
+cursor.execute(sql_update_query,
+(balance_account_B,))connection.commit()print(&quot;Transaction completed
+successfully &quot;)except (Exception, psycopg2.DatabaseError) as error :print
+(&quot;Error in transction Reverting all other operations of a transction &quot;,
+error)connection.rollback()finally: if(connection):cursor.close()
+connection.close()print(&quot;PostgreSQL connection is closed&quot;)
+Представлен пример работы с транзакциями посредством оператора
+with:
+with connection:with connection.cursor() as cursor:# Find item pricequery =
+&quot;&quot;&quot;select price from itemstable where itemid = 876&quot;&quot;&quot;
+cursor.execute(query)record = cursor.fetchone() Itemprice = int(record)# find
+customer&#x27;s ewallet balancequery = &quot;&quot;&quot;select balance from ewallet where
+userId = 23&quot;&quot;&quot; cursor.execute(query)record = cursor.fetchone()
+ewalletBalance = int(record) new_EwalletBalance -= Itemprice# Withdraw
+from ewallet nowsql_update_query = &quot;&quot;&quot;Update ewallet set balance = %s
+where id = 23&quot;&quot;&quot; cursor.execute(sql_update_query,(new_EwalletBalance,))
+# add to company&#x27;s accountquery = &quot;&quot;&quot;select balance from account where
+accountId = 2236781258763&quot;&quot;&quot; cursor.execute(query)record =
+cursor.fetchone() accountBalance = int(record) new_AccountBalance +=
+Itemprice# Credit to company account nowsql_update_query = &quot;&quot;&quot;Update
+account set balance = %s where id =
+2236781258763&quot;&quot;&quot;cursor.execute(sql_update_query, (new_AccountBalance,))
+print(&quot;Transaction completed successfully &quot;)
+В системах баз данных, используя уровни изоляции, мы можем определить,
+какой уровень целостности транзакции виден другим пользователям и
+системам.
+Например, когда пользователь выполняет какое-либо действие или операцию,
+и операция еще не завершена, подробности этой операции доступны для
+других пользователей для выполнения некоторых одновременных действий.
+Например, если пользователь покупает какой-либо товар, данные этой
+операции передаются другим пользователям системы для подготовки счетов,
+получения товара и расчета скидки для ускорения процесса.
+Если уровень изоляции низкий, многие пользователи могут получить доступ к
+одним и тем же данным одновременно. Но это также может привести ко
+
+--- PAGE 9 ---
+многим проблемам параллелизма, таким как грязное чтение и потерянное
+обновление. Таким образом, вы должны использовать уровень изоляции,
+учитывая все эти моменты. Более высокий уровень изоляции может
+заблокировать другого пользователя или транзакцию, чтобы завершить себя в
+первую очередь.
+В psycopg2.extensions определены следующие уровни изоляции:
+psycopg2.extensions.ISOLATION_LEVEL_AUTOCOMMIT
+psycopg2.extensions.ISOLATION_LEVEL_READ_UNCOMMITTED
+psycopg2.extensions.ISOLATION_LEVEL_READ_COMMITTED
+psycopg2.extensions.ISOLATION_LEVEL_REPEATABLE_READ
+psycopg2.extensions.ISOLATION_LEVEL_SERIALIZABLE
+psycopg2.extensions.ISOLATION_LEVEL_DEFAULT
+Для задания уровня изоляции используется метод:
+conn.set_isolation_level(psycopg2.extensions.ISOLATION_LEVEL_AUTOCOM
+MIT)
+5.5.2. Выполнение индивидуального задания
+В соответствии с вариантами индивидуальных заданий, выбранными в
+рамках лабораторной работы №1, создайте python-приложение для
+реализации механизма транзакций:
+1. Разработайте не менее трех методов (функций) в своем приложении для
+работы с транзакциями. Демонстрация COMMIT и ROLLBACK. Три метода с
+разными уровнями изоляции. SAVEPOINT (точки сохранения). Список
+бесконечный сейфпоинтов.
+2. Продемонстрируйте как фиксацию транзакции, так и ее откат.
+3. Продемонстрируйте использование точек сохранения.
+5.6. Содержание отчета и его форма
+Отчет по лабораторной работе должен содержать:
+1. Номер и название лабораторной работы; задачи лабораторной работы.
+2. Реализация каждого пункта подраздела «Индивидуальное задание» с
+приведением исходного кода программы, диаграмм и графиков для
+визуализации данных.
+3. Ответы на контрольные вопросы.
+
+--- PAGE 10 ---
+4. Экранные формы (консольный вывод) и листинг программного кода с
+комментариями, показывающие порядок выполнения лабораторной работы, и
+результаты, полученные в ходе её выполнения.
+Отчет о выполнении лабораторной работы подписывается студентом и
+сдается преподавателю.
+5.7. Контрольные вопросы
+1. Опишите свойства ACID.
+2. Какие из свойств ACID не характерны для NoSQL-подхода?
+3. Опишите назначение транзакционного механизма.
+4. В каких случаях может понадобиться откат транзакции?
+5. Что такое точка сохранения? В каких случаях целесообразно
+использование данного механизма? Приведите примеры из практики.
+6. Поясните механизм управления транзакциями в psycopg2.
+7. Для чего используется оператор with при работе с транзакциями в Python?
+8. Опишите смысл различных уровней изоляции транзакций.</div>
+              </details>
+            </div>
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

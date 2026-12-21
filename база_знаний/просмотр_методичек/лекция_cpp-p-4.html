@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: Тема 4. Статические массивы (1D и 2D): устройство в памяти и операции</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Язык C++)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Процедурный C++: База языка и память (Темы 1–8) • Промпт Темы 4 (сообщение #39680) • Восполнение пустого раздела 1.3.3 Лаб 1!</div>
+      <h1>Тема 4. Статические массивы (1D и 2D): устройство в памяти и операции</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80_%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%B5%D0%BA/%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%BA%D0%B0_cpp_lab1.html" target="_blank">📘 Методичка C++ Лаб 1 (раздел массивов)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=702lSkBg5so" target="_blank" rel="noopener">▶️ YouTube (26:09): Изучение C++ для начинающих / #7 – Массивы данных (одномер — Школа itProger</a><a class="btn" href="https://www.youtube.com/watch?v=8-HR57Jfaz4" target="_blank" rel="noopener">▶️ YouTube (13:49): sizeof что это. sizeof c++ массив. Узнать количество элеме — #SimpleCode</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Статический массив в C++</b> (<code>int arr[5];</code>) — непрерывный кусок памяти фиксированного размера (обычно на <b>стеке</b>) для элементов <b>строго одного типа</b>. Размер обязан быть константой этапа компиляции!</li><li><b>Отличие от list в Python:</b> список Python хранит ссылки на объекты разных типов и динамически растёт, а массив C++ хранит сами байты чисел вплотную друг к другу — доступ к <code>arr[i]</code> идёт за <code>O(1)</code> по формуле <code>базовый_адрес + i * sizeof(T)</code>.</li><li><b>Ловушки:</b> локальный массив <code>int arr[5];</code> без инициализатора заполнен <b>случайным мусором</b> (а <code>int arr[5]{};</code> обнуляет все элементы!). C++ <b>НЕ проверяет выход за границы массива</b>: запись в <code>arr[10]</code> молча затрёт чужую память на стеке (Undefined Behavior)!</li><li><b>2D массив</b> <code>int m[3][4];</code> в памяти всё равно лежит одной плоской непрерывной лентой <b>по строкам (row-major)</b>: сначала 4 элемента строки 0, сразу за ними 4 элемента строки 1 и т.д.</li></ul>
+      </div>
+
+      <div class="warn-box"><h3>⚠️ Исправленные ошибки и опечатки в методичках по этой теме</h3><p><b>✗ В методичке:</b> Раздел «1.3.3 Статические массивы» в методичке Лаб 1 также оставлен автором полностью пустым.<br><b>✓ Как правильно:</b> Изучай устройство непрерывной памяти 1D/2D массивов и распад имени массива в указатель по этому конспекту.<br><small style='color:var(--muted);'>Эта тема напрямую подводит к указателям и Задаче 4 экзаменационного билета.</small></p></div>
+      <h2>Инициализация, размер sizeof и почему массивы нельзя присваивать через =</h2>
+                <ul>
+                  <li><b>Вычисление длины статического массива в той же функции:</b> <code>int n = sizeof(arr) / sizeof(arr[0]);</code> (общий размер в байтах делим на размер одного элемента; в современной стандартной библиотеке есть и <code>std::size(arr)</code>). <b>Важно:</b> при передаче массива в функцию его имя «распадается» (decay) до обычного указателя <code>int*</code>, поэтому внутри функции <code>sizeof(param)</code> вернёт 8 байт (размер указателя), а не массива!</li>
+                  <li><b>Нельзя скопировать или сравнить два статических массива операторами <code>=</code> и <code>==</code>:</b> <code>arr1 == arr2</code> просто сравнит их адреса в памяти (всегда <code>false</code>), а копировать нужно поэлементно в цикле (или использовать <code>std::array / std::vector</code>).</li>
+                </ul>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Обнуление, обход 1D и 2D статического массива</h3><pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int a[5]{10, 20}; // элементы [0]=10, [1]=20, остальные [2..4] гарантированно == 0!
+    int len = sizeof(a) / sizeof(a[0]); // 20 байт / 4 байта = 5
+
+    int mat[2][3] = {{1, 2, 3}, {4, 5, 6}};
+    int sum = 0;
+    for (int i = 0; i &lt; 2; ++i) {
+        for (int j = 0; j &lt; 3; ++j) {
+            sum += mat[i][j];
+        }
+    }
+    std::cout &lt;&lt; &quot;Длина a = &quot; &lt;&lt; len &lt;&lt; &quot;, сумма матрицы = &quot; &lt;&lt; sum &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный лекционный разбор Темы 4 (восполнение пропущенной теории Статических массивов из Лаб 1)</h3>
+<ul>
+  <li><b>Инвариант непрерывной памяти и формула адресации:</b>
+    <ul>
+      <li>Для одномерного массива <code>T a[N]</code> адрес элемента вычисляется за одно умножение и сложение в АЛУ процессора: <code>Addr(a[i]) = Addr(a[0]) + i * sizeof(T)</code> (именно поэтому индексация в C/C++ начинается с <b>нуля</b> — для первого элемента смещение равно <code>0</code>!).</li>
+      <li>Для двумерной матрицы <code>T m[ROWS][COLS]</code> элементы лежат построчно, и адрес ячейки равен: <code>Addr(m[r][c]) = Addr(m[0][0]) + (r * COLS + c) * sizeof(T)</code>. Обрати внимание: в формулу входит количество столбцов <code>COLS</code>, но не входит <code>ROWS</code> — вот почему при передаче статической 2D матрицы в функцию второй размер указывать обязательно: <code>void printMat(const int m[][4], int rows)</code>!</li>
+    </ul>
+  </li>
+  <li><b>Базовые алгоритмические паттерны над массивами (поиск, сдвиг при вставке/удалении, реверс):</b>
+    <ul>
+      <li>Удаление элемента с индексом <code>k</code> в статическом массиве (логический размер <code>n</code>): физически укоротить выделенную память нельзя, поэтому элементы справа сдвигают на 1 позицию влево <code>for (int i = k; i &lt; n - 1; ++i) a[i] = a[i + 1];</code> и уменьшают счётчик активных элементов <code>--n;</code>.</li>
+      <li>Разворот массива на месте за <code>O(N)</code> без второго массива: идём до середины <code>i &lt; n / 2</code> и меняем местами <code>std::swap(a[i], a[n - 1 - i]);</code>.</li>
+    </ul>
+  </li>
+</ul>
+
+    </div>
+
+    
+        <div class="card">
+          <h2>📋 Оригинальный план лекции от преподавателя (из чата группы)</h2>
+          <pre style="white-space:pre-wrap;"><code>Промпты по следующим темам учите
+Тема 3
+1.    Алгоритмическая конструкция – циклы: назначение, обозначение в блок-схеме, реализация на Питоне.
+2.    Цикл с предусловием – while.
+3.    Цикл с заданным числом повторений – for
+4.    Операторы continue, break для цикла
+5.    Цикл с постусловием
+6.    Бесконечный цикл
+7.    Привести примеры решения простых задач на основе цикла.
+8.    Вложенные циклы
+9.    Реализовать на С++ программу, которая по заданному натуральному n (вводится с клавиатуры, меньше 9) выводит лесенку из n – ступенек, i-ая ступенька состоит из чисел от 1 до i, без пробелов.
+10. Составить список из 10 базовых задач на циклы, которые студент 3 курса направления «Программная инженерия» должен уметь решать: 5 задач базового уровня, 3 задачи среднего уровня, 2 задачи сложного уровня.
+
+Тема 4 Статические массивы
+1.    Понятие массива. Основные характеристики массива. Принцип размещения элементов массива в памяти.
+2.    Одномерные массивы. Реализация основных операций над массивом на С++: заполнение массива случайными значениями, вывод элементов массива на экран, нахождение суммы элементов массива, нахождение количества положительных элементов массива, нахождение максимального (минимального) элементов массива и так далее.
+3.    Многомерные массивы. Реализация основных операций над массивом на С++: заполнение массива случайными значениями, вывод элементов массива на экран, нахождение суммы элементов массива, нахождение количества положительных элементов массива, нахождение максимального (минимального) элементов массива, выполнение аналогичных операций по строкам и столбцам.
+4.    Составить список из 10 базовых задач на обработку статических массивов, которые студент 3 курса направления «Программная инженерия» должен уметь решать: 5 задач базового уровня, 3 задачи среднего уровня, 2 задачи сложного уровня.</code></pre>
+        </div>
+    
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

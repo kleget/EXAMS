@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Слайды С.П. Новикова — Лекция 4: Модели данных Star, Snowflake, Data Vault, Data Mesh (23 слайда)</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📊 Презентация преподавателя (23 слайдов)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="prev-btn">← Пред.</button>
+        <span id="cnt-lbl" style="align-self:center;font-size:13px;font-weight:700;">1 / 23</span>
+        <button class="btn" id="next-btn">След. →</button>
+        <button class="btn" id="mode-btn">Показать все лентой</button>
+        <a class="btn btn-primary back-site-btn" href="../../site/index.html">← На сайт</a>
+      </div>
+    </div>
+    <h1 style="margin-bottom:16px;">Слайды С.П. Новикова — Лекция 4: Модели данных Star, Snowflake, Data Vault, Data Mesh (23 слайда)</h1>
+
+    <div id="single-view" class="card">
+      <div class="slide-frame"><a id="cur-link" href="#" target="_blank"><img id="cur-img" src="" alt="Слайд"/></a></div>
+      <div style="text-align:center;color:var(--muted);font-size:12.5px;">Используй клавиши ← и → на клавиатуре для листания слайдов (клик по слайду открывает full-HD)</div>
+    </div>
+
+    <div id="list-view" style="display:none;"><div class="card" id="slide-1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 1 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_01_photo_177.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_01_photo_177.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_01_photo_177.jpg" loading="lazy" alt="Слайд 1"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">План лекции
+Модели данных под большие данные
+• Schema-on-write vs schema-on-read; эволюция схем.
+• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.
+• Доменно-ориентированный подход и контракты данных (основания
+для data mesh).
+• Совместимость схем: backward/forward/full.</pre></details>
+            </div><div class="card" id="slide-2">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 2 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_02_photo_178.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_02_photo_178.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_02_photo_178.jpg" loading="lazy" alt="Слайд 2"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">План лекции
+Модели данных под большие данные
+• Schema-on-write vs schema-on-read; эволюция схем.
+• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.
+• Доменно-ориентированный подход и контракты данных (основания
+для data mesh).
+• Совместимость схем: backward/forward/full.</pre></details>
+            </div><div class="card" id="slide-3">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 3 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_03_photo_179.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_03_photo_179.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_03_photo_179.jpg" loading="lazy" alt="Слайд 3"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">План лекции
+Модели данных под большие данные
+• Schema-on-write vs schema-on-read; эволюция схем.
+• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.
+• Доменно-ориентированный подход и контракты данных (основания
+для data mesh).
+• Совместимость схем: backward/forward/full.</pre></details>
+            </div><div class="card" id="slide-4">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 4 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_04_photo_180.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_04_photo_180.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_04_photo_180.jpg" loading="lazy" alt="Слайд 4"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">План лекции
+Модели данных под большие данные
+• Schema-on-write vs schema-on-read; эволюция схем.
+• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.
+• Доменно-ориентированный подход и контракты данных (основания
+для data mesh).
+• Совместимость схем: backward/forward/full.</pre></details>
+            </div><div class="card" id="slide-5">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 5 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_05_photo_181.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_05_photo_181.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_05_photo_181.jpg" loading="lazy" alt="Слайд 5"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Schema-on-write
+Схема определяется и применяется перед записью данных в систему
+хранения.
+Schema-on-write обычно используется в хранилищах данных, конвейерах
+ETL и современных аналитических платформах, таких как Google
+Analytics. Понимание того, когда использовать Schema-on-Write, помогает
+аналитическим командам
+сбалансировать
+производительность,
+согласованность и гибкость.
+Schema-on-Write
+Collect Data
+Apply Schema
+Write Data
+Analyze
+Analyze
+Analyze</pre></details>
+            </div><div class="card" id="slide-6">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 6 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_06_photo_182.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_06_photo_182.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_06_photo_182.jpg" loading="lazy" alt="Слайд 6"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Schema-on-write
+Схема определяется и применяется перед записью данных в систему
+хранения.
+Schema-on-write обычно используется в хранилищах данных, конвейерах
+ETL и современных аналитических платформах, таких как Google
+Analytics. Понимание того, когда использовать Schema-on-Write, помогает
+аналитическим командам
+сбалансировать
+производительность,
+согласованность и гибкость.
+Schema-on-Write
+Collect Data
+Apply Schema
+Write Data
+Analyze
+Analyze
+Analyze</pre></details>
+            </div><div class="card" id="slide-7">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 7 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_07_photo_183.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_07_photo_183.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_07_photo_183.jpg" loading="lazy" alt="Слайд 7"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">План лекции
+Модели данных под большие данные
+• Schema-on-write vs schema-on-read; эволюция схем.
+• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.
+• Доменно-ориентированный подход и контракты данных (основания
+для data mesh).
+• Совместимость схем: backward/forward/full.</pre></details>
+            </div><div class="card" id="slide-8">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 8 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_08_photo_184.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_08_photo_184.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_08_photo_184.jpg" loading="lazy" alt="Слайд 8"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Schema-on-write
+Особенности:
+Схема определяет организацию и типы данных каждого элемента в данных.
+Данные преобразуются и проверяются, чтобы соответствовать схеме. Это может
+включать очистку, реструктуризацию
+или преобразование форматов данных
+для соответствия ожидаемой структуре.
+После того как данные соответствуют схеме, они загружаются в систему
+хранения.
+Преимущества:
+согласованность данных и точность;
+оптимизированная производительность
+запросов
+-
+система понимает
+структуру данных, что позволяет быстрее извлекать и манипулировать
+конкретными элементами.
+Недостатки:
+жёсткость схемы, что может затруднять адаптацию к изменениям в структуре
+входящих данных;
+преобразование данных для соответствия схеме может быть ресурсоёмким и
+замедлять процесс загрузки данных.</pre></details>
+            </div><div class="card" id="slide-9">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 9 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_09_photo_185.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_09_photo_185.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_09_photo_185.jpg" loading="lazy" alt="Слайд 9"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Schema-on-read
+Схема применяется только при чтении данных. Данные поступают в систему
+в необработанном формате, и схема применяется только при дост,ле к
+данным для анализа.
+Collect Data
+Write Data
+Schema-on-Read
+Apply Schema
+Apply Schema
+Apply Schema
+Analyze
+Analyze
+Analyze</pre></details>
+            </div><div class="card" id="slide-10">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 10 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_10_photo_186.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_10_photo_186.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_10_photo_186.jpg" loading="lazy" alt="Слайд 10"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Schema-on-read
+Особенности:
+поддерживает
+различные
+типы
+данных
+- структурированные,
+полуструктурированные и неструктурированные;
+позволяет определять или изменять схемы во время чтения, что облегчает
+адаптацию к новым вопросам или изменяющимся структурам данных.
+Преимущества:
+гибкость в обработке различных типов данных;
+возможность принимать данные в необработанном формате «как есть».
+Недостатки:
+обработка дат во рем чте может замедлять проводительность,
+особенно с большими объёмами данных или сложными структурами;
+аналитики должны определять схемы вручную во время анализа, часто требуя
+сильных навыков SQL или моделирования данных.</pre></details>
+            </div><div class="card" id="slide-11">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 11 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_11_photo_187.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_11_photo_187.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_11_photo_187.jpg" loading="lazy" alt="Слайд 11"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Моделирование под аналитику:
+звездная/снежинка
+Звёздная схема - широко используемый подход к моделированию
+реляционных хранилищах данных, особенно для аналитики и составления
+отчётов. При таком подходе таблицы классифицируют как таблицы измерений или
+таблицы фактов для эффективной организации и представления бизнес-единиц и
+связанных наблюдений или событий. В звёздной схеме обычно присутствует
+таблица измерения времени, которая предоставляет полный набор дат для
+анализа.
+Схема «Снежинка» (Snowflake Data Model) более нормализована по сравнению со
+звёздной схемой. Она включает дополнительные уровни нормализации, разделяя
+таблицы измерений на несколько связанных таблиц. Это обеспечивает лучшую
+целостность данных и уменьшает избыточность. «Снежинка» лучше всего
+подходит для малых и средних проектов, так как универсальна и не несёт больших
+рисков при поддержке.</pre></details>
+            </div><div class="card" id="slide-12">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 12 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_12_photo_188.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_12_photo_188.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_12_photo_188.jpg" loading="lazy" alt="Слайд 12"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Моделирование под аналитику:
+звездная/снежинка
+Star Schema
+Snowflake Schema
+Dimension
+Tables
+A Layer of
+Dimension Tables
+Dimension
+Tables
+Fact
+Table
+Fact
+Table</pre></details>
+            </div><div class="card" id="slide-13">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 13 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_13_photo_189.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_13_photo_189.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_13_photo_189.jpg" loading="lazy" alt="Слайд 13"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Моделирование под аналитику:
+звездная/снежинка
+Плюсы Снежинки
+•Высокая устойчивость, легко настроить проверки на консистентност согласованность) и соответствие данных
+• простая структура данных, хорошо соотносящаяся с доменной моделью, позволяет сократить расходы на
+поддержание и развитие
+*Модель остается понятной, даже в ситуациях, когда процессы документации не соответствуют стандартам,
+если имена талии столовать корректо Документацию лего читать и править.
+Минусы Снежинки
+•Модель не подходит для крупных проектов или для проектов с быстро меняющейся структурой
+данных (подключение новых источников, отключение старых источников). При создании новых источников
+взамен старых могут быть трудности с формированием корректных таблиц фактов.
+•При внесении и добавлении данных в хранилище требуется согласование с другими сотрудниками
+•Снижается производительность запросов - каждый запрос должен пройти несколько соединений таблиц</pre></details>
+            </div><div class="card" id="slide-14">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 14 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_14_photo_190.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_14_photo_190.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_14_photo_190.jpg" loading="lazy" alt="Слайд 14"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Моделирование под аналитику:
+звездная/снежинка
+11.111
+Faall</pre></details>
+            </div><div class="card" id="slide-15">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 15 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_15_photo_191.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_15_photo_191.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_15_photo_191.jpg" loading="lazy" alt="Слайд 15"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Моделирование под аналитику: Data
+Vault 2.0
+Data Vault 2.0 - гибкая методология, которая позволяет хранить большие объемы данных и отслеживать их
+изменения во времени. Он разработан для работы с различными типами данных, включая структурированные,
+полуструктурированные и неструктурированные. Data Vault состоит из трёх основных компонентов: хабы (hubs),
+связи (links) и спутники (satellites).
+SATELLITE
+LINK
+HUB
+SATELLITE
+LINK
+SATELLITE
+HUB
+89g
+HUB
+SATELLITE
+SATELLITE
+SATELLITE
+SATELLITE</pre></details>
+            </div><div class="card" id="slide-16">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 16 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_16_photo_192.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_16_photo_192.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_16_photo_192.jpg" loading="lazy" alt="Слайд 16"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Моделирование под аналитику: Data
+Vault 2.0
+Данные в Data Vault представлены в виде трех
+сущностей:
+Хаб (hub) - бизнес-сущность, например клиент, продукт,
+заказ. Связывается только с Линком или с Сателлитом.
+Хаб-таблица содержит несколько полей: натуральные
+ключи сущности, суррогатный ключ, ссылка на источник
+записи и время добавления записи.
+Линк (связь, link) - представление отношений между
+Хабами. Линки строятся в виде таблиц «многие ко
+многим» и содержат ссылки на суррогатные ключи
+связанных Хабов.
+Сателлит (satellite) - изменяемые атрибуты сущностей,
+контекстные данные для хаб-таблицы, связанные с
+Хабами и Связями по принципу «один ко многим».
+20-
+SATELLITE
+SATELLITE
+SATELLITE
+HUB.
+SATELLITE
+SATELLITE
+SATELLITE</pre></details>
+            </div><div class="card" id="slide-17">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 17 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_17_photo_193.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_17_photo_193.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_17_photo_193.jpg" loading="lazy" alt="Слайд 17"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Моделирование под аналитику: Data
+Vault 2.0
+Плюсы Data Vault
+• Интуитивно понятная структура, которая позволяет сформировать витрины под любые потребности бизнеса
+• Простой доступ к анализу - первые верхнеуровневые отчеты доступны уже после загрузки Хабов и Связей
+• Можно независимо разрабатывать смежные источники и легко заменять их, так как данные почти полностью
+отвязаны друг от друга
+Минусы Data Vault
+• Большое количество таблиц и join&#x27;ов, которые повышают риск ошибок и замедляют выполнение запросов
+относительно традиционных DWH, где таблицы более денормализованы
+• Сложность выстраивания проверки данных из-за большого количества сущностей и сложных связей между
+нимИ
+• Методология доро задокументирована, но требует от специалиста олтого такого мышлени,
+дополнительных навыков и знаний особенности работы специфических функций, например хеширования
+Data Vault оптимален для изменений и аудита. Он позволяет надёжно отслеживать, откуда
+поступили данные и как они были модифицированы.</pre></details>
+            </div><div class="card" id="slide-18">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 18 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_18_photo_195.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_18_photo_195.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_18_photo_195.jpg" loading="lazy" alt="Слайд 18"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Доменно-ориентированный подход и
+контракты данных (основания для data mesh)
+Эти концепции отражают децентрализованный подход к управлению данными, основанный на распределении
+владения и ответственности за данные между командами, ориентированными на домены.
+Data Mesh предлагает альтернативный подход в работе с данными, основанный на четырех принципах. Они
+меняют способ организации и управления данными, что помогает повысить эффективность работы компании.
+Data Mesh Architecture
+Ra Consulting
+Examples
+Dato
+&amp; Contract
+Domali
+Practices
+Pals Fon,
+Enoking Team
+Montong
+Minayenent
+or Data Mattoon
+Dota Paiform Teom</pre></details>
+            </div><div class="card" id="slide-19">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 19 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_19_photo_196.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_19_photo_196.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_19_photo_196.jpg" loading="lazy" alt="Слайд 19"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Доменно-ориентированный подход и
+контракты данных (основания для data mesh)
+командам, которые лучше всего понимают контекст и особенности данных. Домены несут ответственность за
+качество, актуальность и доступность даы для других доменов изне-поразделей.
+• Домены создают и предоставляют data-продукты - наборы данных, витрины, ML-модели, отчеты, которые
+являются ценными источниками информации для остальных департаментов. Data-продукты имеют четкое
+определение, документацию и интерфейсы для доступа и использования.
+• Data Mesh предполагает наличие единой платформы, где домены публикуют свои data-продукты,
+предоставляя другим участникам возможность самостоятельно находить, изучать и использовать нужные
+данные. Платформа обеспечивает единый интерфейс для доступа к данным, инструменты для их анализа и
+интеграции, а также документацию и метаданные.
+• Определяется группа экспертов, которая устанавливает единые правила и сааты управления данными,
+среди которых безопасность, конфиденциальность, соответствие законодательству, а также принципы
+разработки и предоставления data-продуктов. В дальнейшем этим стандартам должны соответствовать
+разрабатываемые data-продукты. Домены несут ответственность за соблюдение принятых стандартов.</pre></details>
+            </div><div class="card" id="slide-20">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 20 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_20_photo_197.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_20_photo_197.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_20_photo_197.jpg" loading="lazy" alt="Слайд 20"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Доменно-ориентированный подход и
+контракты данных (основания для data mesh)
+Преимущества нового подхода
+• Прежде всего, децентрализованный подход позволяет легко добавлять новые домены и data-
+продукты. Благодаря такой организации рабочего процесса командам становится гораздо проще
+запивая растущи обла ахизмеющимя потребностям бизнеса.
+• Домены, обладающие данными, заинтересованы в их качестве и актуальности, что приводит к
+повышению доверия к данным и улучшению принятия решений на их основе.
+• Data-продукты упрощают доступ к данным и их использование для анализа, создания ML-моделей
+и принятия эффективных решений.
+• Доменные команды объединяют специалистов из разных областей, что приводит к лучшему
+пониманию потребностей бизнеса и повышению эффективности ІТ-решений.
+• Data Mesh способствует лучшей отслеживаемости происхождения данных, пониманию их связей и
+ответственности за их качество (так как есть домен, который следит за актуальностью
+генерируемых им data-продуктов).
+• Децентрализованная модель позволяет быстрее реагировать на новые потребности бизнеса, так
+как домены имеют больше автономии и гибкости в разработке и предоставлении data-продуктов.</pre></details>
+            </div><div class="card" id="slide-21">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 21 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_21_photo_198.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_21_photo_198.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_21_photo_198.jpg" loading="lazy" alt="Слайд 21"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Доменно-ориентированный подход и
+контракты данных (основания для data mesh)
+Недостатки внедрения Data Mesh
+• Имплементация подхода потребует серьезных изменений в культуре компании: понадобится
+полное перераспределение ответственности и изменение принципов взаимодействия между
+подразделениями. Зачастую не все сотрудники рады новым концепциям. Особенно это касается
+тех специалистов, которые привыкли к одному стилю работы, нашли свою зону комфорта и не
+хотят ничего менять. В ходе внедрения Data Mesh бизнесу придется преодолеть сопротивление
+изменениям, обеспечить обучение персонала и создать эффективную систему коммуникации
+между доменами.
+• Придется создать платформу данных самообслуживания, которая будет отвечать потребностям
+разных доменов. Помимо создания такой платформы, нужно обеспечить интеграцию данных из
+разных источников и после ее запуска поддерживать единые стандарты управления и
+безопасности.
+• Переход на Data Mesh - не спринт, а марафон. Внедрение подхода может занять несколько лет и
+потребовать значительных инвестиций в разработку платформы, обучение персонала и
+реорганизацию процессов. Несмотря на очевидные плюсы, которые бизнес получит в конечном
+итоге, не каждый руководитель решится на столь серьезные и длительные перемены.</pre></details>
+            </div><div class="card" id="slide-22">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 22 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_22_photo_199.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_22_photo_199.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_22_photo_199.jpg" loading="lazy" alt="Слайд 22"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Контракты данных
+Контракты данных — это соглашения между поставщиком и потребителем об условиях обмена
+данными. Они устанавливают спецификации в отношении качества, структуры и условий
+использования данных.
+Роль:
+• Инструмент коммуникации - контракты выражают общее понимание, как данные должны быть
+структурированы и интерпретированы.
+• Основа для генерации кода, тестирования, проверки схем - контракты служат основой для этих
+процессов.
+• Инструмент для контроля распространения и использования данных - контракты отслеживают
+поставщиков и потребителей, формализуют ожидания и требования.</pre></details>
+            </div><div class="card" id="slide-23">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 23 из 23</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_23_photo_200.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_23_photo_200.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_23_photo_200.jpg" loading="lazy" alt="Слайд 23"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Совместимость схем:
+backward/forward/full.
+• Backward Compatibility (обратная совместимость) означает, что новые версии схем должны быть
+совместимы с предыдущими версиями. Это значит, что данные, записанные с использованием
+старых версий схем, могут быть прочитаны новыми версиями схем без ошибок. Такой тип
+подходит, когда нужно минимизировать изменения в данных.
+• Forward Compatibility (прямая совместимость) означает, что старые версии схем должны быть
+совместимы с новыми версиями. Это значит, что данные, записанные с использованием новых
+версий схем, могут быть прочитаны старыми версиями схем без ошибок. Такой тип полезен при
+частых обновлениях схем.
+• Full Compatibility (полная совместимость) означает, что новая версия схемы должна быть
+совместима как с предыдущими версиями (backward compatibility), так и с будущими версиями
+(forward compatibility). Такой тип обеспечивает максимальную гибкость и стабильность при работе
+с данными, так как гарантирует, что данные, записанные как старыми, так и новыми версиями
+схем, могут быть прочитаны без ошибок любой версией схемы.
+Выбор подходящей стратегии совместимости зависит от потребностей, стабильности данных и
+требуемой гибкости.</pre></details>
+            </div></div>
+  </div>
+  <script>
+    const SLIDES = [{"idx": 1, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_01_photo_177.jpg", "ocr": "План лекции\nМодели данных под большие данные\n• Schema-on-write vs schema-on-read; эволюция схем.\n• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.\n• Доменно-ориентированный подход и контракты данных (основания\nдля data mesh).\n• Совместимость схем: backward/forward/full."}, {"idx": 2, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_02_photo_178.jpg", "ocr": "План лекции\nМодели данных под большие данные\n• Schema-on-write vs schema-on-read; эволюция схем.\n• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.\n• Доменно-ориентированный подход и контракты данных (основания\nдля data mesh).\n• Совместимость схем: backward/forward/full."}, {"idx": 3, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_03_photo_179.jpg", "ocr": "План лекции\nМодели данных под большие данные\n• Schema-on-write vs schema-on-read; эволюция схем.\n• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.\n• Доменно-ориентированный подход и контракты данных (основания\nдля data mesh).\n• Совместимость схем: backward/forward/full."}, {"idx": 4, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_04_photo_180.jpg", "ocr": "План лекции\nМодели данных под большие данные\n• Schema-on-write vs schema-on-read; эволюция схем.\n• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.\n• Доменно-ориентированный подход и контракты данных (основания\nдля data mesh).\n• Совместимость схем: backward/forward/full."}, {"idx": 5, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_05_photo_181.jpg", "ocr": "Schema-on-write\nСхема определяется и применяется перед записью данных в систему\nхранения.\nSchema-on-write обычно используется в хранилищах данных, конвейерах\nETL и современных аналитических платформах, таких как Google\nAnalytics. Понимание того, когда использовать Schema-on-Write, помогает\nаналитическим командам\nсбалансировать\nпроизводительность,\nсогласованность и гибкость.\nSchema-on-Write\nCollect Data\nApply Schema\nWrite Data\nAnalyze\nAnalyze\nAnalyze"}, {"idx": 6, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_06_photo_182.jpg", "ocr": "Schema-on-write\nСхема определяется и применяется перед записью данных в систему\nхранения.\nSchema-on-write обычно используется в хранилищах данных, конвейерах\nETL и современных аналитических платформах, таких как Google\nAnalytics. Понимание того, когда использовать Schema-on-Write, помогает\nаналитическим командам\nсбалансировать\nпроизводительность,\nсогласованность и гибкость.\nSchema-on-Write\nCollect Data\nApply Schema\nWrite Data\nAnalyze\nAnalyze\nAnalyze"}, {"idx": 7, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_07_photo_183.jpg", "ocr": "План лекции\nМодели данных под большие данные\n• Schema-on-write vs schema-on-read; эволюция схем.\n• Моделирование под аналитику: звездная/снежинка, обзор Data Vault.\n• Доменно-ориентированный подход и контракты данных (основания\nдля data mesh).\n• Совместимость схем: backward/forward/full."}, {"idx": 8, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_08_photo_184.jpg", "ocr": "Schema-on-write\nОсобенности:\nСхема определяет организацию и типы данных каждого элемента в данных.\nДанные преобразуются и проверяются, чтобы соответствовать схеме. Это может\nвключать очистку, реструктуризацию\nили преобразование форматов данных\nдля соответствия ожидаемой структуре.\nПосле того как данные соответствуют схеме, они загружаются в систему\nхранения.\nПреимущества:\nсогласованность данных и точность;\nоптимизированная производительность\nзапросов\n-\nсистема понимает\nструктуру данных, что позволяет быстрее извлекать и манипулировать\nконкретными элементами.\nНедостатки:\nжёсткость схемы, что может затруднять адаптацию к изменениям в структуре\nвходящих данных;\nпреобразование данных для соответствия схеме может быть ресурсоёмким и\nзамедлять процесс загрузки данных."}, {"idx": 9, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_09_photo_185.jpg", "ocr": "Schema-on-read\nСхема применяется только при чтении данных. Данные поступают в систему\nв необработанном формате, и схема применяется только при дост,ле к\nданным для анализа.\nCollect Data\nWrite Data\nSchema-on-Read\nApply Schema\nApply Schema\nApply Schema\nAnalyze\nAnalyze\nAnalyze"}, {"idx": 10, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_10_photo_186.jpg", "ocr": "Schema-on-read\nОсобенности:\nподдерживает\nразличные\nтипы\nданных\n- структурированные,\nполуструктурированные и неструктурированные;\nпозволяет определять или изменять схемы во время чтения, что облегчает\nадаптацию к новым вопросам или изменяющимся структурам данных.\nПреимущества:\nгибкость в обработке различных типов данных;\nвозможность принимать данные в необработанном формате «как есть».\nНедостатки:\nобработка дат во рем чте может замедлять проводительность,\nособенно с большими объёмами данных или сложными структурами;\nаналитики должны определять схемы вручную во время анализа, часто требуя\nсильных навыков SQL или моделирования данных."}, {"idx": 11, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_11_photo_187.jpg", "ocr": "Моделирование под аналитику:\nзвездная/снежинка\nЗвёздная схема - широко используемый подход к моделированию\nреляционных хранилищах данных, особенно для аналитики и составления\nотчётов. При таком подходе таблицы классифицируют как таблицы измерений или\nтаблицы фактов для эффективной организации и представления бизнес-единиц и\nсвязанных наблюдений или событий. В звёздной схеме обычно присутствует\nтаблица измерения времени, которая предоставляет полный набор дат для\nанализа.\nСхема «Снежинка» (Snowflake Data Model) более нормализована по сравнению со\nзвёздной схемой. Она включает дополнительные уровни нормализации, разделяя\nтаблицы измерений на несколько связанных таблиц. Это обеспечивает лучшую\nцелостность данных и уменьшает избыточность. «Снежинка» лучше всего\nподходит для малых и средних проектов, так как универсальна и не несёт больших\nрисков при поддержке."}, {"idx": 12, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_12_photo_188.jpg", "ocr": "Моделирование под аналитику:\nзвездная/снежинка\nStar Schema\nSnowflake Schema\nDimension\nTables\nA Layer of\nDimension Tables\nDimension\nTables\nFact\nTable\nFact\nTable"}, {"idx": 13, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_13_photo_189.jpg", "ocr": "Моделирование под аналитику:\nзвездная/снежинка\nПлюсы Снежинки\n•Высокая устойчивость, легко настроить проверки на консистентност согласованность) и соответствие данных\n• простая структура данных, хорошо соотносящаяся с доменной моделью, позволяет сократить расходы на\nподдержание и развитие\n*Модель остается понятной, даже в ситуациях, когда процессы документации не соответствуют стандартам,\nесли имена талии столовать корректо Документацию лего читать и править.\nМинусы Снежинки\n•Модель не подходит для крупных проектов или для проектов с быстро меняющейся структурой\nданных (подключение новых источников, отключение старых источников). При создании новых источников\nвзамен старых могут быть трудности с формированием корректных таблиц фактов.\n•При внесении и добавлении данных в хранилище требуется согласование с другими сотрудниками\n•Снижается производительность запросов - каждый запрос должен пройти несколько соединений таблиц"}, {"idx": 14, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_14_photo_190.jpg", "ocr": "Моделирование под аналитику:\nзвездная/снежинка\n11.111\nFaall"}, {"idx": 15, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_15_photo_191.jpg", "ocr": "Моделирование под аналитику: Data\nVault 2.0\nData Vault 2.0 - гибкая методология, которая позволяет хранить большие объемы данных и отслеживать их\nизменения во времени. Он разработан для работы с различными типами данных, включая структурированные,\nполуструктурированные и неструктурированные. Data Vault состоит из трёх основных компонентов: хабы (hubs),\nсвязи (links) и спутники (satellites).\nSATELLITE\nLINK\nHUB\nSATELLITE\nLINK\nSATELLITE\nHUB\n89g\nHUB\nSATELLITE\nSATELLITE\nSATELLITE\nSATELLITE"}, {"idx": 16, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_16_photo_192.jpg", "ocr": "Моделирование под аналитику: Data\nVault 2.0\nДанные в Data Vault представлены в виде трех\nсущностей:\nХаб (hub) - бизнес-сущность, например клиент, продукт,\nзаказ. Связывается только с Линком или с Сателлитом.\nХаб-таблица содержит несколько полей: натуральные\nключи сущности, суррогатный ключ, ссылка на источник\nзаписи и время добавления записи.\nЛинк (связь, link) - представление отношений между\nХабами. Линки строятся в виде таблиц «многие ко\nмногим» и содержат ссылки на суррогатные ключи\nсвязанных Хабов.\nСателлит (satellite) - изменяемые атрибуты сущностей,\nконтекстные данные для хаб-таблицы, связанные с\nХабами и Связями по принципу «один ко многим».\n20-\nSATELLITE\nSATELLITE\nSATELLITE\nHUB.\nSATELLITE\nSATELLITE\nSATELLITE"}, {"idx": 17, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_17_photo_193.jpg", "ocr": "Моделирование под аналитику: Data\nVault 2.0\nПлюсы Data Vault\n• Интуитивно понятная структура, которая позволяет сформировать витрины под любые потребности бизнеса\n• Простой доступ к анализу - первые верхнеуровневые отчеты доступны уже после загрузки Хабов и Связей\n• Можно независимо разрабатывать смежные источники и легко заменять их, так как данные почти полностью\nотвязаны друг от друга\nМинусы Data Vault\n• Большое количество таблиц и join'ов, которые повышают риск ошибок и замедляют выполнение запросов\nотносительно традиционных DWH, где таблицы более денормализованы\n• Сложность выстраивания проверки данных из-за большого количества сущностей и сложных связей между\nнимИ\n• Методология доро задокументирована, но требует от специалиста олтого такого мышлени,\nдополнительных навыков и знаний особенности работы специфических функций, например хеширования\nData Vault оптимален для изменений и аудита. Он позволяет надёжно отслеживать, откуда\nпоступили данные и как они были модифицированы."}, {"idx": 18, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_18_photo_195.jpg", "ocr": "Доменно-ориентированный подход и\nконтракты данных (основания для data mesh)\nЭти концепции отражают децентрализованный подход к управлению данными, основанный на распределении\nвладения и ответственности за данные между командами, ориентированными на домены.\nData Mesh предлагает альтернативный подход в работе с данными, основанный на четырех принципах. Они\nменяют способ организации и управления данными, что помогает повысить эффективность работы компании.\nData Mesh Architecture\nRa Consulting\nExamples\nDato\n& Contract\nDomali\nPractices\nPals Fon,\nEnoking Team\nMontong\nMinayenent\nor Data Mattoon\nDota Paiform Teom"}, {"idx": 19, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_19_photo_196.jpg", "ocr": "Доменно-ориентированный подход и\nконтракты данных (основания для data mesh)\nкомандам, которые лучше всего понимают контекст и особенности данных. Домены несут ответственность за\nкачество, актуальность и доступность даы для других доменов изне-поразделей.\n• Домены создают и предоставляют data-продукты - наборы данных, витрины, ML-модели, отчеты, которые\nявляются ценными источниками информации для остальных департаментов. Data-продукты имеют четкое\nопределение, документацию и интерфейсы для доступа и использования.\n• Data Mesh предполагает наличие единой платформы, где домены публикуют свои data-продукты,\nпредоставляя другим участникам возможность самостоятельно находить, изучать и использовать нужные\nданные. Платформа обеспечивает единый интерфейс для доступа к данным, инструменты для их анализа и\nинтеграции, а также документацию и метаданные.\n• Определяется группа экспертов, которая устанавливает единые правила и сааты управления данными,\nсреди которых безопасность, конфиденциальность, соответствие законодательству, а также принципы\nразработки и предоставления data-продуктов. В дальнейшем этим стандартам должны соответствовать\nразрабатываемые data-продукты. Домены несут ответственность за соблюдение принятых стандартов."}, {"idx": 20, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_20_photo_197.jpg", "ocr": "Доменно-ориентированный подход и\nконтракты данных (основания для data mesh)\nПреимущества нового подхода\n• Прежде всего, децентрализованный подход позволяет легко добавлять новые домены и data-\nпродукты. Благодаря такой организации рабочего процесса командам становится гораздо проще\nзапивая растущи обла ахизмеющимя потребностям бизнеса.\n• Домены, обладающие данными, заинтересованы в их качестве и актуальности, что приводит к\nповышению доверия к данным и улучшению принятия решений на их основе.\n• Data-продукты упрощают доступ к данным и их использование для анализа, создания ML-моделей\nи принятия эффективных решений.\n• Доменные команды объединяют специалистов из разных областей, что приводит к лучшему\nпониманию потребностей бизнеса и повышению эффективности ІТ-решений.\n• Data Mesh способствует лучшей отслеживаемости происхождения данных, пониманию их связей и\nответственности за их качество (так как есть домен, который следит за актуальностью\nгенерируемых им data-продуктов).\n• Децентрализованная модель позволяет быстрее реагировать на новые потребности бизнеса, так\nкак домены имеют больше автономии и гибкости в разработке и предоставлении data-продуктов."}, {"idx": 21, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_21_photo_198.jpg", "ocr": "Доменно-ориентированный подход и\nконтракты данных (основания для data mesh)\nНедостатки внедрения Data Mesh\n• Имплементация подхода потребует серьезных изменений в культуре компании: понадобится\nполное перераспределение ответственности и изменение принципов взаимодействия между\nподразделениями. Зачастую не все сотрудники рады новым концепциям. Особенно это касается\nтех специалистов, которые привыкли к одному стилю работы, нашли свою зону комфорта и не\nхотят ничего менять. В ходе внедрения Data Mesh бизнесу придется преодолеть сопротивление\nизменениям, обеспечить обучение персонала и создать эффективную систему коммуникации\nмежду доменами.\n• Придется создать платформу данных самообслуживания, которая будет отвечать потребностям\nразных доменов. Помимо создания такой платформы, нужно обеспечить интеграцию данных из\nразных источников и после ее запуска поддерживать единые стандарты управления и\nбезопасности.\n• Переход на Data Mesh - не спринт, а марафон. Внедрение подхода может занять несколько лет и\nпотребовать значительных инвестиций в разработку платформы, обучение персонала и\nреорганизацию процессов. Несмотря на очевидные плюсы, которые бизнес получит в конечном\nитоге, не каждый руководитель решится на столь серьезные и длительные перемены."}, {"idx": 22, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_22_photo_199.jpg", "ocr": "Контракты данных\nКонтракты данных — это соглашения между поставщиком и потребителем об условиях обмена\nданными. Они устанавливают спецификации в отношении качества, структуры и условий\nиспользования данных.\nРоль:\n• Инструмент коммуникации - контракты выражают общее понимание, как данные должны быть\nструктурированы и интерпретированы.\n• Основа для генерации кода, тестирования, проверки схем - контракты служат основой для этих\nпроцессов.\n• Инструмент для контроля распространения и использования данных - контракты отслеживают\nпоставщиков и потребителей, формализуют ожидания и требования."}, {"idx": 23, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_04_слайды/слайд_23_photo_200.jpg", "ocr": "Совместимость схем:\nbackward/forward/full.\n• Backward Compatibility (обратная совместимость) означает, что новые версии схем должны быть\nсовместимы с предыдущими версиями. Это значит, что данные, записанные с использованием\nстарых версий схем, могут быть прочитаны новыми версиями схем без ошибок. Такой тип\nподходит, когда нужно минимизировать изменения в данных.\n• Forward Compatibility (прямая совместимость) означает, что старые версии схем должны быть\nсовместимы с новыми версиями. Это значит, что данные, записанные с использованием новых\nверсий схем, могут быть прочитаны старыми версиями схем без ошибок. Такой тип полезен при\nчастых обновлениях схем.\n• Full Compatibility (полная совместимость) означает, что новая версия схемы должна быть\nсовместима как с предыдущими версиями (backward compatibility), так и с будущими версиями\n(forward compatibility). Такой тип обеспечивает максимальную гибкость и стабильность при работе\nс данными, так как гарантирует, что данные, записанные как старыми, так и новыми версиями\nсхем, могут быть прочитаны без ошибок любой версией схемы.\nВыбор подходящей стратегии совместимости зависит от потребностей, стабильности данных и\nтребуемой гибкости."}];
+    let idx = 0, listMode = false;
+    const img = document.getElementById('cur-img'), lnk = document.getElementById('cur-link'), lbl = document.getElementById('cnt-lbl');
+    function show() {
+      if (!SLIDES.length) return;
+      img.src = SLIDES[idx].src; lnk.href = SLIDES[idx].src;
+      lbl.textContent = (idx + 1) + ' / ' + SLIDES.length;
+    }
+    document.getElementById('prev-btn').onclick = () => { idx = (idx - 1 + SLIDES.length) % SLIDES.length; show(); };
+    document.getElementById('next-btn').onclick = () => { idx = (idx + 1) % SLIDES.length; show(); };
+    document.getElementById('mode-btn').onclick = (e) => {
+      listMode = !listMode;
+      document.getElementById('single-view').style.display = listMode ? 'none' : 'block';
+      document.getElementById('list-view').style.display = listMode ? 'block' : 'none';
+      e.target.textContent = listMode ? 'Режим по 1 слайду' : 'Показать все лентой';
+    };
+    document.addEventListener('keydown', (e) => {
+      if (listMode) return;
+      if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+      if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+    });
+    show();
+    if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');
+  </script>
+</body>
+</html>

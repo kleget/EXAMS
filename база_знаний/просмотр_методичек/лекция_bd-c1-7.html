@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: 7. Форматы данных: CSV, Avro, Parquet, ORC, кодеки (RLE / Dictionary) и Apache Arrow</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Большие данные)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Коллоквиум 1: Основы, модели и форматы • Лекция 6 • Вопросы 15–17 Коллоквиума №1</div>
+      <h1>7. Форматы данных: CSV, Avro, Parquet, ORC, кодеки (RLE / Dictionary) и Apache Arrow</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/02_%D0%9B%D0%B5%D0%BA%D1%86%D0%B8%D0%B8_PDF/%D0%9B%D0%B5%D0%BA%D1%86%D0%B8%D1%8F_06_%D0%A4%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D1%8B_CSV_Parquet_ORC_Avro_Arrow.pdf" target="_blank">📄 Лекция 6 — Parquet, ORC, Avro (PDF)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=SBb_RtP_J88" target="_blank" rel="noopener">▶️ YouTube (13:24): Форматы файлов с нуля: CSV, JSON, Parquet, ORC, Avro — вся — Логово Дата-Инженера</a><a class="btn" href="https://www.youtube.com/watch?v=lDZ3KuyIoVs" target="_blank" rel="noopener">▶️ YouTube (11:12): Базы данных: Ключ-значение, Колоночные — code_sisters</a><a class="btn" href="https://www.youtube.com/watch?v=cZE_ooN2Lz4" target="_blank" rel="noopener">▶️ YouTube (4:26): Parquet – замена csv в pandas — Сергей Сидоров</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Avro</b> — бинарный <b>построчный</b> формат со схемой в JSON-заголовке: идеален для потоковой записи событий (Kafka, CDC) и чтения всей строки целиком, отлично поддерживает эволюцию схем.</li><li><b>Parquet и ORC</b> — бинарные <b>колоночные</b> форматы для аналитики в озёрах данных: читают с диска только нужные в <code>SELECT</code> столбцы, хранят в футере <code>min/max</code> статистику для пропуска блоков и сжимают данные в 3–10 раз.</li><li><b>Кодирования внутри колонок:</b> <b>Dictionary</b> (заменяет повторяющиеся строки типа <code>'Russia'</code> короткими числами-кодами), <b>RLE</b> (сворачивает подряд идущие повторы <code>1,1,1,1,1 → (1, 5)</code>), <b>Bit-Packing</b> (упаковывает малые числа в 3–4 бита вместо 32/64 бит).</li><li><b>Apache Arrow</b> — стандартный <b>колоночный формат в оперативной памяти (in-memory)</b>: позволяет движкам (Spark, Trino, Dremio, Pandas) обмениваться батчами данных без сериализации (zero-copy) и считать их векторными SIMD-инструкциями процессора.</li></ul>
+      </div>
+
+      
+      <h2>Когда выбирать CSV, Avro, Parquet или ORC</h2>
+                <table>
+                  <thead><tr><th>Формат</th><th>Ориентация</th><th>Схема и метаданные</th><th>Лучший сценарий применения</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>CSV / JSON</b></td><td>Текстовая построчная</td><td>Нет типов (всё текст), нет статистики</td><td>Мелкий ручной обмен, отладка глазами</td></tr>
+                    <tr><td><b>Apache Avro</b></td><td>Бинарная <b>строковая</b></td><td>JSON-схема в заголовке файла</td><td>Шина событий <b>Kafka</b>, логи, CDC, запись потоков (Bronze)</td></tr>
+                    <tr><td><b>Apache Parquet</b></td><td>Бинарная <b>колоночная</b></td><td>Схема и <code>min/max</code> в Footer по Row Groups</td><td>Главный стандарт <b>Data Lakehouse</b> (Spark, Trino, Iceberg, Delta)</td></tr>
+                    <tr><td><b>Apache ORC</b></td><td>Бинарная <b>колоночная</b></td><td>Полосы (Stripes) + встроенные индексы + Footer</td><td>Классическая экосистема Hadoop / Apache Hive (очень сильное сжатие)</td></tr>
+                  </tbody>
+                </table>
+                <p><b>Устройство файла Parquet:</b> файл делится на горизонтальные группы строк — <b>Row Groups</b> (обычно по 64–128 МБ). Внутри каждой Row Group данные нарезаны вертикально по столбцам на <b>Column Chunks</b>, а те — на страницы <b>Pages</b>. В самом конце файла лежит <b>Footer</b> со схемой и статистикой <code>min/max/null_count</code> каждого столбца в каждой Row Group: движок сначала читает крошечный Footer и вообще не открывает ненужные колонки и неподходящие Row Groups!</p>
+                <h2>Кодирования (RLE, Dictionary, Bit-Packing) и компромисс Сжатие vs CPU/IO</h2>
+                <p>Почему колоночный файл сжимается намного лучше строкового? В строковом файле рядом лежат разнородные типы (<code>1042, 'Иванов', 2026-11-20, 499.90</code>), а в колоночном — миллион однотипных значений подряд (<code>'RU', 'RU', 'RU', 'KZ', ...</code>).</p>
+                <ol>
+                  <li><b>Dictionary Encoding (Словарное кодирование):</b> уникальные строки выносятся в маленький словарь (<code>0='RU', 1='KZ', 2='BY'</code>), а в самом столбце остаются только числа <code>0, 0, 0, 1...</code>.</li>
+                  <li><b>RLE (Run-Length Encoding):</b> длинные серии одинаковых значений (особенно после сортировки!) записываются парой «значение + сколько раз подряд» (например, <code>0 × 5000 раз</code>).</li>
+                  <li><b>Bit-Packing (Битовая упаковка):</b> если кодов словаря всего 8 штук, на каждое число тратится ровно <b>3 бита</b> вместо стандартных 32 бит (экономия в 10 раз!).</li>
+                  <li><b>Поверх кодирования накладывается кодек сжатия:</b> <b>LZ4 / Snappy</b> — очень быстрые, почти не грузят CPU (хороши при быстрой сети/диске); <b>Zstd</b> — золотой стандарт сегодня (отличная степень сжатия при умеренном CPU); <b>Gzip / Zlib</b> — сжимают сильно, но медленные по CPU.</li>
+                </ol>
+                <h2>Векторизованное чтение и Apache Arrow в памяти</h2>
+                <p>Parquet и ORC — это форматы для <b>диска/S3</b> (максимально ужатые). Чтобы процессор считал их мгновенно, в оперативной памяти данные разворачивают в формат <b>Apache Arrow</b>:</p>
+                <ul>
+                  <li>Плотные выровненные массивы значений одного столбца целиком помещаются в <b>L1/L2 кэш CPU</b>.</li>
+                  <li>Вместо построчного вызова <code>next()</code> на каждую запись (модель Volcano, где CPU 85% времени ждёт память), оператор обрабатывает сразу <b>батч 1024–8192 значений</b> за один проход цикла с использованием <b>SIMD-инструкций</b> (одна команда процессора складывает или сравнивает сразу 8–16 чисел!).</li>
+                  <li><b>Zero-copy:</b> передача таблицы из Spark/Dremio в Python/C++ по Arrow не требует перекодирования байтов.</li>
+                </ul>
+                
+      
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Углублённый разбор лекции: внутренняя бинарная структура Parquet / ORC / Avro и векторизация CPU</h3>
+<p><b>1. Пошаговая карта чтения одного Parquet-файла движком (Spark / Trino):</b></p>
+<ol>
+  <li>Движок делает короткий HTTP Range-запрос в S3 к <b>последним нескольким килобайтам</b> файла, где лежит <b>File Footer</b> (магические байты <code>PAR1</code> в начале и в самом конце файла).</li>
+  <li>Из Footer движок узнаёт схему (включая вложенные структуры по алгоритму Dremel: <i>Repetition Level</i> и <i>Definition Level</i>) и список всех <b>Row Groups</b> (по ~128 МБ).</li>
+  <li>В метаданных каждой Row Group для каждого столбца записаны <code>min_value</code>, <code>max_value</code>, <code>null_count</code> и смещения байтов (offsets). Если запрос ищет <code>WHERE year = 2026 AND amount &gt; 1000</code>, а в Row Group #1 <code>max(year) = 2025</code>, вся эта 128-МБ полоса пропускается без чтения ни единого байта данных!</li>
+  <li>В подходящей Row Group #2 движок запрашивает из S3 по точным байтовым смещениям <b>только Column Chunks нужных в запросе столбцов</b>, распаковывает страницы (Data Pages: Dictionary + RLE/Bit-Packing + кодек Zstd/Snappy) прямо в колоночные буферы <b>Apache Arrow</b> в оперативной памяти.</li>
+</ol>
+
+<p><b>2. Почему ORC так популярен в экосистеме Hive/Hadoop и чем отличается от Parquet:</b></p>
+<p>В <b>ORC (Optimized Row Columnar)</b> аналогом Row Group выступает полоса <b>Stripe</b> (~64–250 МБ), разделённая на 3 секции: <i>Index Data</i> (встроенные min/max и Bloom-индексы на каждые 10 000 строк — <i>row index stride</i>, что даёт очень мелкий шаг пропуска внутри полосы!), <i>Row Data</i> (потоки колонок) и <i>Stripe Footer</i>. Parquet исторически лучше работает с глубоко вложенными JSON-подобными структурами и стал стандартом №1 для Delta Lake и Apache Iceberg.</p>
+
+<p><b>3. Почему Avro незаменим в Kafka и слое захвата событий:</b></p>
+<p>В файле Avro JSON-схема записана ровно один раз в заголовке файла, а дальше идут предельно плотные бинарные строки без повторения имён полей (в отличие от текстового JSON, где ключи <code>"customer_id":</code> повторяются миллион раз и съедают 70% трафика!). В Kafka схему вообще выносят в центральный <b>Schema Registry</b>, передавая в сообщении лишь 4-байтовый ID схемы + компактные байты записи.</p>
+
+    </div>
+
+    
+    
+            <div class="card">
+              <h2>📄 Полный дословный текст исходной методички / презентации кафедры</h2>
+              <p style="color:var(--muted);font-size:13.5px;margin-top:0;">Весь текст документа без сокращений (удобно искать нужный термин через <code>Cmd+F</code> / <code>Ctrl+F</code>):</p>
+              <details open>
+                <summary style="cursor:pointer;font-weight:700;color:var(--primary);margin-bottom:12px;">Свернуть / развернуть полный текст документа (10,894 символов)</summary>
+                <div class="raw-manual">FILE: Технологии больших данных Л6.pdf | PAGES: 21
+
+--- PAGE 1 ---
+Технологии больших
+данных
+Лекция 6
+
+--- PAGE 2 ---
+План лекции
+Форматы данных: от CSV к колоночным
+• Строковые и колоночные форматы: Parquet, ORC, Avro— когда что выбирать.
+• Кодеки и кодирования: RLE, dictionary, bit-packing; компрессия vs CPU/IO.
+• Векторизированное чтение, память-эффективность; Apache Arrow (в памяти).
+• Практика: «маленькие файлы» и размер чанков.
+
+--- PAGE 3 ---
+CSV
+Выбор формата данных зависит от задач, для которых используются данные. CSV, Parquet,
+ORC и Avro имеют разные особенности, и каждый формат подходит для определённых
+сценариев
+CSV - простой текстовый формат для хранения табличных данных. Каждая строка файла
+соответствует одной записи, значения полей разделены запятыми.
+Пример простого CSV файла:
+Name, Age, City
+John Doe, 28, New York
+Jane Smith, 32, Los Angeles
+Emily Johnson, 25, Chicago
+В этом примере:
+Первая строка содержит заголовки столбцов: Name, Age, City.
+Каждая последующая строка содержит данные, разделенные запятыми.
+
+--- PAGE 4 ---
+CSV
+Применение:
+• импорт и экспорт данных между различными системами и программами;
+• анализ данных в инструментах, таких как Python (pandas), R;
+• создание простых текстовых резервных копий данных из баз данных и других систем.
+Недостатки:
+• не поддерживает сложные структуры данных, такие как вложенные объекты или массивы;
+• все значения хранятся как строки, что может потребовать дополнительного преобразования
+типов данных при обработке.
+CSV является простым и мощным форматом для хранения и обмена табличными данными.
+Его простота и широкая поддержка делают его популярным выбором для множества задач,
+связанных с импортом, экспортом и анализом данных. Несмотря на некоторые
+ограничения, CSV остается одним из наиболее удобных форматов для работы с табличными
+данными.
+
+--- PAGE 5 ---
+Parquet
+Колоночно-ориентированный формат хранения больших данных. Данные хранятся по
+столбцам, что позволяет эффективно выполнять запросы, выбирая только необходимые
+столбцы, без чтения всего набора данных.
+Применение:
+хранение структурированных и полуструктурированных данных в озёрах данных, таких как
+Amazon S3, Azure Data Lake Storage или Google Cloud Storage;
+ETL-процессы — Parquet служит промежуточным или конечным форматом в процессах
+извлечения, преобразования и загрузки (ETL).
+Ограничения:
+оптимизирован для пакетной обработки, не подходит для частых обновлений или транзакций
+(OLTP).
+
+--- PAGE 6 ---
+[OCR]
+Parquet
+Optimized for Reads
+Built for fast, read-heavy workloads and
+large-scale batch processing.
+ITTT
+Self-Describing Format
+Stores both schema and
+metadata alongside the data.
+888
+Advanced Compression
+Reduces file size using powerful
+encoding and compression techniques.
+Open-Source
+Freely available and community-driven
+data storage format.
+Columnar Storage
+Organizes data by columns
+for efficient queries.
+
+--- PAGE 7 ---
+Parquet
+Ключевыми особенностями являются
+• Паркет быстро считывает данные. Он загружает только столбцы, которые вам нужны, что
+делает аналитику в 10-100 раз быстрее, чем форматы, такие как CSV или JSON.
+• Паркет сокращает размер файла. Его встроенное компрессионное хранилище сокращает
+объем в 2-5 раз, экономя деньги и ускоряя запросы.
+• Паркет обрабатывает изменения схемы. Можно добавлять или менять поля, не нарушая
+потоки данных.
+• Паркет менее подходит для данных в реальном времени. Может работать медленно для
+частых обновлений или потоковой передачи.
+• Паркет хорошо масштабируется. Он используется такими компаниями, как Uber, AWS и
+Google, для больших данных и облачной аналитики
+
+--- PAGE 8 ---
+Parquet
+1. Колоннарное хранение
+2. Сжатие и кодирование
+3. Эволюционная схема
+4. Комплексное обработка
+Данных
+5. Совместимость
+
+--- PAGE 9 ---
+1. Не читаемый человеком
+2. Запись поверх и задержки
+3. Неэффективный для доступа на
+низком уровне
+4. Сложная инструментизация
+Parquet
+
+--- PAGE 10 ---
+Parquet
+1. Аналитика.
+2. Крупномасштабная отчетность
+3. Колоннарный запрос
+4. Оптимизация затрат на облако
+
+--- PAGE 11 ---
+Parquet
+1. Аналитика.
+2. Крупномасштабная отчетность
+3. Колоннарный запрос
+4. Оптимизация затрат на облако
+
+--- PAGE 12 ---
+[OCR]
+Parquet
+When NOT to Use Parquet?
+Real-Time Log Streaming
+Parquet might be too slow for
+high-frequency, real-time writes.
+Debugging or Data Inspection
+Parquet is hard to inspect
+without specialized tools.
+Frequent Small Updates
+Using Parquet for small or frequent
+row changes is inefficient.
+
+--- PAGE 13 ---
+ORC
+Формат хранения колонок данных, оптимизированный для аналитических рабочих
+нагрузок. Файлы разделены на полосы (stripes), каждая из которых содержит строки данных,
+индексы и сжатые данные.
+Применение:
+- хранение больших объёмов данных в системах анализа данных (например, Apache Hadoop и
+Apache Spark);
+- интеграция с различными инструментами экосистемы Hadoop, включая Apache Hive, Apache
+Spark и Apache Impala.
+Недостатки: сложность формата может затруднить его использование и интеграцию в
+некоторые системы по сравнению с более простыми форматами данных.
+
+--- PAGE 14 ---
+[OCR]
+ORC
+1. Оптимизация для аналитики:
+• ORC оптимизирован для высокопроизводительных аналитических запросов.
+Колонковый формат позволяет быстро выполнять сканирование и агрегирование
+данных.
+2. Компактность хранения:
+• ORC использует эффективные методы сжатия, которые позволяют значительно
+уменьшить объем данных на диске.
+• Формат поддерживает различные алгоритмы сжатия, такие как ZLIB, LZO и Snappy.
+3. Поддержка сложных типов данных:
+• ORC поддерживает не только примитивные типы данных, но и сложные типы, такие
+как структуры (structs), массивы (arrays) и карты (maps).
+4. Разделение и индексация:
+• ORC файлы разделены на полосы (stripes), что позволяет легко обрабатывать большие
+объемы данных.
+• Формат включает встроенные индексы для быстрого доступа к данным, такие как
+индексы по значению (min/max), индексы по позиции и статистики по полосам.
+5. Совместимость и интеграция:
+• ORC интегрируется с различными инструментами экосистемы Hadoop, включая
+Apache Hive, Apache Spark и Apache Impala.
+
+--- PAGE 15 ---
+[OCR]
+ORC
+Структура ORC файла
+ORC файл состоит из нескольких ключевых компонентов:
+1. Полосы (Stripes):
+• Данные в ORC файле разделены на полосы, каждая из которых содержит строки
+данных, индексы и сжатые данные.
+• Полосы обеспечивают эффективное чтение и запись больших объемов данных.
+2. Индексы:
+• Индексы включают статистические данные, такие как минимальные и максимальные
+значения для каждого столбца в полосе, что позволяет эффективно отсеивать
+ненужные данные при выполнении запросов.
+3. Футер (Footer):
+• Футер содержит метаданные о схеме данных, количестве строк и полос в файле.
+ORC File
+Header with keyword &quot;ORC&quot;
+Index Data
+Record Data
+Stripe Footer Data
+Index Data
+Record Data
+Stripe Footer Data
+Metadata
+File Footer
+Post Scripts
+-
+Stripes
+Stripes
+-
+Header
+Body of
+Data
+Footer
+
+--- PAGE 16 ---
+ORC
+ORC (Optimized Row Columnar) — это мощный формат данных, оптимизированный для
+аналитических задач. Он обеспечивает высокую производительность, компактное хранение и
+эффективное чтение данных благодаря своему колонковому формату и поддержке различных
+методов сжатия. ORC широко используется в экосистеме Hadoop и интегрируется с такими
+инструментами, как Apache Hive и Apache Spark, что делает его отличным выбором для
+хранения и обработки больших объемов данных в аналитических системах.
+
+--- PAGE 17 ---
+Avro
+Формат на основе строк, подходит для сериализации данных. Поддерживает
+эволюцию схем данных, обрабатывая изменения схемы путём пропуска, добавления
+или модификации отдельных полей.
+Применение:
+• обработка потоковых данных, например, в Apache Kafka и корпоративных озёрах
+данных (Data Lake);
+• ETL-хранилища и витрины данных, где требуется чтение всех полей записи, а не
+избирательно по столбцам, как в колоночно-ориентированных форматах.
+Недостатки:
+• пониженная скорость чтения информации, поскольку требуется читать все поля
+записи;
+• меньшая производительность при выполнении избирательных запросов;
+• больший расход дискового пространства для хранения данных.
+
+--- PAGE 18 ---
+[OCR]
+4 bytes: ASCII
+&#x27;O.b.i. followed by
+File Metadata *:
+Includes
+avro.schema and
+avro.codec*
+16-byte sync marker
+* File metadata follows:
+(&quot;type&quot;: &quot;map&quot;, &quot;values&quot;:
+&quot;bytes&quot;)
+Avro
+Header
+Block 1
+AVRO FILE:
+Block 2
+Block...
+Block N
+Count of
+objects in
+block
+Size (bytes)
+of the
+serialized
+objects in
+block
+Serialized
+objects
+compressed
+by specified
+codec
+16-byte sync
+marker
+
+--- PAGE 19 ---
+Avro
+Основные характеристики Avro
+1. Поддержка эволюции схемы
+Позволяет легко изменять структуры данных, не нарушая существующие потоки.
+Обеспечивает обратную и прямую совместимость для развивающихся наборов данных.
+2. Двоичное хранилище формата
+Хранит данные в компактном двоичном формате, что делает сериализацию и
+десериализацию чрезвычайно быстрой.
+Повышает эффективность передачи данных по сетям.
+3. Легкий и компактный
+Потребляет меньше памяти по сравнению с текстовыми форматами, такими как JSON и XML.
+Идеально подходит для потоковой передачи данных в реальном времени и архитектур,
+управляемых событиями.
+
+--- PAGE 20 ---
+Avro
+Лучшие варианты использования для Avro
+1. Поток передачи данных в реальном времени
+Используется в Apache Kafka, Apache Flink и Apache Pulsar для высокоскоростной обработки
+событий.
+Поддерживает быстрый ввод данных и бесшовную интеграцию с потоковыми платформами.
+2. Хранение логов и отслеживание событий
+Оптимизирован для хранения и анализа данных журналов в средах больших данных.
+Часто используется в обнаружении мошенничества, мониторинге и телеметрической
+аналитике.
+3. Обмен данными между системами
+Обеспечивает бесшовный обмен данными между гетерогенными системами в архитектурах
+микросервисов.
+Хорошо работает для кроссплатформенной передачи данных в распределенных средах.
+
+--- PAGE 21 ---
+Что выбирать
+1. Parquet: Excels в аналитике с более быстрым выполнением запросов, чем Avro
+Хранит данные в столбцовом формате, что делает их высокоэффективными для
+аналитических запросов. Поддерживает предикат pushdown, который помогает фильтровать
+данные перед чтением, сокращая время выполнения запроса.
+Обычно используется с Apache Spark, AWS Athena и Google BigQuery для быстрого анализа
+данных.
+2. ORC: превосходит как Parquet, так и Avro в сжатии хранения
+Использует передовые алгоритмы сжатия, уменьшая площадь хранения до 75%.
+Особенности встроенной индексации и хранения метаданных, улучшая скорость запроса.
+Лучше всего подходит для сред больших данных на основе Hadoop с крупномасштабной
+пакетной обработкой.
+3. Avro: лучше работает для наукоемких приложений и обмена данными
+Предназначен для быстрой сериализации и десериализации, что делает его идеальным для
+потоковой передачи в реальном времени. Поддерживает эволюцию схемы, позволяя
+плавные изменения в структурах данных.
+Хорошо работает в области обработки событий на основе Кафки, микросервисов и обмена
+данными между системами и системами.</div>
+              </details>
+            </div>
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

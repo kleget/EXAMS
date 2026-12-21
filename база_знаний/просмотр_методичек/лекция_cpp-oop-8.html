@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: ООП Тема 8. Статические и динамические библиотеки (.a/.lib, .so/.dll), namespace и Pimpl</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Язык C++)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">ООП и современный C++: Ядро билетов (ООП 1–9) • Промпт ООП 8 (сообщение #42005)</div>
+      <h1>ООП Тема 8. Статические и динамические библиотеки (.a/.lib, .so/.dll), namespace и Pimpl</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80_%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%B5%D0%BA/%D1%81%D0%BB%D0%B0%D0%B9%D0%B4%D1%8B_%D0%B1%D0%B8%D0%BB%D0%B5%D1%82%D1%8B_cpp.html" target="_blank">📊 Примеры реальных Билетов №5 и №9</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=5mD-rhaYF4U" target="_blank" rel="noopener">▶️ YouTube (8:07): Создание статической и динамической библиотек Visual Studi — Александр Богданов</a><a class="btn" href="https://www.youtube.com/watch?v=enqAMotWG_E" target="_blank" rel="noopener">▶️ YouTube (20:17): Создание динамической библиотеки DLL для модели дисплея Di — Denis Possible</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>3 вида библиотек в C++:</b> (1) <b>Header-only</b> (весь код в <code>.h / .hpp</code> — удобно подключать и обязательно для шаблонов, но дольше компилируется проект); (2) <b>Статические</b> (<code>.lib</code> в Windows, <code>.a</code> в Linux/macOS — код библиотеки целиком вшивается внутрь <code>.exe</code> на этапе линковки: один автономный файл, но большой размер); (3) <b>Динамические / разделяемые</b> (<code>.dll</code> в Windows, <code>.so / .dylib</code> в Linux/macOS — подгружаются в память во время запуска или работы программы, одну <code>.dll</code> делят несколько программ и её можно обновить без пересборки <code>.exe</code>).</li><li><b>Неявная vs Явная загрузка DLL:</b> при неявной линковке ОС сама грузит <code>.dll</code> при старте программы; при явной (плагины!) программа в рантайме вызывает <code>LoadLibrary / dlopen</code> и берёт адрес функции через <code>GetProcAddress / dlsym</code>.</li><li><b>Пространства имён (<code>namespace</code>):</b> защищают крупные проекты от конфликта одинаковых имён классов/функций. <b>Золотое правило API:</b> никогда не писать <code>using namespace std;</code> в заголовочном файле <code>.h</code> (это загрязнит глобальную область имён всем, кто подключит ваш заголовок)!</li><li><b>Идиома Pimpl (Pointer to Implementation):</b> в публичном заголовке <code>Widget.h</code> оставляют только чистый интерфейс и один закрытый умный указатель <code>struct Impl; std::unique_ptr&lt;Impl&gt; pImpl;</code>, а все приватные поля и тяжёлые заголовки прячут внутрь <code>Widget.cpp</code>. Это скрывает детали реализации, сохраняет бинарную совместимость DLL (ABI) и резко ускоряет перекомпиляцию проекта!</li></ul>
+      </div>
+
+      
+      <h2>Сравнение статических и динамических библиотек + владение памятью в API</h2>
+                <table>
+                  <thead><tr><th>Свойство</th><th>Статическая библиотека (.lib / .a)</th><th>Динамическая библиотека (.dll / .so / .dylib)</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>Когда связывается</b></td><td>На этапе компиляции/линковки</td><td>При запуске ОС или в рантайме (<code>dlopen</code>)</td></tr>
+                    <tr><td><b>Размер .exe</b></td><td>Большой (код скопирован внутрь)</td><td>Маленький</td></tr>
+                    <tr><td><b>Обновление библиотеки</b></td><td>Нужно заново пересобирать весь <code>.exe</code></td><td>Достаточно заменить файл <code>.dll/.so</code> (если ABI не сломан)</td></tr>
+                    <tr><td><b>Риск запуска</b></td><td>Работает везде без внешних файлов</td><td>Упадёт при старте, если рядом не найдётся нужной версии DLL («DLL Hell»)</td></tr>
+                  </tbody>
+                </table>
+                <p><b>Владение ресурсами на границе библиотеки:</b> если память была выделена внутри DLL, освобождать её должна функция этой же самой DLL (или возвращать умный указатель с кастомным deleter), так как у <code>.exe</code> и <code>.dll</code> могут быть разные менеджеры кучи!</p>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Минимальный скелет идиомы Pimpl (Widget.h + Widget.cpp)</h3><pre><code>// --- Widget.h (чистый публичный заголовок без лишних #include!) ---
+#pragma once
+#include &lt;memory&gt;
+
+namespace mylib {
+class Widget {
+    struct Impl;                    // предварительное объявление (forward declaration)
+    std::unique_ptr&lt;Impl&gt; pImpl;    // единственный приватный указатель!
+public:
+    Widget();
+    ~Widget();
+    void doWork();
+};
+} // namespace mylib
+
+// --- Widget.cpp (вся кухня спрятана здесь) ---
+struct mylib::Widget::Impl {
+    int secretCounter = 0;
+};
+mylib::Widget::Widget() : pImpl(std::make_unique&lt;Impl&gt;()) {}
+mylib::Widget::~Widget() = default;
+void mylib::Widget::doWork() { ++pImpl-&gt;secretCounter; }</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный 90-минутный разбор ООП Темы 8: Архитектура библиотек, экспорт символов, ABI и Pimpl (#42005)</h3>
+<ul>
+  <li><b>Как работает экспорт функций из динамической библиотеки (<code>.dll</code> в Windows vs <code>.so / .dylib</code> в Linux/macOS):</b> в MSVC Windows по умолчанию все функции внутри DLL скрыты снаружи — публичный API помечают макросом, который при сборке самой DLL раскрывается в <code>__declspec(dllexport)</code>, а при подключении заголовка клиентом — в <code>__declspec(dllimport)</code>. Если библиотеку планируют вызывать из других языков (например, из Python через <code>ctypes</code>) или загружать динамически через <code>GetProcAddress / dlsym</code>, функции оборачивают в блок <code>extern "C" { ... }</code>, чтобы отключить C++ Name Mangling и сохранить чистые имена символов!</li>
+  <li><b>Что такое бинарная совместимость (ABI — Application Binary Interface) и почему Pimpl её спасает:</b> если автор DLL добавил одно новое приватное поле <code>int cache;</code> прямо в класс <code>Widget</code> в заголовке <code>Widget.h</code>, размер <code>sizeof(Widget)</code> вырос с 16 до 24 байт! Старый скомпилированный <code>app.exe</code> по-прежнему выделяет на стеке 16 байт, и новая DLL при записи в <code>cache</code> затрёт чужой стек! Когда же все поля спрятаны за указателем <b>Pimpl</b> (<code>std::unique_ptr&lt;Impl&gt;</code>), размер публичного класса <code>Widget</code> всегда равен 8 байтам — внутреннюю структуру <code>Impl</code> в <code>.cpp</code> можно менять как угодно, обновляя файл <code>.dll</code> без перекомпиляции клиентских программ!</li>
+</ul>
+
+    </div>
+
+    
+        <div class="card">
+          <h2>📋 Оригинальный план лекции от преподавателя (из чата группы)</h2>
+          <pre style="white-space:pre-wrap;"><code>Тема 
+1.    Понятие библиотеки на С++, состав, виды
+2.    Отличия разработки библиотеки и программы
+3.    Принципы создания статической библиотеки на С++ (*.lib)
+4.    Пример создания статической библиотеки
+5.    Принципы создания динамической библиотеки на С++ (*.dll), преимущества
+6.    Пример создания динамической библиотеки
+7.    Библиотека только из заголовочных файлов (header-only)
+8.    Интерфейс библиотеки (API). Основные принципы проектирования интерфейса: минимальность и полнота (интерфейс должен быть лёгким для правильного использования и трудным для неправильного), единообразие, использование системы типов (читаемость кода)
+9.    Понятие пространства имен. Примеры создания своих пространств имен.
+10. Сокрытие реализации: пространства имен, вложенные пространства имен
+11. Идиома Pimpl (pointer to implementation, указатель на реализацию)
+12. Владение ресурсами в интерфейсе: никогда не возвращайте пользователю «голый» указатель, который он должен удалить сам.
+13. Обработка ошибок: Библиотека должна сообщать об ошибке вызывающему коду, а решать, что делать дальше, должно приложение.
+14. Обобщённость и совместимость со стандартной библиотекой: Хорошая библиотека встраивается в язык и не заставляет пользователя переходить на собственные «правила игры». Делайте свои типы стандартными
+15. Организация проекта и сборки для библиотеки: типичная структура каталогов,
+16. Документация и тестирование библиотеки
+17. Пример простой библиотеки</code></pre>
+        </div>
+    
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: ООП Тема 9. Лямбда-функции, захваты [capture], std::function и &lt;algorithm&gt;</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Язык C++)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">ООП и современный C++: Ядро билетов (ООП 1–9) • Промпт ООП 9 (сообщение #42283)</div>
+      <h1>ООП Тема 9. Лямбда-функции, захваты [capture], std::function и &lt;algorithm&gt;</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80_%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%B5%D0%BA/%D1%81%D0%BB%D0%B0%D0%B9%D0%B4%D1%8B_%D0%B1%D0%B8%D0%BB%D0%B5%D1%82%D1%8B_cpp.html" target="_blank">📊 Примеры реальных Билетов №5 и №9</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=m3WgGSVmNcs" target="_blank" rel="noopener">▶️ YouTube (17:11): Захват контекста лямбдой | Лямбда функции | Лямбда-выражен — #SimpleCode</a><a class="btn" href="https://www.youtube.com/watch?v=Bm2jmUxkUVw" target="_blank" rel="noopener">▶️ YouTube (22:09): std::function | Полиморфная обёртка функции | Изучение С++ — #SimpleCode</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Синтаксис лямбда-выражения:</b> <code>[список_захвата](параметры) mutable -&gt; ТипВозврата { тело }</code>. Позволяет создать безымянную функцию прямо в месте вызова (например, кастомный компаратор в <code>std::sort</code> или условие в <code>std::count_if</code>).</li><li><b>Режимы захвата внешних переменных <code>[...]</code>:</b> <code>[]</code> — ничего не захватывать; <code>[=]</code> — захватить все используемые локальные переменные <b>по значению (копии)</b>; <code>[&amp;]</code> — захватить всё <b>по ссылке</b> (можно менять оригиналы!); <code>[x, &amp;sum]</code> — <code>x</code> по копии, <code>sum</code> по ссылке; <code>[this]</code> — доступ к полям текущего класса.</li><li><b>Как лямбда устроена под капотом (вопрос Скляренко из промпта #42283!):</b> компилятор превращает лямбду в уникальный анонимный класс-функтор (<i>closure type</i>), у которого захваченные переменные становятся полями класса, а тело лямбды — перегруженным методом <b><code>operator()(...) const</code></b>! (По умолчанию он <code>const</code>, поэтому чтобы менять захваченную по значению копию, нужно слово <code>mutable</code>).</li><li><b><code>std::function&lt;Ret(Args...)&gt;</code> (<code>&lt;functional&gt;</code>):</b> универсальная полиморфная обёртка, в которую можно сохранить и обычную функцию, и лямбду с захватом, и функтор (чтобы передать в функцию высшего порядка или хранить в поле класса).</li></ul>
+      </div>
+
+      
+      <h2>Стандартные алгоритмы &lt;algorithm&gt; + лямбды вместо ручных циклов</h2>
+                <ul>
+                  <li><b>Функции высшего порядка</b> — функции, которые принимают другую функцию как аргумент или возвращают функцию. В стандартной библиотеке C++ это семейство <code>&lt;algorithm&gt;</code>:</li>
+                  <li><code>std::sort(v.begin(), v.end(), comp)</code> — быстрая сортировка за <code>O(N log N)</code> с пользовательским правилом сравнения.</li>
+                  <li><code>std::count_if(v.begin(), v.end(), pred)</code> и <code>std::find_if(...)</code> — подсчёт и поиск первого элемента по предикату.</li>
+                  <li><code>std::transform(...)</code> и <code>std::for_each(...)</code> — применение операции к каждому элементу диапазона.</li>
+                  <li><i>Опасность захвата по ссылке <code>[&amp;]</code>:</i> если вернуть лямбду с <code>[&amp;]</code> наружу из функции, локальные переменные функции умрут, и внутри лямбды останутся <b>висячие ссылки</b>!</li>
+                </ul>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Лямбда-функции с захватом, std::sort, std::count_if и std::function</h3><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+
+int main() {
+    std::vector&lt;int&gt; nums = {5, -2, 12, 8, -7, 3};
+
+    // 1. Сортировка по убыванию модулей с помощью лямбды без захвата []
+    std::sort(nums.begin(), nums.end(), [](int a, int b) {
+        return std::abs(a) &gt; std::abs(b);
+    });
+
+    // 2. Захват порога по значению [threshold] и счётчика суммы по ссылке [&amp;sum]
+    int threshold = 4, sum = 0;
+    int cnt = std::count_if(nums.begin(), nums.end(), [threshold, &amp;sum](int x) {
+        if (x &gt; threshold) {
+            sum += x;
+            return true;
+        }
+        return false;
+    });
+
+    // 3. Сохранение лямбды в универсальную обёртку std::function
+    std::function&lt;int(int)&gt; doubler = [](int x) { return x * 2; };
+
+    std::cout &lt;&lt; &quot;Найдено &gt; 4: &quot; &lt;&lt; cnt &lt;&lt; &quot;, их сумма = &quot; &lt;&lt; sum
+              &lt;&lt; &quot;, doubler(21) = &quot; &lt;&lt; doubler(21) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный 90-минутный разбор ООП Темы 9: Эволюция вызываемых объектов от указателей на функции до C++14/17 лямбд (#42283)</h3>
+<p><b>Сравнение всех 4 способов передать действие в алгоритм C++:</b></p>
+<table>
+  <thead><tr><th>Инструмент</th><th>Может ли хранить своё состояние (контекст)?</th><th>Производительность</th><th>Удобство записи</th></tr></thead>
+  <tbody>
+    <tr><td><b>1. Указатель на функцию</b> <code>bool (*cmp)(int, int)</code></td><td><b>Нет</b> (только глобальные переменные — плохо!)</td><td>Косвенный вызов по адресу (трудно инлайнить)</td><td>Нужно объявлять отдельную функцию вдали от места вызова</td></tr>
+    <tr><td><b>2. Класс-функтор</b> (структура с <code>operator()</code>)</td><td><b>Да</b> (любые поля класса!)</td><td><b>Максимальная</b> (компилятор легко инлайнит <code>operator()</code>!)</td><td>Много шаблонного кода ради 2 строк сравнения</td></tr>
+    <tr><td><b>3. Лямбда-выражение</b> <code>[cap](int x){ ... }</code></td><td><b>Да</b> (через список захвата <code>[...]</code>!)</td><td><b>Максимальная</b> (это тот же функтор, сгенерированный за вас!)</td><td>Пишется прямо внутри вызова <code>std::sort / count_if</code>!</td></tr>
+    <tr><td><b>4. Обёртка <code>std::function&lt;R(Args)&gt;</code></b></td><td><b>Да</b> (стирание типа — хранит что угодно!)</td><td>Чуть медленнее (виртуальный вызов + возможная аллокация в куче)</td><td>Незаменима для хранения массива разных коллбэков или полей класса</td></tr>
+  </tbody>
+</table>
+<p><b>Обобщённые лямбды (Generic Lambdas в C++14+):</b> в параметрах лямбды можно писать <code>auto</code>: <code>auto printPair = [](const auto&amp; a, const auto&amp; b) { std::cout &lt;&lt; a &lt;&lt; ": " &lt;&lt; b; };</code> — компилятор сгенерирует внутри анонимного класса шаблонный метод <code>template &lt;typename T1, typename T2&gt; auto operator()(const T1&amp;, const T2&amp;) const</code>!</p>
+
+    </div>
+
+    
+        <div class="card">
+          <h2>📋 Оригинальный план лекции от преподавателя (из чата группы)</h2>
+          <pre style="white-space:pre-wrap;"><code>На след лекцию, это будет заключительная тема
+Тема 
+1.    Стандартная библиотека algorithm: назначение и ее основные функции
+2.    Несколько примеров на использование функций из библиотеки algorithm
+3.    Указатель на функцию: понятие, назначение, пример
+4.    Шаблон std::function&lt;Signature&gt;: назначение, пример (без лямбда-функций)
+5.    Понятие функционального стиля программирования
+6.    Понятие лямбда-функции, ее общий вид, подробно описать части лямбда-функции (список переменных, которые видимы и доступны в лямбде, обычные передаваемые параметры, тип возвращаемого значения, тело функции)
+7.    Пример лямбда-функции без захвата переменных
+8.    Механизм захвата переменных: захват по значению, захват по ссылке, смешанный захват
+9.    Два примера лямбда-функций с разными способами захвата переменных
+10. Типы данных лямбда-функций: объект специального «безымянного» типа (closure type), перегрузка оператора operator().
+11. Присвоение лямбда-функции переменной, пример.
+12.  Пример использования для std::function&lt;Signature&gt;.
+13. Функции высшего порядка: функции, которые могут принимать другие функции в качестве аргументов или возвращать их в качестве результата на основе лямбда-функций. Примеры.</code></pre>
+        </div>
+    
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новые слайды С.П. Новикова — Лекция 12: Партиции, Z-order, Bloom, Компакция (16 слайдов)</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📊 Презентация преподавателя (16 слайдов)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="prev-btn">← Пред.</button>
+        <span id="cnt-lbl" style="align-self:center;font-size:13px;font-weight:700;">1 / 16</span>
+        <button class="btn" id="next-btn">След. →</button>
+        <button class="btn" id="mode-btn">Показать все лентой</button>
+        <a class="btn btn-primary back-site-btn" href="../../site/index.html">← На сайт</a>
+      </div>
+    </div>
+    <h1 style="margin-bottom:16px;">Новые слайды С.П. Новикова — Лекция 12: Партиции, Z-order, Bloom, Компакция (16 слайдов)</h1>
+
+    <div id="single-view" class="card">
+      <div class="slide-frame"><a id="cur-link" href="#" target="_blank"><img id="cur-img" src="" alt="Слайд"/></a></div>
+      <div style="text-align:center;color:var(--muted);font-size:12.5px;">Используй клавиши ← и → на клавиатуре для листания слайдов (клик по слайду открывает full-HD)</div>
+    </div>
+
+    <div id="list-view" style="display:none;"><div class="card" id="slide-1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 1 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_01_photo_519.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_01_photo_519.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_01_photo_519.jpg" loading="lazy" alt="Слайд 1"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗДЕЛ З
+Компакция и
+маленькие файлы
+32 МБ
+файл ниже порога
+считается мелким
+128 МБ
+типичный целевой
+pasmep
+дительности - Ленна 12
+10-100×
+накладные расходы на
+каждый файл</pre></details>
+            </div><div class="card" id="slide-2">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 2 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_02_photo_520.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_02_photo_520.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_02_photo_520.jpg" loading="lazy" alt="Слайд 2"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">СВОДКА
+Четыре техники вместе
+Партиции
+Что: каталог на значение.
+Когда: фильтр по дате или региону.
+Цена: мелкие файлы и метаданные.
+Z-order
+Что: многомерный порядок.
+Когда: фильтров два и больше.
+Цена: дорогая оптимизация.
+Организация таблиц для производительности Лекция 12
+Кластеризация
+Что: порядок строк в файле.
+Когда: диапазоны по одному ключу.
+Цена: перезапись при сортировке.
+Bloom
+Что: битовая проверка значения.
+Когда: точечное равенство.
+Цена: место и ложные срабатывания.</pre></details>
+            </div><div class="card" id="slide-3">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 3 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_03_photo_521.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_03_photo_521.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_03_photo_521.jpg" loading="lazy" alt="Слайд 3"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">МАЛЕНЬКИЕ ФАЙЛЫ
+Откуда берутся и чем плохи
+Откуда
+Микробатчи и поток: коммит каждые
+минуты
+Много мелких INSERT и append
+MERGE и UPDATE переписывают куски
+Динамические партиции плодят каталоги
+Х
+Чем плохо
+× Открытие файла: поиск, footer, распаковка
+Х Тысячи записей в манифесте и снапшоте
+Х Планирование дольше самого чтения
+× Сжатие и статистика работаютхуже
+Один мелкий файл — не проблема. Проблема — десять тысяч мелких файлов в одной партиции: их метаданные
+становятся дороже данных.</pre></details>
+            </div><div class="card" id="slide-4">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 4 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_04_photo_522.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_04_photo_522.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_04_photo_522.jpg" loading="lazy" alt="Слайд 4"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗМЕР ФАЙЛОВ
+До и после компакции
+ДО: МНОГО МЕЛКИХ ФАЙЛОв
+24 файла по 3-18 МБ • всего ~216 МБ
+ПОСЛЕ КОМПАКЦИИ
+2 фаила по &quot;108 МБ • те же 21б МБ
+цель 128 МБ
+108 М6
+108 М6
+З МБ → 18 МБ: у каждого файла свой footer и своё открытие
+2 открытия, 2 записи в манифесте, чтение одним потоком
+Компакция не уменьшает объём данных: те же строки переупакованы в файлы целевого размера. Выигрыш — в числе открытий и в
+качестве статистики.
+Организация таблиц для производительности - Лекция 12</pre></details>
+            </div><div class="card" id="slide-5">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 5 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_05_photo_523.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_05_photo_523.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_05_photo_523.jpg" loading="lazy" alt="Слайд 5"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">КОМПАКЦИЯ
+Пять шагов обслуживания
+01
+02
+Коммит
+написаны мелкие файлы
+Детектор
+порог: N мелких файлов
+или м коммитов
+План
+bin-pack: какие файлы
+слить
+М К
+Я к
+Перезапись
+новые крупные файлы
+Манифест
+новая версия, старые -
+в вакуумл
+Компакция — обычная транзакция записи: читатели видят либо старую, либо новую версию таблицы, блокировок на
+чтение нет.</pre></details>
+            </div><div class="card" id="slide-6">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 6 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_06_photo_524.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_06_photo_524.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_06_photo_524.jpg" loading="lazy" alt="Слайд 6"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">BIN-PACKING
+Упаковка мелких файлов в целевой размер
+ДО: МНОГО МЕЛКИХ ФАЙЛОВ
+3 МБ
+S ME
+ПОСЛЕ: ЦЕЛЕВОЙ РАЗМЕР 128 МБ
+7 МБ
+9 МБ
+файл 1 - 111 МБ
+12 МБ
+18 МБ
+8 МБ
+11 МБ
+4 МБ
+9 МБ
+6 МБ
+8 МБ
+фаня 2- 43 МБ
+compact
+12 файлов • 3-18 МБ, ~110 МБ
+12 открытий, 12 записей в метаданных, 12 задач чтения
+2 файла • 111 МБ и 43 МБ
+2 открытия вместо 12
+12 → 2
+фай лов в партиции
+12 → 2
+открытий при чтении
+= 87%
+плотность первого файла
+Bin-packing жадно складыеает фашлы, пока не достиенут целевой размер. Идеальная упаковка — по-трудная задача, поэтому алгоритмы жадно
+Организ эция таблиц для производительности - Лекция 12
+87 %
+33 %</pre></details>
+            </div><div class="card" id="slide-7">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 7 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_07_photo_525.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_07_photo_525.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_07_photo_525.jpg" loading="lazy" alt="Слайд 7"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">НАСТРОЙКА КОМПАКЦИИ
+Параметры, которые задают результат
+Параметр
+Типичное значение
+Зачем нужен
+Целевой размер файла
+128-256 МБ
+баланс 1/O и параллелизма
+Порог мелкого файла
+32 МБ
+когда запускать слияние
+Триггер
+N коммитов или раз в час
+не мешать записи
+Режим
+bin-pack • sort • z-order
+размер или порядок
+Retention
+7-14 дней
+вакуум старых версий
+Значения подбирают под дешжон и профиль ногрузки: Spark-y комфортны файлы оноло 128 МБ, стриминеу - ме
+Органих ация таблиц для производительности - Лекция 11</pre></details>
+            </div><div class="card" id="slide-8">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 8 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_08_photo_526.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_08_photo_526.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_08_photo_526.jpg" loading="lazy" alt="Слайд 8"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">КОМПАКЦИЯ
+Как запускают в Delta и Iceberg
+- Delta Lake: слияние мелких файлов
+OPTIMIZE sales;
+OPTIMIZE
+sales WHERE dt &gt;=
+2026-11-01;
+delta. autoOptimize.optimizeWrite • true;
+-- вся таблица
+свежие партиции
+-- слияние при записи
+Apache Iceberg
+CALL catalog reurite_data_files(
+table =&gt;
+&#x27;sales&#x27;
+options =&gt; map(&quot;target-file-size-bytes&#x27;, 134217728&#x27;));
+Что здесь важно
+• Delta: OPTIMIZE + auto compaction
+• Iceberg rewrite data _files
+• Hudi: compaction ra timeline
+• запускать вне пинов записи
+134217723 байт = 128 МБ, В Delto дето-компакция сключается натаблице
+Ком па кцию планируют как отдельное задание: окно вне пиков записи, ограничение по числу файлов за запуск и
+контроль стоимости перезаписи.
+Организация таблиц для производительности Лекция 12</pre></details>
+            </div><div class="card" id="slide-9">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 9 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_09_photo_527.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_09_photo_527.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_09_photo_527.jpg" loading="lazy" alt="Слайд 9"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ОГРАНИЧЕНИЯ
+Когда компакция вредит
+ЕСЛИ..
+• таблица — цель стриминга с
+задержкой в секунды
+• компакция конкурируетза те же
+файлы
+ЕСЛИ...
+• файлы читаются один раз и сразу
+удаляются
+• переупаковка не даёт выигрыша
+ЕСЛИ...
+• нет retention и вакуума
+• старые версии остаются на диске
+→ отдельный пул и расписание
+→ не тратить ресурсы
+- сначала настроить удаление
+Компакция — фоновая нагрузка: ей нужны собственные ресурсы, окно запуска и контроль стоимости перезаписи.
+Организация таблиц для производительности Лекция 12</pre></details>
+            </div><div class="card" id="slide-10">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 10 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_10_photo_528.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_10_photo_528.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_10_photo_528.jpg" loading="lazy" alt="Слайд 10"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗДЕЛ 4
+Показатели
+эффективности
+селективность
+доля строк, прошедших
+фильтр
+кардинальност
+Число уникальных
+значений
+размер файла
+1/0, параллелизм.
+метаданные
+•</pre></details>
+            </div><div class="card" id="slide-11">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 11 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_11_photo_529.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_11_photo_529.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_11_photo_529.jpg" loading="lazy" alt="Слайд 11"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">СЕЛЕКТИВНОСТЬ
+Главная метрика фильтра
+Как считать
+Доля строк, оставшихся после фильтра
+• 1/ NDV для фильтра по одному столбцу
+В плане: строки прочитаны против
+возвращённых
+/ Мерить на реальных запросах, а не на глаз
+Что делать
+У Меньше 1 %: Bloom, ключ, точечный lookup
+~ 1-10%: партиции плюс кластеризация
+10-30 %: Z-order, статистика страниц
+У Больше 30 %: честный скан, индексы не
+спасут
+Селективность - свойство пары «запрос + раскладка данных», а не свойство таблицы: один и тотже столбец даёт
+разный результат в разных запросах.
+Организ зция таблии пла поонтволительности? Лекция 12</pre></details>
+            </div><div class="card" id="slide-12">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 12 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_12_photo_530.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_12_photo_530.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_12_photo_530.jpg" loading="lazy" alt="Слайд 12"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">КАРДИНАЛЬНОСТЬ
+Сколько уникальных значений в столбце
+Сголбец
+Уникальных
+Доля строк
+Решение
+4,8 млн
+97 %
+бакеты или Z-order
+12
+0,0002 %
+партиция или кластер
+0,00006%
+не партициокивовато
+event_date
+730
+0,015 %
+партиция по месяцу
+amount
+~1,2 млн
+24%
+талько статистика
+Высоная кардинальность
+- не приговор: она лодсказывает, ито нужны бакеты и Z-огбет а не лартиции по каждому знамению
+Организация таблиц для производительности Лекция 12</pre></details>
+            </div><div class="card" id="slide-13">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 13 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_13_photo_531.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_13_photo_531.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_13_photo_531.jpg" loading="lazy" alt="Слайд 13"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗМЕР ФАЙЛА
+Что считать нормой
+Размер
+Плюсы
+Минусы
+Когда
+менее 8 МБ
+быстрая запись
+1/0 и метаданные
+только как симптом
+32-64 МБ
+гибко для стриминга
+много файлов
+промежуточный
+128-256 МБ
+лучший баланс
+дольше перезапись
+цель для зналитики
+более 1 ГБ
+мало фаилов
+плохо параллелится
+архивы
+Ориентиры: Spark — 128 МБ. Trino u Snowfloke - 100-200 МБ. Слон HDFS - 128 МБ. Целевой размер выбирают под движок, а не несобще».
+Организация таблиц для производительности« Лекция 12</pre></details>
+            </div><div class="card" id="slide-14">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 14 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_14_photo_532.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_14_photo_532.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_14_photo_532.jpg" loading="lazy" alt="Слайд 14"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">МОНИТОРИНГ
+Метрики, которые стоит держать на дашборде
+Файлов на партицию
+Средний и медианный размер
+Растёт без роста данных — сигнал фрагментации.
+Порог внимания: больше 100 файлов в партиции.
+Медиана ниже 32 МБ — пора запускать компанцию.
+Среднее врёт: его вытягивают единичные крупные файлы.
+Pruning ratio
+Время планирования
+Прочитано файлов / всего файлов на типовой запрос.
+Цель: меньше 20% для регулярных фильтров.
+Доля времени запроса на разбор метаданных.
+Больше 10 % — метаданных слишком много
+Организацня таблиц для производительности - Лекция 12</pre></details>
+            </div><div class="card" id="slide-15">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 15 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_15_photo_533.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_15_photo_533.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_15_photo_533.jpg" loading="lazy" alt="Слайд 15"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ПРАКТИКА
+Чек-лист настройки таблицы
+Ключ партиции
+дата
+регион
+Порядок в файле
+sort
+2-order
+loom-индекс
+точечные lookup
+Компакция
+OPTIMIZE
+rewrite
+Целевой размер
+128 МБ
+Retention
+7-14 дней
+Организ зация таблиц для производительности - Лекция 12
+совпадает с фильтрами
+2-4 поля
+fpp около 0,1
+после стриминга
+и медиана на дашборде
+вануум и снапшюты</pre></details>
+            </div><div class="card" id="slide-16">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 16 из 16</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_16_photo_534.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_16_photo_534.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_16_photo_534.jpg" loading="lazy" alt="Слайд 16"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">САМОПРОВЕРКА
+Вопросы для самопроверки
+Зачем партиционировать таблицу и что такое
+pruning?
+Почему ключ партиции с миллионами значений —
+плохая идея?
+Чем статическая партиция отличается от
+динамической?
+Как Z-order помогает при фильтре по двум полям
+сразу?
+Организ ация таблиц для производительности - Лекция 12
+5
+8
+На чём основан data skipping и когда он не
+работает?
+Когда Bloom-фильтр даёт ложное срабатывание?
+Почему маленькие файлы дороги и как с ними
+бороться?
+Что такое селективность и кардинальность
+столбца?</pre></details>
+            </div></div>
+  </div>
+  <script>
+    const SLIDES = [{"idx": 1, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_01_photo_519.jpg", "ocr": "РАЗДЕЛ З\nКомпакция и\nмаленькие файлы\n32 МБ\nфайл ниже порога\nсчитается мелким\n128 МБ\nтипичный целевой\npasmep\nдительности - Ленна 12\n10-100×\nнакладные расходы на\nкаждый файл"}, {"idx": 2, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_02_photo_520.jpg", "ocr": "СВОДКА\nЧетыре техники вместе\nПартиции\nЧто: каталог на значение.\nКогда: фильтр по дате или региону.\nЦена: мелкие файлы и метаданные.\nZ-order\nЧто: многомерный порядок.\nКогда: фильтров два и больше.\nЦена: дорогая оптимизация.\nОрганизация таблиц для производительности Лекция 12\nКластеризация\nЧто: порядок строк в файле.\nКогда: диапазоны по одному ключу.\nЦена: перезапись при сортировке.\nBloom\nЧто: битовая проверка значения.\nКогда: точечное равенство.\nЦена: место и ложные срабатывания."}, {"idx": 3, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_03_photo_521.jpg", "ocr": "МАЛЕНЬКИЕ ФАЙЛЫ\nОткуда берутся и чем плохи\nОткуда\nМикробатчи и поток: коммит каждые\nминуты\nМного мелких INSERT и append\nMERGE и UPDATE переписывают куски\nДинамические партиции плодят каталоги\nХ\nЧем плохо\n× Открытие файла: поиск, footer, распаковка\nХ Тысячи записей в манифесте и снапшоте\nХ Планирование дольше самого чтения\n× Сжатие и статистика работаютхуже\nОдин мелкий файл — не проблема. Проблема — десять тысяч мелких файлов в одной партиции: их метаданные\nстановятся дороже данных."}, {"idx": 4, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_04_photo_522.jpg", "ocr": "РАЗМЕР ФАЙЛОВ\nДо и после компакции\nДО: МНОГО МЕЛКИХ ФАЙЛОв\n24 файла по 3-18 МБ • всего ~216 МБ\nПОСЛЕ КОМПАКЦИИ\n2 фаила по \"108 МБ • те же 21б МБ\nцель 128 МБ\n108 М6\n108 М6\nЗ МБ → 18 МБ: у каждого файла свой footer и своё открытие\n2 открытия, 2 записи в манифесте, чтение одним потоком\nКомпакция не уменьшает объём данных: те же строки переупакованы в файлы целевого размера. Выигрыш — в числе открытий и в\nкачестве статистики.\nОрганизация таблиц для производительности - Лекция 12"}, {"idx": 5, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_05_photo_523.jpg", "ocr": "КОМПАКЦИЯ\nПять шагов обслуживания\n01\n02\nКоммит\nнаписаны мелкие файлы\nДетектор\nпорог: N мелких файлов\nили м коммитов\nПлан\nbin-pack: какие файлы\nслить\nМ К\nЯ к\nПерезапись\nновые крупные файлы\nМанифест\nновая версия, старые -\nв вакуумл\nКомпакция — обычная транзакция записи: читатели видят либо старую, либо новую версию таблицы, блокировок на\nчтение нет."}, {"idx": 6, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_06_photo_524.jpg", "ocr": "BIN-PACKING\nУпаковка мелких файлов в целевой размер\nДО: МНОГО МЕЛКИХ ФАЙЛОВ\n3 МБ\nS ME\nПОСЛЕ: ЦЕЛЕВОЙ РАЗМЕР 128 МБ\n7 МБ\n9 МБ\nфайл 1 - 111 МБ\n12 МБ\n18 МБ\n8 МБ\n11 МБ\n4 МБ\n9 МБ\n6 МБ\n8 МБ\nфаня 2- 43 МБ\ncompact\n12 файлов • 3-18 МБ, ~110 МБ\n12 открытий, 12 записей в метаданных, 12 задач чтения\n2 файла • 111 МБ и 43 МБ\n2 открытия вместо 12\n12 → 2\nфай лов в партиции\n12 → 2\nоткрытий при чтении\n= 87%\nплотность первого файла\nBin-packing жадно складыеает фашлы, пока не достиенут целевой размер. Идеальная упаковка — по-трудная задача, поэтому алгоритмы жадно\nОрганиз эция таблиц для производительности - Лекция 12\n87 %\n33 %"}, {"idx": 7, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_07_photo_525.jpg", "ocr": "НАСТРОЙКА КОМПАКЦИИ\nПараметры, которые задают результат\nПараметр\nТипичное значение\nЗачем нужен\nЦелевой размер файла\n128-256 МБ\nбаланс 1/O и параллелизма\nПорог мелкого файла\n32 МБ\nкогда запускать слияние\nТриггер\nN коммитов или раз в час\nне мешать записи\nРежим\nbin-pack • sort • z-order\nразмер или порядок\nRetention\n7-14 дней\nвакуум старых версий\nЗначения подбирают под дешжон и профиль ногрузки: Spark-y комфортны файлы оноло 128 МБ, стриминеу - ме\nОрганих ация таблиц для производительности - Лекция 11"}, {"idx": 8, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_08_photo_526.jpg", "ocr": "КОМПАКЦИЯ\nКак запускают в Delta и Iceberg\n- Delta Lake: слияние мелких файлов\nOPTIMIZE sales;\nOPTIMIZE\nsales WHERE dt >=\n2026-11-01;\ndelta. autoOptimize.optimizeWrite • true;\n-- вся таблица\nсвежие партиции\n-- слияние при записи\nApache Iceberg\nCALL catalog reurite_data_files(\ntable =>\n'sales'\noptions => map(\"target-file-size-bytes', 134217728'));\nЧто здесь важно\n• Delta: OPTIMIZE + auto compaction\n• Iceberg rewrite data _files\n• Hudi: compaction ra timeline\n• запускать вне пинов записи\n134217723 байт = 128 МБ, В Delto дето-компакция сключается натаблице\nКом па кцию планируют как отдельное задание: окно вне пиков записи, ограничение по числу файлов за запуск и\nконтроль стоимости перезаписи.\nОрганизация таблиц для производительности Лекция 12"}, {"idx": 9, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_09_photo_527.jpg", "ocr": "ОГРАНИЧЕНИЯ\nКогда компакция вредит\nЕСЛИ..\n• таблица — цель стриминга с\nзадержкой в секунды\n• компакция конкурируетза те же\nфайлы\nЕСЛИ...\n• файлы читаются один раз и сразу\nудаляются\n• переупаковка не даёт выигрыша\nЕСЛИ...\n• нет retention и вакуума\n• старые версии остаются на диске\n→ отдельный пул и расписание\n→ не тратить ресурсы\n- сначала настроить удаление\nКомпакция — фоновая нагрузка: ей нужны собственные ресурсы, окно запуска и контроль стоимости перезаписи.\nОрганизация таблиц для производительности Лекция 12"}, {"idx": 10, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_10_photo_528.jpg", "ocr": "РАЗДЕЛ 4\nПоказатели\nэффективности\nселективность\nдоля строк, прошедших\nфильтр\nкардинальност\nЧисло уникальных\nзначений\nразмер файла\n1/0, параллелизм.\nметаданные\n•"}, {"idx": 11, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_11_photo_529.jpg", "ocr": "СЕЛЕКТИВНОСТЬ\nГлавная метрика фильтра\nКак считать\nДоля строк, оставшихся после фильтра\n• 1/ NDV для фильтра по одному столбцу\nВ плане: строки прочитаны против\nвозвращённых\n/ Мерить на реальных запросах, а не на глаз\nЧто делать\nУ Меньше 1 %: Bloom, ключ, точечный lookup\n~ 1-10%: партиции плюс кластеризация\n10-30 %: Z-order, статистика страниц\nУ Больше 30 %: честный скан, индексы не\nспасут\nСелективность - свойство пары «запрос + раскладка данных», а не свойство таблицы: один и тотже столбец даёт\nразный результат в разных запросах.\nОрганиз зция таблии пла поонтволительности? Лекция 12"}, {"idx": 12, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_12_photo_530.jpg", "ocr": "КАРДИНАЛЬНОСТЬ\nСколько уникальных значений в столбце\nСголбец\nУникальных\nДоля строк\nРешение\n4,8 млн\n97 %\nбакеты или Z-order\n12\n0,0002 %\nпартиция или кластер\n0,00006%\nне партициокивовато\nevent_date\n730\n0,015 %\nпартиция по месяцу\namount\n~1,2 млн\n24%\nталько статистика\nВысоная кардинальность\n- не приговор: она лодсказывает, ито нужны бакеты и Z-огбет а не лартиции по каждому знамению\nОрганизация таблиц для производительности Лекция 12"}, {"idx": 13, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_13_photo_531.jpg", "ocr": "РАЗМЕР ФАЙЛА\nЧто считать нормой\nРазмер\nПлюсы\nМинусы\nКогда\nменее 8 МБ\nбыстрая запись\n1/0 и метаданные\nтолько как симптом\n32-64 МБ\nгибко для стриминга\nмного файлов\nпромежуточный\n128-256 МБ\nлучший баланс\nдольше перезапись\nцель для зналитики\nболее 1 ГБ\nмало фаилов\nплохо параллелится\nархивы\nОриентиры: Spark — 128 МБ. Trino u Snowfloke - 100-200 МБ. Слон HDFS - 128 МБ. Целевой размер выбирают под движок, а не несобще».\nОрганизация таблиц для производительности« Лекция 12"}, {"idx": 14, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_14_photo_532.jpg", "ocr": "МОНИТОРИНГ\nМетрики, которые стоит держать на дашборде\nФайлов на партицию\nСредний и медианный размер\nРастёт без роста данных — сигнал фрагментации.\nПорог внимания: больше 100 файлов в партиции.\nМедиана ниже 32 МБ — пора запускать компанцию.\nСреднее врёт: его вытягивают единичные крупные файлы.\nPruning ratio\nВремя планирования\nПрочитано файлов / всего файлов на типовой запрос.\nЦель: меньше 20% для регулярных фильтров.\nДоля времени запроса на разбор метаданных.\nБольше 10 % — метаданных слишком много\nОрганизацня таблиц для производительности - Лекция 12"}, {"idx": 15, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_15_photo_533.jpg", "ocr": "ПРАКТИКА\nЧек-лист настройки таблицы\nКлюч партиции\nдата\nрегион\nПорядок в файле\nsort\n2-order\nloom-индекс\nточечные lookup\nКомпакция\nOPTIMIZE\nrewrite\nЦелевой размер\n128 МБ\nRetention\n7-14 дней\nОрганиз зация таблиц для производительности - Лекция 12\nсовпадает с фильтрами\n2-4 поля\nfpp около 0,1\nпосле стриминга\nи медиана на дашборде\nвануум и снапшюты"}, {"idx": 16, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_12_слайды_новые/слайд_16_photo_534.jpg", "ocr": "САМОПРОВЕРКА\nВопросы для самопроверки\nЗачем партиционировать таблицу и что такое\npruning?\nПочему ключ партиции с миллионами значений —\nплохая идея?\nЧем статическая партиция отличается от\nдинамической?\nКак Z-order помогает при фильтре по двум полям\nсразу?\nОрганиз ация таблиц для производительности - Лекция 12\n5\n8\nНа чём основан data skipping и когда он не\nработает?\nКогда Bloom-фильтр даёт ложное срабатывание?\nПочему маленькие файлы дороги и как с ними\nбороться?\nЧто такое селективность и кардинальность\nстолбца?"}];
+    let idx = 0, listMode = false;
+    const img = document.getElementById('cur-img'), lnk = document.getElementById('cur-link'), lbl = document.getElementById('cnt-lbl');
+    function show() {
+      if (!SLIDES.length) return;
+      img.src = SLIDES[idx].src; lnk.href = SLIDES[idx].src;
+      lbl.textContent = (idx + 1) + ' / ' + SLIDES.length;
+    }
+    document.getElementById('prev-btn').onclick = () => { idx = (idx - 1 + SLIDES.length) % SLIDES.length; show(); };
+    document.getElementById('next-btn').onclick = () => { idx = (idx + 1) % SLIDES.length; show(); };
+    document.getElementById('mode-btn').onclick = (e) => {
+      listMode = !listMode;
+      document.getElementById('single-view').style.display = listMode ? 'none' : 'block';
+      document.getElementById('list-view').style.display = listMode ? 'block' : 'none';
+      e.target.textContent = listMode ? 'Режим по 1 слайду' : 'Показать все лентой';
+    };
+    document.addEventListener('keydown', (e) => {
+      if (listMode) return;
+      if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+      if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+    });
+    show();
+    if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');
+  </script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: ООП Тема 7. Исключения: try-catch-throw, иерархия std::exception и раскрутка стека</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Язык C++)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">ООП и современный C++: Ядро билетов (ООП 1–9) • Промпт ООП 7 (сообщение #41830)</div>
+      <h1>ООП Тема 7. Исключения: try-catch-throw, иерархия std::exception и раскрутка стека</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/02_%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5_C%2B%2B_%D0%A1%D0%BA%D0%BB%D1%8F%D1%80%D0%B5%D0%BD%D0%BA%D0%BE/03_%D0%9C%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%BA%D0%B8_%D0%BB%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D1%85_%D0%B8_%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%BA/%D0%9B%D0%B0%D0%B1_4_%D0%A4%D0%B0%D0%B9%D0%BB%D1%8B_%D1%82%D0%B5%D0%BA%D1%81%D1%82%D0%BE%D0%B2%D1%8B%D0%B5_%D0%B8_%D0%B1%D0%B8%D0%BD%D0%B0%D1%80%D0%BD%D1%8B%D0%B5.pdf" target="_blank">📄 Методичка Пр-4 (включает раздел try-catch в C++, PDF)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=jCW2wRoRi0U" target="_blank" rel="noopener">▶️ YouTube (16:41): С++ try catch. Обработка исключений С++. try catch что это — #SimpleCode</a><a class="btn" href="https://www.youtube.com/watch?v=FhlGFJ_zdKM" target="_blank" rel="noopener">▶️ YouTube (14:31): Генерация исключений с++ пример. throw c++ пример. Изучени — #SimpleCode</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Зачем нужны исключения:</b> отделяют основной алгоритм от обработки редких аварий (деление на 0, нет файла, нехватка памяти) и не позволяют случайно проигнорировать ошибку (в отличие от кодов возврата <code>return -1</code>; особенно важно в конструкторах, у которых вообще нет <code>return</code>!).</li><li><b>Три ключевых слова:</b> <code>try { ... }</code> (защищаемый блок), <code>throw std::runtime_error("текст");</code> (выброс исключения), <code>catch (const std::exception&amp; e)</code> (перехват <b>по константной ссылке</b>! Универсальный перехват всего — <code>catch (...)</code> ставится самым последним).</li><li><b>Иерархия <code>&lt;stdexcept&gt;</code>:</b> базовый класс <code>std::exception</code> с виртуальным методом <code>const char* what() const noexcept</code> → от него идут <code>std::logic_error</code> (ошибки логики программиста: <code>invalid_argument</code>, <code>out_of_range</code>), <code>std::runtime_error</code> (ошибки внешней среды во время работы) и <code>std::bad_alloc</code> (бросает оператор <code>new</code>, если кончилась куча).</li><li><b>Раскрутка стека (Stack Unwinding):</b> при полёте исключения от <code>throw</code> вверх до подходящего <code>catch</code> C++ гарантированно вызывает <b>деструкторы всех уже созданных локальных объектов на стеке</b> (но сырой указатель <code>int* p = new int[100];</code> деструктора не имеет и утечёт — поэтому ресурсы в C++ оборачивают в умные указатели / RAII!). Из самих деструкторов бросать исключения НЕЛЬЗЯ (по умолчанию они <code>noexcept</code>).</li></ul>
+      </div>
+
+      
+      <h2>Собственный класс исключений и зачем конструктору слово explicit</h2>
+                <p>В промпте #41830 Скляренко отдельно спрашивает, как унаследовать своё исключение от <code>std::exception</code> и зачем там <code>explicit</code>:</p>
+                <ul>
+                  <li><b><code>explicit</code> перед конструктором с 1 аргументом</b> запрещает компилятору делать скрытое неявное преобразование типа (например, чтобы строка <code>"ошибка"</code> случайно сама не превратилась в объект <code>MyError</code> там, где этого не просили).</li>
+                  <li>Ловить исключения в блоках <code>catch</code> нужно <b>от самых конкретных наследников к базовому <code>std::exception</code></b> (иначе базовый <code>catch</code> сверху перехватит всё первым) и обязательно <b>по ссылке <code>const E&amp;</code></b>, чтобы избежать «срезки объекта» (<i>object slicing</i>) и не потерять переопределённый <code>what()</code>!</li>
+                </ul>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Собственный класс исключения с explicit, std::exception и раскруткой стека</h3><pre><code>#include &lt;iostream&gt;
+#include &lt;exception&gt;
+#include &lt;string&gt;
+
+class DivisionByZeroError : public std::exception {
+    std::string message;
+public:
+    explicit DivisionByZeroError(std::string msg) : message(std::move(msg)) {}
+
+    const char* what() const noexcept override {
+        return message.c_str();
+    }
+};
+
+double safeDivide(double a, double b) {
+    if (b == 0.0) throw DivisionByZeroError(&quot;Деление на ноль запрещено!&quot;);
+    return a / b;
+}
+
+int main() {
+    try {
+        std::cout &lt;&lt; safeDivide(10.0, 0.0) &lt;&lt; &quot;\n&quot;;
+    } catch (const DivisionByZeroError&amp; e) {
+        std::cout &lt;&lt; &quot;Поймано своё исключение: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;;
+    } catch (const std::exception&amp; e) {
+        std::cout &lt;&lt; &quot;Стандартное исключение: &quot; &lt;&lt; e.what() &lt;&lt; &quot;\n&quot;;
+    } catch (...) {
+        std::cout &lt;&lt; &quot;Неизвестная ошибка\n&quot;;
+    }
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный 90-минутный разбор ООП Темы 7: Механизм исключений, гарантии безопасности и noexcept (#41830)</h3>
+<ul>
+  <li><b>Три уровня гарантий безопасности исключений (Exception Safety Guarantees):</b>
+    <ol>
+      <li><b>Базовая гарантия (Basic):</b> если во время метода вылетело исключение, ресурсы не утекли и инварианты объекта не разрушены (объект валиден, хотя его значения могли частично измениться).</li>
+      <li><b>Строгая транзакционная гарантия (Strong — commit or rollback):</b> если операция упала с исключением, состояние объекта осталось <b>абсолютно таким же, каким было до вызова</b>! (В <code>operator=</code> достигается элегантной идиомой <i>Copy-and-Swap</i>: сначала выделяем новый массив во временную копию — если <code>new</code> бросит <code>std::bad_alloc</code>, старый массив текущего объекта ещё даже не тронут! — а затем за 0 ошибок обмениваем указатели через <code>std::swap</code>).</li>
+      <li><b>Гарантия отсутствия исключений (No-throw / <code>noexcept</code>):</b> операция никогда не выбрасывает исключений (обязательна для деструкторов, перемещающих конструкторов и <code>swap</code>).</li>
+    </ol>
+  </li>
+  <li><b>Проброс пойманного исключения выше по стеку:</b> если в промежуточном блоке <code>catch (const std::exception&amp; e)</code> нужно залогировать ошибку в файл и передать ТО ЖЕ САМОЕ исключение дальше наверх без срезки, пишут пустой <code>throw;</code> без аргументов (а НЕ <code>throw e;</code>, который скопирует и срежет тип!).</li>
+</ul>
+
+    </div>
+
+    
+        <div class="card">
+          <h2>📋 Оригинальный план лекции от преподавателя (из чата группы)</h2>
+          <pre style="white-space:pre-wrap;"><code>Тема 
+1.    Понятие исключения и принципы его обработки в С++
+2.    Преимущества обработки исключений
+3.    Операторы try – catch – throw
+4.    Возможные варианты объекты исключения в операторе throw: значение встроенного типа, объект стандартного класса-исключения, объект пользовательского класса исключений
+5.    catch(…)
+6.    Составь два примера на генерацию исключений встроенного типа и их обработку
+7.    Объекты стандартного класса-исключения: std::exception, стандартные наследники класса std::exception: std::logic_error, std::runtime_error, std::bad_alloc.
+8.    Метод what()
+9.    Важные производные классы от std::runtime_error, от std::logic_error
+10. Пример обработки исключений стандартного типа exception и производных от него
+11. Создание и использование собственных исключений: создание класса исключения наследника от exception
+12. Конструктор, отмеченный как explicit – что означает
+13. Пример создания пользовательского исключения, дальнейшая его генерация и обработка.
+14. Область видимости исключений и обработка ошибок: вызов деструктора, генерация исключений в методах класса
+Привести три задания на обработку исключений</code></pre>
+        </div>
+    
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

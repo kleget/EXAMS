@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: Лаб 3. Индексы в PostgreSQL (B-tree, Hash, GIN, GiST, BRIN) и EXPLAIN ANALYZE</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Большие данные)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Лабораторные 1–8: PostgreSQL и TimescaleDB • Лабораторная работа №3 • Типы, категории, селективность и планы запросов</div>
+      <h1>Лаб 3. Индексы в PostgreSQL (B-tree, Hash, GIN, GiST, BRIN) и EXPLAIN ANALYZE</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/04_%D0%9B%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D0%B5_%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B_1_8/%D0%9B%D0%B0%D0%B1_3_%D0%98%D0%BD%D0%B4%D0%B5%D0%BA%D1%81%D1%8B_BTree_Hash_GIN_GiST_BRIN_EXPLAIN.pdf" target="_blank">📄 Методичка Лаб 3 — Индексы и EXPLAIN (PDF, 32 стр.)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=ogdAVp1jqEE" target="_blank" rel="noopener">▶️ YouTube (17:30): Индексы БД: подробный разбор — System Design Notes</a><a class="btn" href="https://www.youtube.com/watch?v=dLMHBPLAykA" target="_blank" rel="noopener">▶️ YouTube (15:26): EXPLAIN в PostgreSQL: научись читать планы запросов и уско — Олег Мифле</a><a class="btn" href="https://www.youtube.com/watch?v=kZ2Qwragw1I" target="_blank" rel="noopener">▶️ YouTube (3:19): Оптимизация. Урок 1. Использование EXPLAIN в pgAdmin для а — All_Office</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>6 типов индексов PostgreSQL:</b> <b>B-tree</b> (по умолчанию: <code>=, &lt;, &gt;, BETWEEN, ORDER BY, LIKE 'abc%'</code> за <code>O(log N)</code>), <b>Hash</b> (только точное равенство <code>=</code> за <code>O(1)</code>), <b>GIN</b> (инвертированный индекс для массивов, <code>JSONB</code> и полнотекстового поиска), <b>GiST / SP-GiST</b> (геометрия, пересечение диапазонов дат, IP), <b>BRIN</b> (крошечный индекс с <code>min/max</code> по блокам страниц — в 1000 раз меньше B-tree, идеален для огромных упорядоченных по времени логов!).</li><li><b>5 категорий индексов:</b> Уникальный (<code>UNIQUE</code>), Частичный (<code>WHERE is_active = true</code> — меньше и быстрее), Многостолбцовый (<b>порядок колонок критичен!</b> работает слева направо), Функциональный по выражению (<code>ON users(lower(email))</code>), Покрывающий (<code>INCLUDE (name)</code> для <code>Index Only Scan</code> без похода в саму таблицу).</li><li><b>EXPLAIN vs EXPLAIN ANALYZE:</b> <code>EXPLAIN</code> только строит прогноз плана по статистике без запуска, а <code>EXPLAIN ANALYZE</code> реально выполняет запрос и показывает настоящее время в миллисекундах (<code>Execution Time</code>).</li><li><b>Когда индекс НЕ используется планировщиком:</b> таблица маленькая (дешевле прочитать всю за 1 <code>Seq Scan</code>), низкая избирательность условия (фильтр возвращает 20–50% всей таблицы) или выражение в <code>WHERE</code> не совпадает с индексом.</li></ul>
+      </div>
+
+      
+      <h2>Шпаргалка по всем 6 типам индексов PostgreSQL</h2>
+                <table>
+                  <thead><tr><th>Тип</th><th>Внутренняя структура</th><th>Какие операции ускоряет</th><th>Размер и особенности</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>B-tree</b></td><td>Сбалансированное дерево со связанными листьями (TID)</td><td><code>=, &lt;, &lt;=, &gt;, &gt;=, BETWEEN, IN, ORDER BY, IS NULL, LIKE 'pref%'</code></td><td>50–100% от колонки; выбор по умолчанию для 90% задач</td></tr>
+                    <tr><td><b>Hash</b></td><td>Хеш-таблица корзин (buckets)</td><td><b>Только равенство <code>=</code></b> (не умеет диапазоны и сортировку!)</td><td>Компактнее B-tree на очень длинных строках/URL</td></tr>
+                    <tr><td><b>GIN</b></td><td>Инвертированный список: токен → список TID строк</td><td>Массивы (<code>@&gt;, &amp;&amp;</code>), <code>JSONB</code>, полнотекстовый поиск (<code>@@</code>)</td><td>Быстрый поиск, но тяжёлая запись и большой размер (до 100–300%)</td></tr>
+                    <tr><td><b>GiST</b></td><td>Дерево перекрывающихся ограничивающих областей (bounding boxes)</td><td>Геометрия, диапазоны (<code>daterange &amp;&amp;</code>), KNN поиск ближайших</td><td>Компактнее и быстрее на вставку, чем GIN, но поиск может требовать <code>Recheck</code></td></tr>
+                    <tr><td><b>SP-GiST</b></td><td>Непересекающееся разбиение пространства (quadtree / radix tree)</td><td>Точки на карте, префиксы текста (<code>^@</code>), IP-подсети (<code>inet</code>)</td><td>При поиске спускается строго по одной ветви</td></tr>
+                    <tr><td><b>BRIN</b></td><td>Хранит только <code>min/max</code> на каждые 128 страниц диска</td><td>Гигантские таблицы логов/сенсоров, физически растущие по времени/ID</td><td><b>В 1000 раз меньше B-tree</b> (мегабайты вместо гигабайт)! Бесполезен на случайных UUID</td></tr>
+                  </tbody>
+                </table>
+                <h2>Чтение плана EXPLAIN ANALYZE и виды сканирования</h2>
+                <ul>
+                  <li><b>Seq Scan:</b> последовательное чтение всей таблицы с диска от начала до конца.</li>
+                  <li><b>Index Scan:</b> спуск по дереву индекса за адресом строки (<code>TID</code>) + точечное чтение страницы самой таблицы (heap).</li>
+                  <li><b>Index Only Scan:</b> все запрошенные поля уже лежат в самом индексе (например, благодаря <code>INCLUDE</code>), ходить в таблицу вообще не нужно — максимальная скорость!</li>
+                  <li><b>Bitmap Index Scan + Bitmap Heap Scan:</b> когда строк нашлось средне (не 1 и не полтаблицы), СУБД сначала строит битовую карту нужных страниц диска по индексу, сортирует номера страниц и читает диск последовательно без лишних прыжков.</li>
+                </ul>
+                <p><b>Мониторинг и обслуживание:</b> неиспользуемые индексы (<code>idx_scan = 0</code>) тормозят каждый <code>INSERT/UPDATE</code> — их ищут в системном представлении <code>pg_stat_user_indexes</code>. При раздувании (bloat) после массовых удалений индекс перестраивают без блокировки таблицы командой <code>REINDEX INDEX CONCURRENTLY idx_name;</code> (а создают на живой прод-базе через <code>CREATE INDEX CONCURRENTLY</code>).</p>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Категории индексов, EXPLAIN ANALYZE и поиск неиспользуемых индексов</h3><pre><code>-- 1. Составной индекс (работает для reader_id, и для reader_id + loan_date, но НЕ только для loan_date!)
+CREATE INDEX idx_loans_reader_date ON loans(reader_id, loan_date);
+
+-- 2. Частичный + покрывающий (INCLUDE) индекс без блокировки таблицы
+CREATE INDEX CONCURRENTLY idx_active_users_email
+ON users(lower(email)) INCLUDE (first_name, last_name)
+WHERE is_active = true;
+
+-- 3. Замер реального плана и времени выполнения
+EXPLAIN ANALYZE
+SELECT first_name, last_name FROM users
+WHERE is_active = true AND lower(email) = &#x27;ivan@donstu.ru&#x27;;
+
+-- 4. Поиск бесполезных индексов, которые ни разу не использовались (idx_scan = 0)
+SELECT relname AS table_name, indexrelname AS index_name,
+       pg_size_pretty(pg_relation_size(indexrelid)) AS size
+FROM pg_stat_user_indexes
+WHERE idx_scan = 0 AND indexrelname NOT LIKE &#x27;%_pkey&#x27;;</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный разбор Лабораторной работы №3: ответы на все 17 контрольных вопросов методички по Индексам</h3>
+<ul>
+  <li><b>Как работает MVCC и почему в PostgreSQL даже для Index Only Scan нужна Карта видимости (Visibility Map)?</b> В PostgreSQL в записях самого B-tree индекса <b>не хранится информация о транзакциях</b> (жива строка или уже удалена параллельной транзакцией). Поэтому при <code>Index Only Scan</code> СУБД заглядывает в крошечную битовую карту <i>Visibility Map</i>: если вся страница таблицы давно очищена <code>VACUUM</code> («all-visible»), в таблицу идти не нужно (<code>Heap Fetches: 0</code> в <code>EXPLAIN ANALYZE</code>). Если же таблицу давно не вакуумировали, даже <code>Index Only Scan</code> начнёт дёргать страницы таблицы!</li>
+  <li><b>Как расшифровать строку <code>Seq Scan on users (cost=0.00..1529.00 rows=1 width=200) (actual time=15.23..15.24 rows=1 loops=1)</code>:</b>
+    <ul>
+      <li><code>cost=0.00..1529.00</code> — оценочная стоимость в условных единицах чтения страниц: <code>0.00</code> — цена до выдачи первой строки (у <code>Sort</code> она будет большой, так как пока всё не отсортируешь, первую строку не отдашь!), <code>1529.00</code> — полная цена чтения всех строк.</li>
+      <li><code>rows=1 width=200</code> — оценка планировщика по статистике <code>pg_stats</code> (ожидается 1 строка шириной ~200 байт). Сильное расхождение прогнозного <code>rows</code> и реального <code>actual rows</code> — сигнал запустить <code>ANALYZE table;</code>!</li>
+      <li><code>actual time=15.23..15.24</code> и <code>loops=1</code> — реальное время в миллисекундах (если <code>loops=10</code> внутри <code>Nested Loop</code>, реальное время узла нужно умножить на 10!).</li>
+    </ul>
+  </li>
+  <li><b>Разница GIN и GiST на пальцах:</b> для полнотекстового поиска или JSONB индекс <b>GIN</b> точный и примерно в 3 раза быстрее на чтении (сразу хранит точные списки строк для каждого слова/ключа), но строится и обновляется дольше (спасает буфер <code>fastupdate = on</code>). <b>GiST</b> — «с потерями» (хранит битовые сигнатуры/ограничивающие прямоугольники, поэтому требует перепроверки строк <code>Recheck Cond</code> в таблице), зато компактнее, быстрее на <code>UPDATE</code> и незаменим для геометрии PostGIS и исключающих ограничений непересечения дат (<code>EXCLUDE USING GIST (date_range WITH &amp;&amp;)</code>).</li>
+</ul>
+
+    </div>
+
+    
+    
+            <div class="card">
+              <h2>📄 Полный дословный текст исходной методички / презентации кафедры</h2>
+              <p style="color:var(--muted);font-size:13.5px;margin-top:0;">Весь текст документа без сокращений (удобно искать нужный термин через <code>Cmd+F</code> / <code>Ctrl+F</code>):</p>
+              <details open>
+                <summary style="cursor:pointer;font-weight:700;color:var(--primary);margin-bottom:12px;">Свернуть / развернуть полный текст документа (38,810 символов)</summary>
+                <div class="raw-manual">FILE: ЛАБОРАТОРНАЯ РАБОТА 3.pdf | PAGES: 32
+
+--- PAGE 1 ---
+ЛАБОРАТОРНАЯ РАБОТА 3. ИНДЕКСЫ
+3.1. Цель и содержание
+Цель лабораторной работы: научиться применять индексы для повышения
+производительности баз данных, особенно при работе с большими объемами
+данных.
+В рамках лабораторной работы необходимо решить следующие задачи:
+• научиться создавать различные категории индексов;
+• получить навыки использования различных типов индексов;
+• получить навыки по анализу планов выполнения запросов;
+• научиться измерять влияние индексов на производительность;
+• освоить мониторинг и обслуживание индексов.
+3.2. Формируемые компетенции
+Лабораторная работа направлена на формирование компетенций согласно
+РПД.
+3.3. Теоретическая часть
+Индекс – это физический объект базы данных, построенный над одним
+или несколькими столбцами таблицы. В PostgreSQL есть несколько типов
+индексов и, соответственно, способов их использования. Индексы
+применяются для решения следующих задач:
+1. Оптимизация производительности – индекс позволяет эффективно
+выбирать из таблицы небольшое число строк. Что такое «небольшое» число,
+определяется общим количеством строк в таблице и параметрами плана
+выполнения;
+2. Контроль ограничений – индекс позволяет проверять заданные для строк
+ограничения. Например, для проверки ограничения UNIQUE автоматически
+создается индекс по соответствующему столбцу.
+В следующем примере показано, как использовать GIST-индекс для запрета
+перекрывающихся диапазонов дат.
+CREATE TABLE no_date_overlap ( date_range daterange,
+EXCLUDE USING GIST (date_range WITH &amp;&amp;) );
+Проверим, попытавшись создать перекрывающиеся диапазоны:
+car_portal=# INSERT INTO no_date_overlap values(&#x27;[2010-01-01, 2020-01-
+01)&#x27;); INSERT 0 1
+
+--- PAGE 2 ---
+car_portal=# INSERT INTO no_date_overlap values(&#x27;[2010-01-01, 2017-01-
+01)&#x27;); ERROR: conflicting key value violates exclusion constraint
+&quot;no_date_overlap_date_range_excl&quot;
+DETAIL: Key (date_range)=([2010-01-01,2017-01-01)) conflicts with existing
+key (date_range)=([2010-01-01,2020-01-01)).
+3.3.1. Синтаксис создания индекса
+Индексы создаются командой CREATE INDEX. Поскольку индекс –
+физический объект базы данных, мы можем указать табличное пространство
+и параметр хранения storage_parameter. Индекс можно строить по столбцам
+или по выражениям. Элементы индекса можно сортировать в порядке
+возрастания (ASC) или убывания (DESC). Кроме того, можно задать порядок
+сортировки для значений NULL – в начале или в конце индекса. Если индекс
+создается по текстовым полям, то можно также задать порядок сравнения
+(collation). Ниже приведен полный синтаксис команды.
+CREATE [ UNIQUE ] INDEX [ CONCURRENTLY ] [ [ IF NOT EXISTS ]
+name ] ON table_name [ USING method ]
+( { column_name | ( expression ) } [ COLLATE collation ] [ opclass ] [ ASC |
+DESC ] [ NULLS { FIRST | LAST } ] [, ...] )
+[ WITH ( storage_parameter = value [, ... ] ) ] [ TABLESPACE
+tablespace_name ] [ WHERE predicate ]
+Для первичных и уникальных ключей индексы создаются автоматически.
+3.3.2. Избирательность индекса
+Рассмотрим таблицу account_history в базе данных для сайта торговли
+автомобилями. У ограничения уникальности UNIQUE (account_id, search_key,
+search_date) есть две цели. Первая – проверка того, что ни один ключ поиска
+не вставляется дважды для одной и той же даты, даже если пользователь искал
+по нему несколько раз. Вторая – быстрая выборка данных. Пусть требуется
+вывести последние 10 поисков данного пользователя. Запрос может выглядеть
+так:
+SELECT search_key FROM account_history WHERE account_id =
+&lt;account&gt; GROUP BY search_key ORDER BY max(search_date) limit 10;
+Этот запрос возвращает 10 записей, содержащих ключи поиска
+search_key, упорядоченные по дате поиска search_date. Если таблица
+account_history содержит миллионы строк, то чтение всех данных займет очень
+много времени. Ноне в этом случае, поскольку наличие уникального индекса
+позволяет читать данные только для одного указанного пользователя.
+
+--- PAGE 3 ---
+Если таблица мала, то индексы над ней не используются. В этом случае
+планировщик PostgreSQL предпочитает просматривать таблицу целиком.
+Чтобы убедиться в этом, заполним таблицу account_history совсем небольшим
+набором данных:
+WITH test_account AS (
+INSERT INTO account VALUES (1000, &#x27;test_first_name&#x27;, &#x27;test_last_name&#x27;,
+&#x27;test@email.com&#x27;, &#x27;password&#x27;)
+RETURNING account_id
+),car AS ( SELECT i as car_model FROM (VALUES(&#x27;brand=BMW&#x27;),
+(&#x27;brand=WV&#x27;)) AS foo(i)
+),manufacturing_date AS ( SELECT &#x27;year=&#x27;|| i as date FROM generate_series
+(2015, 2014, -1) as foo(i))
+INSERT INTO account_history (account_id, search_key, search_date)
+SELECT account_id, car.car_model||&#x27;&amp;&#x27;||manufacturing_date.date,
+current_date FROM test_account, car, manufacturing_date;
+VACUUM ANALYZE;
+Чтобы узнать, используется ли индекс, выполним такой запрос:
+car_portal=&gt; SELECT search_key FROM account_history WHERE
+account_id = 1000 GROUP BY search_key ORDER BY max(search_date)
+limit 10;
+search_key --------------------- brand=WV&amp;year=2014
+brand=BMW&amp;year=2014 brand=WV&amp;year=2015 brand=BMW&amp;year=2015
+(4 rows)
+car_portal=&gt; EXPLAIN SELECT search_key FROM account_history
+WHERE account_id = 1000 GROUP BY search_key ORDER BY
+max(search_date) limit 10;
+QUERY PLAN -------------------------------------------------------------------------------
+--- Limit (cost=1.17..1.18 rows=3 width=23)
+-&gt; Sort (cost=1.17..1.18 rows=3 width=23)
+Sort Key: (max(search_date))
+-&gt; HashAggregate (cost=1.12..1.15 rows=3 width=23) Group Key: search_key
+-&gt; Seq Scan on account_history (cost=0.00..1.10 rows=4 width=23) Filter:
+(account_id = 1000)
+
+--- PAGE 4 ---
+В этом примере индекс не используется. Планировщик решает, применять
+индекс или нет, сообразуясь со стоимостью плана выполнения. Для одного и
+того же запроса, но с разными параметрами планировщик может выбрать
+разные планы, ориентируясь на гистограмму распределения данных. Даже
+если набор данных велик, но предикат, заданный в условии, отфильтровывает
+мало данных, индекс использоваться не будет. Чтобы продемонстрировать
+такую ситуацию, добавим строки еще для одной учетной записи и выполним
+запрос снова:
+WITH test_account AS (
+INSERT INTO account VALUES (2000, &#x27;test_first_name&#x27;,
+&#x27;test_last_name&#x27;,&#x27;test2@email.com&#x27;, &#x27;password&#x27;) RETURNING account_id
+),car AS ( SELECT i as car_model FROM (VALUES(&#x27;brand=BMW&#x27;),
+(&#x27;brand=WV&#x27;), (&#x27;brand=Audi&#x27;), (&#x27;brand=MB&#x27;)) AS foo(i)
+),manufacturing_date AS ( SELECT &#x27;year=&#x27;|| i as date FROM generate_series
+(2017, 1900, -1) as foo(i))
+INSERT INTO account_history (account_id, search_key, search_date)
+SELECT account_id, car.car_model||&#x27;&amp;&#x27;||manufacturing_date.date,
+current_date
+FROM test_account, car, manufacturing_date;
+VACUUM ANALYZE;
+Выполняем запрос для второй учетной записи:
+car_portal=&gt; EXPLAIN SELECT search_key FROM account_history
+WHERE account_id = 2000 GROUP BY search_key ORDER BY
+max(search_date) limit 10;
+QUERY PLAN -------------------------------------------------------------------------------
+----- Limit (cost=27.10..27.13 rows=10 width=23)
+-&gt; Sort (cost=27.10..28.27 rows=468 width=23) Sort Key: (max(search_date))
+-&gt; HashAggregate (cost=12.31..16.99 rows=468 width=23) Group Key:
+search_key
+-&gt; Seq Scan on account_history (cost=0.00..9.95 rows=472 width=23) Filter:
+(account_id = 2000)
+(7 rows)
+Индекс и на этот раз не используется, потому что выгоднее прочитать всю
+таблицу. Избирательность индекса очень низкая, т. к. для учетной записи 2000
+имеется 427 строк, а для учетной записи 1000 – только четыре строки:
+
+--- PAGE 5 ---
+car_portal=&gt; SELECT count(*), account_id FROM account_history group by
+account_id;
+count | account_id
+-------+------------
+472 | 2000
+4 | 1000
+(2 rows)
+Наконец, выполним тот же запрос для учетной записи 1000. В этом случае
+избирательность высокая, поэтому индекс используется:
+EXPLAIN SELECT search_key FROM account_history WHERE account_id
+= 1000
+GROUP BY search_key ORDER BY max(search_date) limit 10; QUERY
+PLAN
+Limit (cost=8.71..8.72 rows=4 width=23) -&gt; Sort (cost=8.71..8.72 rows=4
+width=23) Sort Key: (max(search_date))
+-&gt; GroupAggregate (cost=8.60..8.67 rows=4 width=23) Group Key:
+search_key
+-&gt; Sort (cost=8.60..8.61 rows=4 width=23) Sort Key: search_key
+-&gt; Bitmap Heap Scan on account_history (cost=4.30..8.56 rows=4 width=23)
+Recheck Cond: (account_id = 1000)
+-&gt; Bitmap Index Scan on
+account_history_account_id_search_key_search_date_key (cost=0.00..4.30
+rows=4 width=0)
+Index Cond: (account_id = 1000) (11 rows)
+3.3.3. Типы индексов
+PostgreSQL поддерживает индексы разных типов, каждый из них
+применяется в определенных ситуациях и имеет свою внутреннюю
+структуру.
+1. B-tree индексы - принципы функционирования
+B-tree (Balanced Tree) - это тип индекса по умолчанию в PostgreSQL. Он
+выбирается, когда в команде CREATE INDEX тип не указан.
+Структура B-дерева:
+
+--- PAGE 6 ---
+• Сбалансированное дерево, где все листья находятся на одном уровне
+• Каждый узел содержит несколько ключей (не один, как в бинарном
+дереве)
+• Внутренние узлы содержат ключи и указатели на дочерние узлы
+• Листовые узлы содержат ключи и указатели на строки таблицы (TID -
+Tuple ID)
+• Листовые узлы связаны между собой для эффективного сканирования
+диапазонов
+Принцип работы:
+1. При поиске значения алгоритм начинает с корня
+2. На каждом уровне выбирается нужная ветвь на основе сравнения
+ключей
+3. Поиск продолжается до листового узла
+4. Сложность поиска: O(log n)
+Пример создания:
+sql
+CREATE INDEX idx_users_email ON users(email);
+-- По умолчанию создается B-tree
+Применение:
+• Сравнения: =, &lt;, &lt;=, &gt;, &gt;=
+• Диапазоны: BETWEEN, IN
+• Сортировка: ORDER BY
+• Поиск по префиксу: LIKE &#x27;prefix%&#x27; (но НЕ LIKE &#x27;%suffix&#x27;)
+• NULL значения: IS NULL, IS NOT NULL
+Особенности:
+• Занимает примерно 50-100% от размера индексируемых данных
+• Поддерживает уникальные индексы
+• Эффективен для данных с высокой кардинальностью (много
+уникальных значений)
+2. Hash индексы - принципы функционирования
+
+--- PAGE 7 ---
+Hash-индексы используют хеш-таблицу для быстрого поиска по точному
+совпадению.
+Структура:
+• Массив корзин (buckets), каждая содержит цепочку элементов
+• Хеш-функция преобразует значение ключа в номер корзины
+• Элементы с одинаковым хешем хранятся в одной корзине (коллизии)
+Принцип работы:
+1. Хеш-функция вычисляет хеш от искомого значения
+2. Находится соответствующая корзина
+3. Просматривается цепочка элементов в корзине
+4. Сложность поиска: O(1) в среднем случае
+Пример создания:
+sql
+CREATE INDEX idx_users_hash ON users USING HASH(email);
+Применение:
+• ТОЛЬКО для сравнения на равенство: =
+• НЕ поддерживает: &lt;, &gt;, BETWEEN, ORDER BY, LIKE
+Особенности:
+• До PostgreSQL 10 были проблемы с надежностью (исправлено)
+• Обычно НЕ быстрее B-tree для простых типов данных
+• Может быть полезен для очень специфических случаев
+• Занимает меньше места, чем B-tree
+• Рекомендация: используйте B-tree по умолчанию
+Когда использовать:
+sql
+-- Хорош для точных совпадений больших строк
+CREATE INDEX idx_long_strings_hash ON table USING
+HASH(very_long_text_column);
+
+--- PAGE 8 ---
+-- НЕ подходит для диапазонов
+SELECT * FROM users WHERE age &gt; 25; -- Hash НЕ поможет!
+3. GIN индексы - принципы функционирования
+GIN (Generalized Inverted Index) - обобщенный инвертированный индекс
+для составных значений.
+Структура:
+• Инвертированный список: ключ → список строк, содержащих этот
+ключ
+• B-tree для хранения ключей
+• Posting list (списки позиций) для каждого ключа
+• Posting tree для больших списков
+Принцип работы:
+1. Составное значение разбивается на элементы (токены)
+2. Каждый элемент становится ключом в индексе
+3. Для каждого ключа хранится список TID (идентификаторов строк)
+4. При поиске ищутся все ключи, затем пересекаются списки TID
+Пример создания:
+sql
+-- Для массивов
+CREATE INDEX idx_tags_gin ON articles USING GIN(tags);
+-- Для полнотекстового поиска
+CREATE INDEX idx_content_gin ON articles USING GIN(to_tsvector(&#x27;russian&#x27;,
+content));
+-- Для JSONB
+CREATE INDEX idx_data_gin ON documents USING GIN(data);
+Применение:
+• Массивы: @&gt;, &lt;@, &amp;&amp;, =
+• JSONB: @&gt;, ?, ?|, ?&amp;
+
+--- PAGE 9 ---
+• Полнотекстовый поиск: @@
+• hstore: операторы работы с ключ-значение
+Примеры запросов:
+sql
+-- Поиск по массиву тегов
+SELECT * FROM articles WHERE tags @&gt; ARRAY[&#x27;postgresql&#x27;, &#x27;indexes&#x27;];
+-- Поиск в JSONB
+SELECT * FROM documents WHERE data @&gt; &#x27;{&quot;status&quot;: &quot;active&quot;}&#x27;;
+-- Полнотекстовый поиск
+SELECT * FROM articles
+WHERE to_tsvector(&#x27;russian&#x27;, content) @@ to_tsquery(&#x27;russian&#x27;, &#x27;индекс &amp; база&#x27;);
+Особенности:
+• Быстрый поиск, но медленная вставка/обновление
+• Может занимать много места (больше исходных данных)
+• Поддерживает fastupdate для буферизации изменений
+• Отлично для read-heavy нагрузок
+Параметры оптимизации:
+sql
+CREATE INDEX idx_tags_gin ON articles USING GIN(tags)
+WITH (fastupdate = on, gin_pending_list_limit = 4096);
+4. GiST индексы - принципы функционирования
+GiST (Generalized Search Tree) - обобщенное дерево поиска для сложных
+типов данных.
+Структура:
+• Сбалансированное дерево (как B-tree)
+• Каждый узел представляет ограничивающий объем (bounding box)
+• Дочерние узлы содержатся внутри родительского объема
+
+--- PAGE 10 ---
+• Поддерживает перекрывающиеся области
+Принцип работы:
+1. Пространство данных разбивается на перекрывающиеся области
+2. Каждый узел хранит предикат, описывающий подмножество данных
+3. При поиске обходятся все подходящие ветви (может быть несколько)
+4. Спускаемся по дереву до листьев
+Пример создания:
+sql
+-- Для геометрических данных
+CREATE INDEX idx_locations_gist ON places USING GiST(location);
+-- Для диапазонов
+CREATE INDEX idx_date_ranges ON events USING GiST(date_range);
+-- Для полнотекстового поиска (альтернатива GIN)
+CREATE INDEX idx_content_gist ON articles USING GiST(to_tsvector(&#x27;russian&#x27;,
+content));
+Применение:
+• Геометрические типы: точки, линии, многоугольники
+• Диапазоны: int4range, tsrange, daterange
+• Сетевые адреса: inet, cidr
+• Полнотекстовый поиск (медленнее GIN, но компактнее)
+• Операторы: &lt;&lt;, &gt;&gt;, &amp;&lt;, &amp;&gt;, &amp;&amp;, @&gt;, &lt;@
+Примеры запросов:
+sql
+-- Геометрический поиск
+SELECT * FROM places
+WHERE location &amp;&amp; ST_MakeEnvelope(-74, 40, -73, 41, 4326);
+
+--- PAGE 11 ---
+-- Поиск пересекающихся диапазонов
+SELECT * FROM events
+WHERE date_range &amp;&amp; daterange(&#x27;2024-01-01&#x27;, &#x27;2024-12-31&#x27;);
+-- Поиск содержащихся объектов
+SELECT * FROM regions
+WHERE boundary @&gt; ST_MakePoint(-73.9, 40.7);
+Особенности:
+• Быстрее вставка/обновление, чем у GIN
+• Медленнее поиск, чем у GIN (для полнотекстового поиска)
+• Меньше размер индекса, чем у GIN
+• Поддерживает k-nearest neighbor (KNN) поиск
+GIN vs GiST:
+Характеристика GIN GiST
+Размер индекса Больше Меньше
+Скорость поиска Быстрее Медленнее
+Скорость вставки Медленнее Быстрее
+Точность Точный Может требовать recheck
+Использование Точный поиск элементов Пространственные данные
+5. SP-GiST индексы - принципы функционирования
+SP-GiST (Space-Partitioned GiST) - дерево поиска с разбиением
+пространства.
+Структура:
+• Неявная структура дерева (не обязательно сбалансированное)
+• Узлы делят пространство на непересекающиеся области
+• Поддерживает различные стратегии разбиения: quadtree, k-d дерево,
+radix дерево
+
+--- PAGE 12 ---
+Принцип работы:
+1. Пространство рекурсивно делится на непересекающиеся части
+2. Каждый внутренний узел содержит разделяющее значение
+3. Дочерние узлы соответствуют разным частям пространства
+4. Поиск идет только по одной ветви (в отличие от GiST)
+Пример создания:
+sql
+-- Для точек (quadtree)
+CREATE INDEX idx_points_spgist ON locations USING
+SPGIST(point_column);
+-- Для текстовых данных (radix tree)
+CREATE INDEX idx_names_spgist ON users USING SPGIST(name text_ops);
+-- Для диапазонов IP-адресов
+CREATE INDEX idx_ip_spgist ON network_logs USING SPGIST(ip_address
+inet_ops);
+Применение:
+• Геометрические точки (2D, 3D)
+• Диапазоны с непересекающимися значениями
+• Текстовые данные (префиксный поиск)
+• Сетевые адреса (IP)
+Примеры запросов:
+sql
+-- Поиск ближайших точек
+SELECT * FROM locations
+ORDER BY point_column &lt;-&gt; point(10.5, 20.3)
+LIMIT 5;
+
+--- PAGE 13 ---
+-- Префиксный поиск
+SELECT * FROM users
+WHERE name ^@ &#x27;John&#x27;; -- начинается с &quot;John&quot;
+-- Поиск по IP-диапазону
+SELECT * FROM network_logs
+WHERE ip_address &lt;&lt; inet &#x27;192.168.1.0/24&#x27;;
+Особенности:
+• Несбалансированное дерево (глубина может варьироваться)
+• Более компактный, чем GiST для некоторых данных
+• Хорош для данных с естественной иерархией
+• Поддерживает KNN (k-nearest neighbor) операции
+SP-GiST vs GiST:
+• SP-GiST: непересекающиеся области, одна ветвь при поиске
+• GiST: перекрывающиеся области, может потребоваться несколько
+ветвей
+6. BRIN индексы - принципы функционирования
+BRIN (Block Range INdex) - блочно-диапазонный индекс для очень больших
+таблиц.
+Структура:
+• Индекс хранит сводную информацию о диапазонах страниц
+• Каждая запись индекса описывает блок последовательных страниц
+• Для каждого блока хранится: минимум, максимум (или другие
+агрегаты)
+• Очень компактный: в тысячи раз меньше B-tree
+Принцип работы:
+1. Таблица делится на диапазоны страниц (по умолчанию 128 страниц)
+2. Для каждого диапазона вычисляются min/max значения
+3. При поиске сканируются только блоки, где значение может находиться
+4. Внутри блока выполняется последовательное сканирование
+
+--- PAGE 14 ---
+Пример создания:
+sql
+-- По умолчанию (128 страниц на диапазон)
+CREATE INDEX idx_logs_created_brin ON logs USING BRIN(created_at);
+-- С настройкой размера блока
+CREATE INDEX idx_sensor_data_brin ON sensor_data
+USING BRIN(timestamp)
+WITH (pages_per_range = 256);
+Применение:
+• Очень большие таблицы (миллиарды строк)
+• Данные естественно упорядочены (временные ряды, логи)
+• Колонки с хорошей корреляцией с физическим порядком
+• Когда место на диске критично
+Когда BRIN эффективен:
+sql
+-- ХОРОШО: временные данные, вставляемые последовательно
+CREATE TABLE sensor_readings (
+timestamp TIMESTAMP,
+sensor_id INT,
+value NUMERIC
+);
+CREATE INDEX idx_readings_time_brin ON sensor_readings USING
+BRIN(timestamp);
+-- ХОРОШО: логи с монотонно растущим ID
+CREATE TABLE application_logs (
+log_id BIGSERIAL,
+message TEXT,
+
+--- PAGE 15 ---
+created_at TIMESTAMP
+);
+CREATE INDEX idx_logs_brin ON application_logs USING BRIN(log_id);
+-- ПЛОХО: случайно распределенные данные
+CREATE TABLE users (
+user_id UUID DEFAULT gen_random_uuid(),
+email TEXT
+);
+-- BRIN на UUID будет неэффективен!
+Особенности:
+• Размер: в 100-1000 раз меньше B-tree
+• Скорость: медленнее B-tree, но лучше, чем Seq Scan
+• Maintenance: требует периодической перестройки при обновлениях
+• Корреляция: эффективность зависит от физической упорядоченности
+Пример производительности:
+Таблица: 1 млрд строк, 80 GB
+• B-tree индекс: ~17 GB, поиск 0.1-1 мс
+• BRIN индекс: ~3 MB, поиск 10-50 мс
+• Seq Scan: 80 GB, поиск 30+ секунд
+Проверка корреляции (должна быть близка к 1 или -1):
+sql
+SELECT tablename, attname, correlation
+FROM pg_stats
+WHERE tablename = &#x27;sensor_readings&#x27;
+AND attname = &#x27;timestamp&#x27;;
+-- correlation близко к 1.0 = отлично для BRIN
+-- correlation близко к 0.0 = используйте B-tree
+
+--- PAGE 16 ---
+3.3.4. Категории индексов
+Индексы можно классифицировать следующим образом:
+1. Частичный индекс – индексируется только подмножество таблицы,
+удовлетворяющее заданному предикату; в определении индекса присутствует
+фраза WHERE. Идея в том, чтобы уменьшить размер индекса, сделав его более
+быстрым и удобным для обслуживания.
+2. Уникальный индекс – гарантирует, что каждое значение встречается только
+один раз. В таблице account со столбцом email ассоциировано ограничение
+уникальности. Оно реализуется уникальным индексом, о чем свидетельствует
+метакоманда \d.
+\d account
+Table &quot;car_portal_app.account&quot;
+Column | Type | Collation | Nullable | Default ------------+---------+-----------+----
+------+---------------------
+------------------------
+account_id | integer | | not null | nextval(&#x27;account_account_id_seq&#x27;::regclass)
+first_name | text | | not null | last_name | text | | not null | email | text | | not null
+| password | text | | not null | Indexes:
+&quot;account_pkey&quot; PRIMARY KEY, btree (account_id) &quot;account_email_key&quot;
+UNIQUE CONSTRAINT, btree (email)
+3. Индекс по нескольким столбцам применяется для поддержки запросов
+определенного вида. Рассмотрим запрос:
+SELECT * FROM table WHERE column1 = constant1 and column2 =
+constant2 AND ... columnn = constantn;
+В этом случае можно создать индекс по столбцам column1 , column2, …,
+columnn, если n меньше или равно 32;
+4. Индекс по выражению можно строить не только по нескольким столбцам,
+но и по выражениям, включающим вызовы функций.
+Индекс может относиться сразу к нескольким категориям, например
+возможен уникальный частичный индекс. Это позволяет гибко
+приспосабливаться к бизнес-требованиям или добиваться максимального
+быстродействия. Так, в следующих главах мы воспользуемся индексом по
+результатам функции lower() или upper()
+
+--- PAGE 17 ---
+car_portal=&gt; CREATE index on account(lower(first_name)); CREATE
+INDEX
+Такой индекс позволяет искать учетную запись по имени владельца без учета
+регистра:
+SELECT * FROM account WHERE lower(first_name) = lower(&#x27;foo&#x27;);
+Индекс по выражению используется, только если выражение во фразе WHERE
+В ТОЧНОСТИ совпадает с выражением, по которому строился индекс.
+Еще одно применение индекса по выражению – фильтрация строк после
+приведения к другому типу данных. Например, время вылета можно хранить
+в виде timestamp, но ищем мы часто по дате, а не по времени.
+Как уже было сказано, индекс может быть одновременно уникальным и
+частичным. Предположим, что имеется таблица employee, в которой у каждого
+работника, за исключением главы компании, имеется начальник. Это можно
+смоделировать с помощью самоссылающейся таблицы:
+REATE TABLE employee (employee_id INT PRIMARY KEY, supervisor_id
+INT); ALTER TABLE employee ADD CONSTRAINT supervisor_id_fkey
+FOREIGN KEY (supervisor_id) REFERENCES employee(employee_id);
+Для гарантии того, что существует только одна строка без начальника, можно
+добавить такой уникальный индекс:
+CREATE UNIQUE INDEX ON employee ((1)) WHERE supervisor_id IS
+NULL;
+Уникальный индекс по константному выражению (1) допускает только одну
+строку со значением null. При вставке первой такой строки будет построен
+индекс с ключом 1. Вторая попытка вставить строку со значением null
+приведет к ошибке, потому что ключ 1 уже есть:
+car_portal=&gt; INSERT INTO employee VALUES (1, NULL); INSERT 0 1
+car_portal=&gt; INSERT INTO employee VALUES (2, 1); INSERT 0 1
+car_portal=&gt; INSERT INTO employee VALUES (3, NULL);
+ERROR: duplicate key value violates unique constraint &quot;employee_expr_idx&quot;
+DETAIL: Key ((1))=(1) already exists.
+В настоящее время по нескольким столбцам можно строить только индексы
+типов B-tree, GIN , GIST и BRIN . При создании многостолбцового индекса
+порядок столбцов важен. Поскольку многостолбцовый индекс обычно
+большой, планировщик может предпочесть последовательный просмотр
+таблицы, а не поиск по индексу.
+
+--- PAGE 18 ---
+3.3.5. Рекомендации по работе с индексами
+Часто бывает полезно индексировать столбцы, встречающиеся в
+предикатах и внешних ключах. Это дает PostgreSQL возможность не
+просматривать таблицу последовательно, а искать по индексу. Индексы дают
+выигрыш не только при выполнении SELECT, но также DELETE и UPDATE.
+Есть несколько случаев, когда индекс не используется; чаще всего это
+происходит, когда таблица мала.
+Для больших таблиц надо тщательно планировать емкость системы
+хранения, потому что размеры индексов могут быть очень велики. Отметим
+также, что наличие индексов снижает скорость вставки, потому что требуется
+обновлять индексы, а на это тоже уходит время.
+Есть несколько каталожных таблиц и функций, полезных для обслужива
+ния индексов, например таблица pg_stat_all_indexes, в которой хранится
+статистика использования индексов.
+При создании индексов проверяйте, что индекса по тем же столбцам
+(или выражениям) еще не существует, иначе могут появиться дублирующие
+индексы. PostgreSQL в этом случае не выдает предупреждений:
+car_portal=# CREATE index on car_portal_app.account(first_name);
+CREATE INDEX
+car_portal=# CREATE index on car_portal_app.account(first_name);
+CREATE INDEX
+Редко, но бывает, что индекс чрезмерно разрастается. Для
+перестраивания индекса PostgreSQL предоставляет команду REINDEX.
+Отметим, что REINDEX – блокирующая команда. Чтобы обойти эту проблему,
+можно параллельно (без блокировки) создать индекс, идентичный исходному,
+а затем удалить исходный.
+Параллельное создание индекса – предпочтительное решение в
+активных системах, но оно требует больше ресурсов, чем обычное
+индексирование. К тому же при параллельном индексировании можно
+столкнуться с подводными камнями; иногда создание индексов завершается
+неудачно, и тогда остается некорректный индекс. Его можно удалить или
+перестроить, соответственно, командами DROP и REINDEX. Ниже приведена
+команда (блокирующая) перестраивания индекса
+account_history_account_id_search_key_search_date_key:
+car_portal=# REINDEX index
+car_portal_app.account_history_account_id_search_key_search_date_key;
+REINDEX
+
+--- PAGE 19 ---
+Другой, неблокирующий способ параллельного создания индекса выглядит
+так:
+car_portal=# CREATE UNIQUE INDEX CONCURRENTLY ON
+car_portal_app.account_history(account_id, search_key, search_date);
+CREATE INDEX
+Наконец, нужно удалить старый индекс. В данном случае мы не можем
+воспользоваться командой DROP INDEX, потому что индекс был создан
+неявно для поддержки ограничения уникальности. Чтобы избавиться от него,
+нужно удалить ограничение:
+car_portal=# ALTER TABLE car_portal_app.account_history DROP
+CONSTRAINT account_history_account_id_search_key_search_date_key;
+ALTER TABLE
+А затем снова добавить его:
+car_portal=&gt; ALTER TABLE account_history ADD CONSTRAINT
+account_history_account_id_search_key_search_date_key UNIQUE USING
+INDEX account_history_account_id_search_key_search_date_idx;
+NOTICE: ALTER TABLE / ADD CONSTRAINT USING INDEX will
+rename index &quot;account_history_account_id_search_key_search_date_idx&quot; to
+&quot;account_history_account_id_search_key_search_date_key&quot;
+ALTER TABLE
+3.3.6 Измерение влияния индексов на производительность
+Команды EXPLAIN и EXPLAIN ANALYZE
+EXPLAIN показывает план выполнения запроса без его выполнения:
+sql
+EXPLAIN SELECT * FROM users WHERE email = &#x27;test@example.com&#x27;;
+EXPLAIN ANALYZE выполняет запрос и показывает реальное время:
+sql
+EXPLAIN ANALYZE SELECT * FROM users WHERE email =
+&#x27;test@example.com&#x27;;
+Ключевые метрики в плане:
+• cost: оценочная стоимость (startup cost..total cost)
+• rows: оценка количества строк
+
+--- PAGE 20 ---
+• width: средняя ширина строки в байтах
+• actual time: реальное время выполнения (мс)
+• loops: количество повторений операции
+Типы сканирования:
+1. Seq Scan - последовательное сканирование (читает всю таблицу)
+2. Index Scan - поиск по индексу + чтение таблицы
+3. Index Only Scan - только индекс (если все нужные колонки в индексе)
+4. Bitmap Index Scan - сначала собирается битовая карта, потом читается
+таблица
+Пример анализа:
+sql
+-- Без индекса
+EXPLAIN ANALYZE
+SELECT * FROM users WHERE email = &#x27;user@example.com&#x27;;
+-- Seq Scan on users (cost=0.00..1529.00 rows=1 width=200)
+-- (actual time=15.234..15.238 rows=1 loops=1)
+-- Planning Time: 0.123 ms
+-- Execution Time: 15.456 ms
+-- С индексом
+CREATE INDEX idx_users_email ON users(email);
+EXPLAIN ANALYZE
+SELECT * FROM users WHERE email = &#x27;user@example.com&#x27;;
+-- Index Scan using idx_users_email on users (cost=0.42..8.44 rows=1
+width=200)
+-- (actual time=0.045..0.047 rows=1 loops=1)
+-- Planning Time: 0.234 ms
+-- Execution Time: 0.125 ms
+
+--- PAGE 21 ---
+-- Улучшение: с 15.456 мс до 0.125 мс (в 123 раза быстрее!)
+Размер индексов
+Проверка размера индекса:
+sql
+-- Размер конкретного индекса
+SELECT pg_size_pretty(pg_relation_size(&#x27;idx_users_email&#x27;)) as index_size;
+-- Размер всех индексов таблицы
+SELECT
+indexrelname as index_name,
+pg_size_pretty(pg_relation_size(indexrelid)) as index_size
+FROM pg_stat_user_indexes
+WHERE relname = &#x27;users&#x27;
+ORDER BY pg_relation_size(indexrelid) DESC;
+-- Общий размер таблицы и индексов
+SELECT
+pg_size_pretty(pg_table_size(&#x27;users&#x27;)) as table_size,
+pg_size_pretty(pg_indexes_size(&#x27;users&#x27;)) as indexes_size,
+pg_size_pretty(pg_total_relation_size(&#x27;users&#x27;)) as total_size;
+Типичные размеры индексов (относительно данных):
+• B-tree: 50-100% от размера индексируемых колонок
+• Hash: 40-80%
+• GIN: 100-300% (может быть больше исходных данных!)
+• GiST: 80-150%
+• BRIN: 0.01-0.1% (в 1000 раз меньше!)
+3.3.7: Мониторинг и обслуживание индексов
+Статистика использования индексов
+
+--- PAGE 22 ---
+pg_stat_user_indexes - основная системная таблица для мониторинга:
+sql
+SELECT
+schemaname,
+tablename,
+indexrelname as index_name,
+idx_scan as index_scans,
+idx_tup_read as tuples_read,
+idx_tup_fetch as tuples_fetched,
+pg_size_pretty(pg_relation_size(indexrelid)) as index_size
+FROM pg_stat_user_indexes
+WHERE schemaname = &#x27;public&#x27;
+ORDER BY idx_scan ASC;
+Поиск неиспользуемых индексов:
+sql
+-- Индексы, которые никогда не использовались
+SELECT
+schemaname || &#x27;.&#x27; || tablename as table,
+indexrelname as index,
+pg_size_pretty(pg_relation_size(indexrelid)) as size
+FROM pg_stat_user_indexes
+WHERE idx_scan = 0
+AND indexrelname NOT LIKE &#x27;%_pkey&#x27; -- кроме первичных ключей
+ORDER BY pg_relation_size(indexrelid) DESC;
+Эффективность индексов:
+sql
+-- Соотношение считанных и возвращенных строк
+SELECT
+indexrelname as index,
+
+--- PAGE 23 ---
+idx_scan,
+idx_tup_read,
+idx_tup_fetch,
+CASE
+WHEN idx_tup_read = 0 THEN 0
+ELSE round((idx_tup_fetch::numeric / idx_tup_read * 100), 2)
+END as efficiency_percent
+FROM pg_stat_user_indexes
+WHERE idx_scan &gt; 0
+ORDER BY efficiency_percent ASC;
+Обслуживание индексов
+1. REINDEX - перестройка индекса:
+sql
+-- Перестройка одного индекса (с блокировкой!)
+REINDEX INDEX idx_users_email;
+-- Перестройка всех индексов таблицы
+REINDEX TABLE users;
+-- Перестройка всех индексов схемы
+REINDEX SCHEMA public;
+2. REINDEX CONCURRENTLY - без блокировки (PostgreSQL 12+):
+sql
+REINDEX INDEX CONCURRENTLY idx_users_email;
+3. CREATE INDEX CONCURRENTLY - создание без блокировки:
+sql
+CREATE INDEX CONCURRENTLY idx_users_created_at ON users(created_at);
+4. Удаление неиспользуемых индексов:
+sql
+
+--- PAGE 24 ---
+-- Проверяем перед удалением!
+DROP INDEX CONCURRENTLY idx_rarely_used;
+Раздувание индексов (bloat)
+Проверка раздувания:
+sql
+SELECT
+schemaname || &#x27;.&#x27; || tablename as table,
+indexrelname as index,
+pg_size_pretty(pg_relation_size(indexrelid)) as size,
+100 * (pg_relation_size(indexrelid)::numeric /
+NULLIF(pg_relation_size(tablename::regclass), 0)) as index_ratio
+FROM pg_stat_user_indexes
+WHERE schemaname = &#x27;public&#x27;
+ORDER BY pg_relation_size(indexrelid) DESC;
+Когда нужен REINDEX:
+• Индекс значительно больше ожидаемого размера
+• После массовых UPDATE/DELETE операций
+• Снижение производительности запросов
+• Периодически для критичных индексов
+3.3.7. Рекомендации по работе с индексами
+Рекомендации для больших данных:
+1. Стратегия индексирования для больших таблиц:
+sql-- Используйте BRIN для временных данных
+CREATE INDEX idx_logs_time_brin ON application_logs USING
+BRIN(created_at)
+WITH (pages_per_range = 128);
+-- Используйте частичные индексы для фильтрации
+CREATE INDEX idx_active_users ON users(email)
+
+--- PAGE 25 ---
+WHERE is_active = true AND deleted_at IS NULL;
+-- Это в разы меньше индекса по всем пользователям!
+-- Используйте выражения для часто используемых преобразований
+CREATE INDEX idx_users_lower_email ON users(lower(email));
+2. Многостолбцовые индексы - порядок имеет значение:
+sql-- Правильно: самая селективная колонка первая
+CREATE INDEX idx_orders ON orders(user_id, created_at, status);
+-- Работает для:
+-- WHERE user_id = 123
+-- WHERE user_id = 123 AND created_at &gt; &#x27;2024-01-01&#x27;
+-- WHERE user_id = 123 AND created_at &gt; &#x27;2024-01-01&#x27; AND status = &#x27;active&#x27;
+-- НЕ работает эффективно для:
+-- WHERE created_at &gt; &#x27;2024-01-01&#x27; -- пропущена первая колонка!
+-- WHERE status = &#x27;active&#x27; -- пропущены первые колонки!
+3. Covering индексы (INCLUDE):
+sql-- PostgreSQL 11+ поддерживает INCLUDE для Index Only Scan
+CREATE INDEX idx_users_email_covering ON users(email)
+INCLUDE (first_name, last_name, created_at);
+-- Теперь этот запрос использует только индекс, не читая таблицу:
+SELECT email, first_name, last_name
+FROM users
+WHERE email = &#x27;test@example.com&#x27;;
+4. Мониторинг отсутствующих индексов:
+sql-- Запросы, которые выполняют много Seq Scan
+SELECT
+schemaname,
+
+--- PAGE 26 ---
+tablename,
+seq_scan,
+seq_tup_read,
+idx_scan,
+seq_tup_read / NULLIF(seq_scan, 0) as avg_rows_per_scan
+FROM pg_stat_user_tables
+WHERE seq_scan &gt; 0
+ORDER BY seq_tup_read DESC
+LIMIT 20;
+5. Когда НЕ создавать индекс:
+Таблица маленькая (&lt; 1000 строк)
+Колонка с низкой кардинальностью (мало уникальных значений)
+Пример: пол (2 значения), булевы флаги
+Исключение: частичные индексы на редкие значения
+Колонка часто обновляется
+Таблица преимущественно для записи (write-heavy)
+3.4. Оборудование и материалы
+Для выполнения лабораторной работы необходим персональный компьютер с
+установленной ОС Linux или виртуальная машина c гостевой ОС Linux. На
+компьютере должна быть обеспечена возможность установки и настройки
+СУБД PostgreSQL. В качестве редактора SQL-скриптов используется VS Code
+(возможно применение любого редактора).
+3.5. Указания по технике безопасности
+Студенты должны следовать общепринятой технике безопасности для
+пользователей персональных компьютеров. Не следует самостоятельно
+производить ремонт технических средств, установку и удаление
+программного обеспечения. В случае обнаружения неисправностей
+необходимо сообщить об этом администратору компьютерного класса
+(обслуживающему персоналу лаборатории).
+3.6. Методика и порядок выполнения работы
+3.6.1. Постановка задачи
+
+--- PAGE 27 ---
+1. В соответствии с информацией, представленной в теоретической части
+лабораторной работы, реализуйте несколько видов (не менее двух) индексов в
+базе данных.
+2. Выполните индивидуальное задание.
+3.6.2. Выполнение индивидуального задания
+В соответствии с вариантами индивидуальных заданий, выбранными в рамках
+лабораторной работы №1, создайте sql-скрипты для добавления индексов в
+базу данных и демонстрации планов выполнения при использовании
+индексов:
+Задание 1: 5 типов индексов
+a) B-tree с измерением:
+sql
+CREATE INDEX idx_books_isbn_btree ON books(isbn);
+EXPLAIN ANALYZE SELECT * FROM books WHERE isbn = &#x27;X&#x27;;
+-- Запишите в отчет Planning Time и Execution Time!
+b) Hash индекс + сравнение:
+sql
+CREATE INDEX idx_books_hash ON books USING HASH(isbn);
+-- Сравните с B-tree!
+c) GIN для массивов/JSONB:
+sql
+-- Для библиотеки: массив жанров
+ALTER TABLE books ADD COLUMN genres TEXT[];
+CREATE INDEX idx_books_genres_gin ON books USING GIN(genres);
+EXPLAIN ANALYZE
+SELECT * FROM books WHERE genres @&gt; ARRAY[&#x27;Fiction&#x27;];
+d) GiST для полнотекстового поиска:
+sql
+CREATE INDEX idx_books_content_gist
+ON books USING GiST(to_tsvector(&#x27;russian&#x27;, description));
+
+--- PAGE 28 ---
+e) BRIN для временных данных:
+sql
+CREATE INDEX idx_loans_brin ON loans USING BRIN(loan_date)
+WITH (pages_per_range = 128);
+-- Проверьте размер: должен быть крошечным!
+Задание 2: Категории индексов (новые примеры)
+a) Частичный индекс:
+sql
+CREATE INDEX idx_available_books
+ON books(title)
+WHERE available_copies &gt; 0;
+-- Намного меньше, чем индекс по всем книгам!
+b) Многостолбцовый индекс:
+sql
+CREATE INDEX idx_loans_composite
+ON loans(reader_id, loan_date, return_date);
+-- Продемонстрируйте использование для разных WHERE условий
+c) Индекс по выражению:
+sql
+CREATE INDEX idx_readers_lower_email
+ON readers(lower(email));
+-- Теперь работает регистронезависимый поиск!
+d) Уникальный индекс с ограничением:
+sql
+CREATE UNIQUE INDEX idx_readers_email_unique
+ON readers(email);
+e) Covering индекс (PostgreSQL 11+):
+sql
+CREATE INDEX idx_books_isbn_covering
+
+--- PAGE 29 ---
+ON books(isbn) INCLUDE (title, author);
+-- Index Only Scan!
+Задание 3: Сравнительный анализ производительности
+sql
+-- 1. Создайте тестовую таблицу с 100,000+ строк
+CREATE TABLE test_books AS
+SELECT
+generate_series(1, 100000) as book_id,
+&#x27;Book &#x27; || generate_series(1, 100000) as title,
+(random() * 50 + 1950)::int as publication_year;
+-- 2. Измерьте БЕЗ индекса
+EXPLAIN ANALYZE
+SELECT * FROM test_books WHERE publication_year = 2020;
+-- Запишите время!
+-- 3. Создайте B-tree индекс
+CREATE INDEX idx_test_year_btree ON test_books(publication_year);
+-- 4. Измерьте С индексом
+EXPLAIN ANALYZE
+SELECT * FROM test_books WHERE publication_year = 2020;
+-- 5. Создайте BRIN индекс (для сравнения)
+DROP INDEX idx_test_year_btree;
+CREATE INDEX idx_test_year_brin ON test_books USING
+BRIN(publication_year);
+-- 6. Измерьте с BRIN
+
+--- PAGE 30 ---
+EXPLAIN ANALYZE
+SELECT * FROM test_books WHERE publication_year = 2020;
+-- 7. Создайте таблицу результатов для отчета:
+-- | Метод | Execution Time | Index Size | Notes |
+-- |------------|----------------|------------|-------|
+-- | Seq Scan | XXX ms | - | |
+-- | B-tree | XXX ms | XX MB | |
+-- | BRIN | XXX ms | XX KB | |
+Задание 4: Мониторинг индексов
+sql
+-- a) Найдите неиспользуемые индексы
+SELECT indexrelname, idx_scan, pg_size_pretty(pg_relation_size(indexrelid))
+FROM pg_stat_user_indexes
+WHERE schemaname = &#x27;public&#x27; AND idx_scan = 0;
+-- b) Проверьте размеры всех индексов
+SELECT
+tablename,
+indexrelname,
+pg_size_pretty(pg_relation_size(indexrelid)) as size,
+idx_scan as scans
+FROM pg_stat_user_indexes
+WHERE schemaname = &#x27;public&#x27;
+ORDER BY pg_relation_size(indexrelid) DESC;
+-- c) Найдите таблицы без индексов (кроме PK)
+SELECT tablename
+FROM pg_tables
+
+--- PAGE 31 ---
+WHERE schemaname = &#x27;public&#x27;
+AND tablename NOT IN (
+SELECT DISTINCT tablename
+FROM pg_indexes
+WHERE schemaname = &#x27;public&#x27;
+);
+3.7. Содержание отчета и его форма
+Отчет по лабораторной работе должен содержать:
+1. Номер и название лабораторной работы; задачи лабораторной работы.
+2. Реализация каждого пункта подраздела «Индивидуальное задание» с
+приведением исходного кода программы, диаграмм и графиков для
+визуализации данных.
+3. Ответы на контрольные вопросы.
+4. Экранные формы (консольный вывод) и листинг программного кода с
+комментариями, показывающие порядок выполнения лабораторной работы, и
+результаты, полученные в ходе её выполнения.
+Отчет о выполнении лабораторной работы подписывается студентом и сдается
+преподавателю.
+3.8. Контрольные вопросы
+1. Опишите назначение и особенности различных категорий
+индексов.
+2. Опишите назначение и особенности различных типов индексов
+3. Что понимается под избирательностью индексации?
+4. Опишите основные рекомендации при работе с индексами.
+5. Напишите запрос, демонстрирующий создание.
+6. Опишите принципы функционирования B-tree-индексов.
+7. Опишите принципы функционирования хеш-индексов.
+8. Опишите принципы функционирования GIN-индексов.
+9. Опишите принципы функционирования GiST-индексов.
+10. Опишите принципы функционирования SP-GiST-индексов.
+11. Опишите принципы функционирования и назначение BRIN-
+индексов.
+12. Как измерить влияние индекса на производительность запроса?
+Опишите использование EXPLAIN ANALYZE.
+
+--- PAGE 32 ---
+13. Как найти неиспользуемые индексы в базе данных? Какие
+системные таблицы для этого используются?
+14. Что такое covering индекс (INCLUDE)? В чем его преимущество?
+15. Опишите порядок столбцов в многостолбцовом индексе. Почему
+это важно?
+16. Когда следует использовать BRIN индексы вместо B-tree для
+больших данных?
+17. Что такое раздувание индекса (bloat)? Как его обнаружить и
+исправить?</div>
+              </details>
+            </div>
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

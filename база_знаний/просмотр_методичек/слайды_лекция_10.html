@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новые слайды С.П. Новикова — Лекция 10: Батч, Микробатч, CDC, Debezium, SCD (37 слайдов)</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📊 Презентация преподавателя (37 слайдов)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="prev-btn">← Пред.</button>
+        <span id="cnt-lbl" style="align-self:center;font-size:13px;font-weight:700;">1 / 37</span>
+        <button class="btn" id="next-btn">След. →</button>
+        <button class="btn" id="mode-btn">Показать все лентой</button>
+        <a class="btn btn-primary back-site-btn" href="../../site/index.html">← На сайт</a>
+      </div>
+    </div>
+    <h1 style="margin-bottom:16px;">Новые слайды С.П. Новикова — Лекция 10: Батч, Микробатч, CDC, Debezium, SCD (37 слайдов)</h1>
+
+    <div id="single-view" class="card">
+      <div class="slide-frame"><a id="cur-link" href="#" target="_blank"><img id="cur-img" src="" alt="Слайд"/></a></div>
+      <div style="text-align:center;color:var(--muted);font-size:12.5px;">Используй клавиши ← и → на клавиатуре для листания слайдов (клик по слайду открывает full-HD)</div>
+    </div>
+
+    <div id="list-view" style="display:none;"><div class="card" id="slide-1">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 1 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_01_photo_482.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_01_photo_482.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_01_photo_482.jpg" loading="lazy" alt="Слайд 1"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ПЛАН ЛЕКЦИИ
+Что разберём
+01
+Режимы загрузки
+Батч, микробатч и поток:
+ритм, задержка,
+стоимость владения.
+анных - Лекция 10
+02
+Инкрементальные
+паттерны
+Append-only,
+upsert/MERGE,
+медленно меняющиеся
+измерения SCD 1 и 2.
+03
+CDC и журналы
+Логи БД и снапшоты,
+Debezium, журналы
+событий и очереди.
+04
+Надёжность
+Идемпотентность,
+дедупликация и
+упорядочивание
+событий.</pre></details>
+            </div><div class="card" id="slide-2">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 2 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_02_photo_483.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_02_photo_483.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_02_photo_483.jpg" loading="lazy" alt="Слайд 2"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">КОНТЕКСТ
+От источника до витрины
+Источники
+OLTP-базы), ERP, CRM,
+файлы, дРІ, 1OT
+Захват
+логи БД, снапшоты,
+выгрузки, триггеры
+Транспорт
+Катка, ооьектное
+хранилище, файлы
+Хранение
+Lakehouse: Delta Lake,
+Iceberg Hudi
+dIb
+Потребители
+вІ, ML, витрины,
+O DORTHAR запыо
+Лекция - про средний слой: как данные поладают в озеро и остаются корректными. Траноформации и моделирование
+обсудим отдельно.</pre></details>
+            </div><div class="card" id="slide-3">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 3 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_03_photo_484.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_03_photo_484.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_03_photo_484.jpg" loading="lazy" alt="Слайд 3"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РЕЖИМЫ ЗАГРУЗКИ
+Три ритма доставки данных
+Батч
+раз в час
+или раз в сутки
+Когда: большие объемы, отчёты, backfill,
+дешёвый пересчёт истории.
+Микробатч
+каждые 10 с - 5 мин
+Когда: дашборды и витрины, где хватает
+свежести в минуты.
+Поток / CDC
+секунды,
+непрерывно
+... . . . . . . . . Когда: операци
+Когда: операционные сценарии, антифрод
+реакция на события.
+11200
+Разница не в инструменте, а в единице работы: сутки, микроланет или одно событие.
+Интеграция и загрузка данных- Лекиия 10|</pre></details>
+            </div><div class="card" id="slide-4">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 4 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_04_photo_485.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_04_photo_485.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_04_photo_485.jpg" loading="lazy" alt="Слайд 4"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">БАТЧ
+Батч: сильные и слабые стороны
+Что даёт
+Расписание и предсказуемый SLA загрузки
+~ Дешёвый пересчёт всей истории (backfill)
+~ Простой рестарт: переза пустить задание
+~ Контроль полноты на выходе задания
+/ Понятная отладка: видно вход и выход
+Чего стоит
+× Данные устаревают к моменту публикации
+× Каждый раз читается весь объём
+* Пиковая нагрузка на источник
+× Ошибка видна только после прогона
+× Не подходит для операционных решений
+Интеграция и загрузка данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-5">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 5 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_05_photo_486.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_05_photo_486.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_05_photo_486.jpg" loading="lazy" alt="Слайд 5"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">СТРАТЕГИИ БАТЧА
+Полная перезагрузка или инкремент
+Full reload
+весь объём
+без курсора
+просто, но дорого
+дешевле в разы
+Incremental
+updated_at
+по партициям
+догоняет поздние правки
+Окно повтора
+N дней назад
+High watermark
+max(updated_at)
+id + версия
+хранится в метаданных задачи
+Курсор и окно повтора - минимальный набор, без которого инкремент теряет данные.
+Интеграция и загрузка данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-6">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 6 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_06_photo_487.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_06_photo_487.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_06_photo_487.jpg" loading="lazy" alt="Слайд 6"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">МИКРОБАТЧ
+Как устроен микропакет
+Источник
+новые строки и события с
+прошлого запуска
+Триггер
+расписание или
+накопленный объём
+данных
+Микропакет
+данные за 10 секунд - 5
+минут
+Запись
+append или MERGE
+целевую таблицу
+Таблица
+свежее состояние видно
+потребителям
+Spark Structured Streaming: поток = последовательность микропакетов. Для потребителя это почти поток, для
+инфраструктуры — почти батч.</pre></details>
+            </div><div class="card" id="slide-7">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 7 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_07_photo_488.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_07_photo_488.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_07_photo_488.jpg" loading="lazy" alt="Слайд 7"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">СРАВНЕНИЕ
+Батч, микробатч и поток
+Микробати
+Поток / CDC
+Батч
+КРИТЕРИЙ
+микропакет за секунды
+одно событие
+Единица работы
+задание за сутки
+секунды и меньше
+Задержка
+минуты - часы
+секунды - минуты
+высокая: кластер включён
+средняя
+низкая
+Стоимость
+средняя
+высокая: состояние, ретраи
+низкая
+Сложность
+дашборды, витрины
+отчёты, backfill
+Когда выбирают
+Часто в одном конвейере живут все три режима: СС для свежести, бали для backfill и пересчёта, микробати — для витрин.
+антифрод, операции</pre></details>
+            </div><div class="card" id="slide-8">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 8 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_08_photo_489.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_08_photo_489.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_08_photo_489.jpg" loading="lazy" alt="Слайд 8"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗДЕЛ 1
+Инкрементальные
+паттерны
+append-only
+только вставка: полный
+журнал изменений
+MERGE
+вставка или обновление
+по ключу
+Интеграция и загрузка данных - Лекция 10
+SCD 1 / 2
+перезапись или версии
+строк</pre></details>
+            </div><div class="card" id="slide-9">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 9 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_09_photo_490.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_09_photo_490.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_09_photo_490.jpg" loading="lazy" alt="Слайд 9"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">APPEND-ONLY
+Принцип: только вставка
+4
+Событие
+операция. ключ, время, ланные.
+Append
+запись в конец журнала, без
+Таблица
+неизменяемые строки и файлы
+Состояние
+собирается на чтении или MERGE
+Каждая строка несёт метаданные: тип операции, уникальный ключ, время и версию. История не теряется - её всегда
+можно пересчитать заново.
+Интеграция и загрузка данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-10">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 10 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_10_photo_491.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_10_photo_491.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_10_photo_491.jpg" loading="lazy" alt="Слайд 10"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">APPEND-ONLY
+Три реализации паттерна
+Лог изменений
+последовательная запись событий
+•
+новые записи - в конец
+порядок = порядок поступления
+→ Kafka, Kinesis
+Файл только для
+добавления
+• запись в конец файла
+• закрытые блоки не меняются
+• дёшево в объектном хранилище
+→ Parquet + партиции
+Журнал упреждающей
+записи
+• WAL пишется до изменения БД
+• основа репликации и CDC
+• binlog MySQL, WAL PostgreSQL
+→ Debezium, реплики
+Общие минусы: объём растёт, чтение требует дедупликации, а старые файлы нужно перекладывать компакцией.
+Интеграция и загрузка данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-11">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 11 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_11_photo_492.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_11_photo_492.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_11_photo_492.jpg" loading="lazy" alt="Слайд 11"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">APPEND-ONLY
+Как выглядит журнал изменений
+order_id
+op
+amount
+event_ts
+ingested_at
+1001
+1200 P
+10:00:01
+10:00:03
+1001
+U
+1450 P
+10:05:12
+10:05:14
+1002
+800 P
+10:06:40
+10:06:41
+1001
+-
+10:30:00
+10:30:02
+1003
+2100 P
+10:31:15
+10:31:16
+Текущее состояние заказа 1001 = последнее событие по ключу (D — удалён). Таной журнал служит и источником для MERGE, и материалом для судита.
+Интеграция и загрузка данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-12">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 12 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_12_photo_493.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_12_photo_493.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_12_photo_493.jpg" loading="lazy" alt="Слайд 12"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">UPSERT / MERGE
+Два шага: сопоставление и действие
+Сопоставление
+Действия
+Клюм в источнике и в цели
+/ Условие ON по клюну (или составному)
+Проверка версии: s.ts &gt; L.ts
+Дубли ключей в источнике недопустимы
+MATCHED → UPDATE
+NOT MATCHED → INSERT
+X NOT MATCHED BY SOURCE &gt; DELETE
+Одна транзакция на весь MERGE
+[сли ключ не уникален в источнико, MERGE обновит строку непредска усмо — уникальность ключа проверяют до
+за грузки.</pre></details>
+            </div><div class="card" id="slide-13">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 13 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_13_photo_494.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_13_photo_494.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_13_photo_494.jpg" loading="lazy" alt="Слайд 13"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">UPSERT / MERGE • SQL
+MERGE: шаблон для потока изменений
+-- Spark SQL / Delta Lake, упрощённо
+MERGE INTO silver-orders AS t
+USING stage.orders_changes AS S
+oN t.order_id = s.order_id
+WHEN MATCHED AND s.op = D&#x27;
+THEN DELETE
+WHEN MATCHED AND s.ts › t.ts
+THEN UPDATE SET
+t. status = s.status,
+t. amount = s.amount,
+t. ts
+= s.ts
+WHEN NOT MATCHED
+THEN INSERT *
+Что здесь важно
+• Порядок WHEN важен: сначала DELETE, ПОТОМ
+UPDATE, nOTOM INSERT
+• Условие по времени защищает от запоздаеших
+старых событий
+• Delta и iceberg поддерживают MERGE; в Hudi это
+upsert
+• Один MERGE на микропакет дешевле, чем
+построчные UPDATE
+Синтаксис Iceberg u Hudi отличается деталями, но логика та же.
+MERGE идемпотентен по своей природе: повторное применение того же микропакета не изменит результат.
+Интеграция и загрузка данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-14">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 14 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_14_photo_495.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_14_photo_495.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_14_photo_495.jpg" loading="lazy" alt="Слайд 14"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">S CD
+Три способа хранить историю измерений
+SCD 1 - перезапись
+SCD 2 — версии строк
+• истории нет, только актуальное
+• ключне меняется
+• дублей строк не возникает
+→ актуальные атрибуты
+• новая строка на каждое изменение
+• valid_from u valid_to
+• aris_current
+→ история по датам
+88
+SCD 3 — колонки
+истории
+• currentu previous в одной строке
+• история ограничена одной
+версией
+• первичный ключ сохраняется
+→ одна предыдущая версия
+Выбор - компромиссмежду полнотой истории, объёмом хранения и сложностью запросов.
+Интеграция и загрузка даннык- Лекция 10</pre></details>
+            </div><div class="card" id="slide-15">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 15 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_15_photo_496.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_15_photo_496.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_15_photo_496.jpg" loading="lazy" alt="Слайд 15"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">SCD • ТИП 2
+SCD 2: изменение = новая версия
+customer id
+city
+valid from
+valid to
+is_current
+ver
+ДВА ШАГА НА ИЗМЕНЕНИЕ
+• закрыть старую версию: valid_to = дата
+42
+Москва
+2026-01-10
+2026-03-01
+0
+42
+57
+Казань
+Сочи
+2026-03-02
+2026-02-14
+9999-12-31
+9999-12-31
+2
+• вставить навую версию cis_current = 1
+• ключ версии — суррогатный или
+со ставной
+• проверять пересечения интервалов
+Ключ измерения становится составным: customer id + версия (или суррогатный клю4). Закрытие старой версии и открытие мовой выполняются одной
+транзонцией.
+интеговшиа и загрузна данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-16">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 16 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_16_photo_497.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_16_photo_497.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_16_photo_497.jpg" loading="lazy" alt="Слайд 16"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">XII
+компература
++30
+Ot
+100%
+750
+Dadie,
+700
+SCD - ТИП 2 • ЗАПРОСЫ
+Как читать историю
+SELECT customer
+на дету
+customer id = 47
+DAIE
+BETWEEN valid from AND valid tod
+SE естько актуальные версии
+FROM
+dim_customer
+WHERE is_current = 1;
+• Полуинтервал [valid from, valid to) уменьшае!
+• Открытую версию помечают 9999-12-31 или NULL
+• Факты джойнятся по версии, действовавшей на
+• Индекс по (customer id, valid from) ускоряет
+Для фактов важна дата события, а не дата загрузки - иначе исторические отчёты «поплывут»</pre></details>
+            </div><div class="card" id="slide-17">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 17 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_17_photo_498.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_17_photo_498.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_17_photo_498.jpg" loading="lazy" alt="Слайд 17"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">SCD • ТИП З
+SCD 3: текущее и предыдущее рядом
+88
+Схема строки
+customer_id - тотже ключ
+current_city - актуальное значение
+previous_city - предыдущее
+valid_from - когда переключились
+Когда подходит
+достаточно одной предыдущей версии
+дешевле SCD 2 по объёму
+полной истории не будет
+перенос справочников из legacy DWH
+SCD 3 удобен для отчётов «было / стало», но третья версия в схему уже не помещается.
+Интеграция и загрузка данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-18">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 18 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_18_photo_499.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_18_photo_499.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_18_photo_499.jpg" loading="lazy" alt="Слайд 18"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">СРАВНЕНИЕ ПАТТЕРНОВ
+Что выбрать под задачу
+КРИТЕРИЙ
+Append-only
+Upsert / SCD 1
+История
+полная, но на чтении
+нет
+Объём
+растет быстро
+минимальный
+Сложность
+низкая, нужна компакция
+средняя
+Запросы
+дедупликация на чтений
+простые
+Типичное место
+bronze, аудит
+справочники, статусы
+В Lokehouse паттерны не конкурируют: СС-журнал лежит в bronze, SCD 2 собирается в silver, агрегаты — e gold.
+Интегозция и загоузка данных-Лекция 10
+SCO 2
+полная, в строках
+растет с числом правок
+высокая: два шага
+нужен интервал дат
+silver-измерения</pre></details>
+            </div><div class="card" id="slide-19">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 19 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_19_photo_500.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_19_photo_500.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_19_photo_500.jpg" loading="lazy" alt="Слайд 19"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗДЕЛ 2
+Change Data Capture
+WAL / binlog
+журнал БД — источник
+истины об изменениях
+before / after
+что было и что стало со
+строкой
+интеграция и загрузка данных - Лекция 10
+Debezium
+лог → событие → Kafka →
+озеро</pre></details>
+            </div><div class="card" id="slide-20">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 20 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_20_photo_501.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_20_photo_501.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_20_photo_501.jpg" loading="lazy" alt="Слайд 20"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">CDC • СОБЫТИЕ
+Анатомия события изменения
+&quot;op&quot;: &quot;u&quot;,
+&quot;before&quot;: (&quot;id&quot;: 1001,
+&quot;after&quot;:
+(&quot;id&quot;: 1001,
+&quot;source&quot;: {
+&quot;db&quot;:
+&quot;orders&quot;
+&quot;table&quot;: &quot;public. orders&quot;,
+&quot;1sn&quot;: 24578123,
+&quot;ts_ms&quot;: 1770000312000
+&quot;amount&quot;: 1200),
+&quot;amount&quot;: 1450),
+Что здесь важно
+• op: c/r / u/ d - insert, snapshot-read, update,
+delete
+• before и after — старые и новые значения строки
+• Isn / offset - позиция в журнале, курсор загрузки
+• ts_ms — время изменения в БД, а не время
+доставки
+Формат Debezium, сокращённо. Именно before/after позволяют строить SCD 2 без чтения источника.
+В событии приходит полный образ строки: схема таблицы должна быть стабильной, иначе потребитель не разберёт after.
+24</pre></details>
+            </div><div class="card" id="slide-21">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 21 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_21_photo_502.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_21_photo_502.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_21_photo_502.jpg" loading="lazy" alt="Слайд 21"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">СОС ПО ЛОГАМ
+Debezium: от журнала БД до озера
+01
+02
+03
+04
+PostgreSQL
+Debezium
+Kafka
+Sink
+Аналитика
+WAL, wal_level = logical
+читает журнал, не трогая
+таблицы
+топик на каждую
+таблицу
+MERGE B Delta или
+Iceberg
+витрины, 8l, обратная
+запись
+Порядок событий по одной таблице сохраняется внутри партиции топика - это опора для корректного upsert и SCD 2.</pre></details>
+            </div><div class="card" id="slide-22">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 22 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_22_photo_503.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_22_photo_503.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_22_photo_503.jpg" loading="lazy" alt="Слайд 22"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">DEBEZIUM • НАСТРОЙКИ
+Что проверить до запуска
+snapshot.mode
+Initial
+schema_only
+что делать при первом старте
+replica identity
+FULL
+без этого не будет before e UPDATE/DELETE
+topic.prefix
+dbserver1
+имена топиков и схем
+slot / WAL
+max_slot_wal_keep_size
+иначе WAL распухнет на диске
+tombstones
+delete.tombstone.handling.mode
+корректные удаления при компанции
+Проверки перед запуском кот недели разбора: relic и слотритичны.
+интеграция и загрузка данных- Лекция 10</pre></details>
+            </div><div class="card" id="slide-23">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 23 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_23_photo_504.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_23_photo_504.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_23_photo_504.jpg" loading="lazy" alt="Слайд 23"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">Сравнение серии снимков
+Снапшот N
+полная копия таблицы на
+момент времени
+Сравнение
+diff по бизнес-ключу и
+хешу строки
+Дельта
+вставки, изменения и
+удаления
+MERGE
+применение дельты к
+целевой таблице
+Проще в настройке, но дороже в вычислении: нужны сопоставимые схемы, стабильный ключ и место под хранение двух
+снимков.</pre></details>
+            </div><div class="card" id="slide-24">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 24 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_24_photo_505.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_24_photo_505.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_24_photo_505.jpg" loading="lazy" alt="Слайд 24"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ЛОГИ ИЛИ СНАПШОТЫ
+Три подхода к CDC
+КРИТЕРИЙ
+Логи БД
+Задержка
+секунды
+Нагрузка на источник
+низкая: чтение журнала
+Что видно
+insert, update, delete
+Требования
+logical decoding, права
+Типичный выбор
+операционные витрины
+Гибрид - рабочая норма снапшом даёт базу, журнал - свежесть.
+Интеграция и загрузка данных- Лекция 10
+Снапшоты
+часы, по расписанию
+высокая: полноечтение
+только состояние
+стабильный ключ и схема
+справочники, малые таблицы
+Гибрид
+секунды после снимка
+средняя
+всё, начиная со снимка
+оба набора
+первая загрузка + поток</pre></details>
+            </div><div class="card" id="slide-25">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 25 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_25_photo_506.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_25_photo_506.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_25_photo_506.jpg" loading="lazy" alt="Слайд 25"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ГИБРИДНАЯЗАГРУЗКА
+Первая загрузка без потерь
+ТО
+Т1
+Т2
+Т3
+Снапшот
+Догон
+Сверка
+Поток
+Читаем таблицу и фиксируем
+LSN/offset на момент старта чтения
+Применяем изменения из журнала с
+зафиксированной позиции - без
+пропусков и бездублей
+Сравниваем количество строк и
+контрольные суммы, расхождения
+разбираем до включения потока
+Дальше только СС полный снимок
+- раз в N месяцев для сверки
+Порядок «снапшот → позиция в журнале → поток» закрывает разрыв: изменения, пришедшие во время снятия снимка,
+не теряются.
+29
+Интеграция и загрузка данных Лекция 10</pre></details>
+            </div><div class="card" id="slide-26">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 26 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_26_photo_507.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_26_photo_507.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_26_photo_507.jpg" loading="lazy" alt="Слайд 26"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">РАЗДЕЛ З
+Журналы событий и
+очереди
+replay
+журнал можно
+перечитать с любого
+места
+1: N
+одно событие - много
+независимьх
+потребителей
+Интеграция и загрузка данных - Лекциа 10
+DLQ
+очередь для сообщений,
+которые не удалось
+обработать</pre></details>
+            </div><div class="card" id="slide-27">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 27 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_27_photo_508.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_27_photo_508.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_27_photo_508.jpg" loading="lazy" alt="Слайд 27"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ЖУРНАЛ И ОЧЕРЕДЬ
+Похожи, но решают разное
+Журнал: Kafka, Pulsar
+/ Хранит события после чтения
+У каждого потребителя своя позиция
+Можно перечитать историю
+Порядок в пределах партиции
+Очередь: RabbitMQ, SQS
+× Сообщение удаляется после
+подтверждения
+Конкурирующие потребители делят
+на грузку
+Повтор через retry-политику
+Строгий порядок не гарантируется
+Журнал — про историю событий, очередь — про распределение работы между обработчиками.</pre></details>
+            </div><div class="card" id="slide-28">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 28 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_28_photo_509.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_28_photo_509.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_28_photo_509.jpg" loading="lazy" alt="Слайд 28"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ЖУРНАЛ СОБЫТИЙ
+Когда без него не обойтись
+Replay
+перечитать с offset
+переобрать витрину после ошибки
+Много
+потребителей
+fan-out
+аналитика, ML продуктовые сереисы
+Аудит
+кто и когда изменил
+требования регуляторов и разборы
+Восстановление
+после сбоя sink
+догоняєм с последней позиции
+Журнал нужен там, где история событий имеет самостоятельную ценность.
+32
+Интеграция и загрузка данных - Лекция 10</pre></details>
+            </div><div class="card" id="slide-29">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 29 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_29_photo_510.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_29_photo_510.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_29_photo_510.jpg" loading="lazy" alt="Слайд 29"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ОЧЕРЕДЬ СООБЩЕНИЙ
+Когда нужна именно очередь
+ЕСЛИ...
+• импортфайлов
+ЕСЛИ...
+• отправитель не ждёт
+• сезонные всплески
+• у сторон свои SLA
+• медленный получатель
+• потребитель меняется
+→ сгладить пик
+→ развязать сервисы
+Журнал отвечает на вопрос«что произошло», очередь - «кто это обработает».
+Интегоация изагоутка данных Лекина 10
+ЕСЛИ...
+• подтверждения
+• retry c backoff
+• DLQ для ошибок
+→ не потерять</pre></details>
+            </div><div class="card" id="slide-30">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 30 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_30_photo_511.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_30_photo_511.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_30_photo_511.jpg" loading="lazy" alt="Слайд 30"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ГАРАНТИИ ДОСТАВКИ
+Три режима, один компромисс
+At-most-once
+At-least-once
+Exactly-once
+повторов не бывает
+• потери возможны
+• самый дешёвый режим
+→ метрики и логи
+• потерь нет
+• дубли возможны
+• нужна дедупликация
+→ рабочий вариант
+•
+и потерь ни дублей
+• транзакции + идемпотентность
+• дороже и сложнее
+→ Kafka + sink
+На практике exactly-once - at-least-once плюс идемпотентная запись в целевую таблицу.
+34
+Интеграция и загрузка данных Лекция 10</pre></details>
+            </div><div class="card" id="slide-31">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 31 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_31_photo_512.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_31_photo_512.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_31_photo_512.jpg" loading="lazy" alt="Слайд 31"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ИДЕМПОТЕНТНОСТЬ
+Повтор не меняет результат
+Как обеспечить
+Что это
+GO
+Повторный за пуск даёт тотже результат
+Операция безопасна при ретраях
+Основа exactly-once
+Не путать с «без дублей в источнике»
+Ключ события или offset в записи
+MERGE по ключу вместо INSERT
+Версия или хеш строки для сравнения
+Идем потентный sink: Delta, Iceberg
+Идемпотентность проверяют просто: за пустите конвейер дважды на тех же данных и сравните результат.
+интеграшия и з игрутка данных Лекция 10</pre></details>
+            </div><div class="card" id="slide-32">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 32 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_32_photo_513.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_32_photo_513.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_32_photo_513.jpg" loading="lazy" alt="Слайд 32"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ДЕДУПЛИКАЦИЯ
+Где и как убирать дубли
+События
+поток с повторами (at-
+least-once)
+Ключ
+event_id или пара (id, ts)
+Окно
+10 минут, час или сутки
+Отбор
+dropDuplicates или
+row_number) = 1
+Запись
+MERGE по ключу —
+идемпотентно
+Дедупликация всегда ком промисс: чем шире окно, тем больше состояние и тем точнее результат, но тем дороже поток.
+интеграция и загруз</pre></details>
+            </div><div class="card" id="slide-33">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 33 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_33_photo_514.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_33_photo_514.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_33_photo_514.jpg" loading="lazy" alt="Слайд 33"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">УПОРЯДОЧИВАНИЕ
+Порядок, вода и поздние данные
+Партиция
+ключ = id сущности
+события одного илиента — в одном разделе
+Два времени
+event_ts
+ingested_at
+еремя события = еремя доставки
+Watermark
+withWatermark(ts&#x27;, &#x27;10 min&#x27;)
+граница опозданий
+Поздние данные
+quarantine-таблица
+не теряем, разбираем отдельно
+Порядок и вода — не детали реализации, а часть контракта с потребителем.
+Интеграция и загрузка данных - Лекция 10
+37</pre></details>
+            </div><div class="card" id="slide-34">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 34 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_34_photo_515.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_34_photo_515.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_34_photo_515.jpg" loading="lazy" alt="Слайд 34"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ПРАКТИКА
+Типовой конвейер в Lakehouse
+01
+02
+03
+04
+OLTP
+CDC
+Bronze
+Silver
+Gold
+PostgreSOL, MySOL, ERP
+Debezium и топики karka
+сырые события, append-
+only
+MERGE, SCD 2, правила
+качества
+витрины и ВІ
+Слои фиксируют разный уровень гарантий: bronze — «как пришло», silver - выверенное состояние, gold — бизнес-
+агрегаты.
+итерация изагрузка данных- Лекция 10</pre></details>
+            </div><div class="card" id="slide-35">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 35 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_35_photo_516.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_35_photo_516.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_35_photo_516.jpg" loading="lazy" alt="Слайд 35"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ВЫБОР ПОДХОДА
+Как выбрать режим загрузки
+ЕСЛИ...
+• отчёты раз в сутки
+ЕСЛИ... 1
+• свежесть в минуты
+ЕСЛИ...
+• свежесть в секунды
+• большие объёмы
+• дашборды и витрины
+•есть logical decoding
+• важен дешёвый пересчёт
+• поток не обязателен
+• команда готова сопровождать
+→ батч
+→ микробатч
+→ CDC
+Начинайте с батча и переходите к CDC там, где задержка мешает бизнесу, а не там, где это модно.</pre></details>
+            </div><div class="card" id="slide-36">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 36 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_36_photo_517.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_36_photo_517.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_36_photo_517.jpg" loading="lazy" alt="Слайд 36"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">ИТОГИ
+Шесть мыслей на выходе
+01
+Ритм загрузки выбирают по
+требуемой свежести, а не по
+инструменту
+02
+Append-only хранит историю;
+состояние собирается на чтении
+04
+SCD 2 — версии строк с
+интервалами действия
+05
+CDC по логам бережёт источник,
+снапшоты проще в настройке
+Интеграция и загрузка данных • Лекция 10
+03
+MERGE - основной инструмент
+upsert и любых SCD
+06
+Идемпотентность и
+дедупликация делают повтор
+безопасным</pre></details>
+            </div><div class="card" id="slide-37">
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px;">
+                <b>Слайд 37 из 37</b>
+                <a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_37_photo_518.jpg" target="_blank" style="color:var(--primary);">Открыть оригинал в полном размере ↗</a>
+              </div>
+              <div class="slide-frame"><a href="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_37_photo_518.jpg" target="_blank"><img src="../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_37_photo_518.jpg" loading="lazy" alt="Слайд 37"/></a></div>
+              <details><summary style="cursor:pointer;color:var(--muted);font-size:12.5px;">Распознанный текст слайда (для поиска Cmd+F)</summary><pre style="margin-top:8px;white-space:pre-wrap;">САМОПРОВЕРКА
+Вопросы для самопроверки
+Чем микробатч отличается от потока и когда его
+достаточно?
+Почему append-only требует дедупликации на
+чтении?
+Что будет, если MERGE сопоставит несколько строк
+источника с одной целевой?
+Чем SCD 1 отличается от SCD 2 по стоимости
+хранения и по запросам?
+Интеграция и загрузка данных Лекция 10
+5
+Какие колонки нужны, чтобы получить состояние
+измерения на дату?
+Что читает Debezium и почему он нагружает БД
+меньше, чем SELECT *?
+Когда снапшот предпочтительнее журнала БД?
+Как из at-least-once получить exactly-once?</pre></details>
+            </div></div>
+  </div>
+  <script>
+    const SLIDES = [{"idx": 1, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_01_photo_482.jpg", "ocr": "ПЛАН ЛЕКЦИИ\nЧто разберём\n01\nРежимы загрузки\nБатч, микробатч и поток:\nритм, задержка,\nстоимость владения.\nанных - Лекция 10\n02\nИнкрементальные\nпаттерны\nAppend-only,\nupsert/MERGE,\nмедленно меняющиеся\nизмерения SCD 1 и 2.\n03\nCDC и журналы\nЛоги БД и снапшоты,\nDebezium, журналы\nсобытий и очереди.\n04\nНадёжность\nИдемпотентность,\nдедупликация и\nупорядочивание\nсобытий."}, {"idx": 2, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_02_photo_483.jpg", "ocr": "КОНТЕКСТ\nОт источника до витрины\nИсточники\nOLTP-базы), ERP, CRM,\nфайлы, дРІ, 1OT\nЗахват\nлоги БД, снапшоты,\nвыгрузки, триггеры\nТранспорт\nКатка, ооьектное\nхранилище, файлы\nХранение\nLakehouse: Delta Lake,\nIceberg Hudi\ndIb\nПотребители\nвІ, ML, витрины,\nO DORTHAR запыо\nЛекция - про средний слой: как данные поладают в озеро и остаются корректными. Траноформации и моделирование\nобсудим отдельно."}, {"idx": 3, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_03_photo_484.jpg", "ocr": "РЕЖИМЫ ЗАГРУЗКИ\nТри ритма доставки данных\nБатч\nраз в час\nили раз в сутки\nКогда: большие объемы, отчёты, backfill,\nдешёвый пересчёт истории.\nМикробатч\nкаждые 10 с - 5 мин\nКогда: дашборды и витрины, где хватает\nсвежести в минуты.\nПоток / CDC\nсекунды,\nнепрерывно\n... . . . . . . . . Когда: операци\nКогда: операционные сценарии, антифрод\nреакция на события.\n11200\nРазница не в инструменте, а в единице работы: сутки, микроланет или одно событие.\nИнтеграция и загрузка данных- Лекиия 10|"}, {"idx": 4, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_04_photo_485.jpg", "ocr": "БАТЧ\nБатч: сильные и слабые стороны\nЧто даёт\nРасписание и предсказуемый SLA загрузки\n~ Дешёвый пересчёт всей истории (backfill)\n~ Простой рестарт: переза пустить задание\n~ Контроль полноты на выходе задания\n/ Понятная отладка: видно вход и выход\nЧего стоит\n× Данные устаревают к моменту публикации\n× Каждый раз читается весь объём\n* Пиковая нагрузка на источник\n× Ошибка видна только после прогона\n× Не подходит для операционных решений\nИнтеграция и загрузка данных - Лекция 10"}, {"idx": 5, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_05_photo_486.jpg", "ocr": "СТРАТЕГИИ БАТЧА\nПолная перезагрузка или инкремент\nFull reload\nвесь объём\nбез курсора\nпросто, но дорого\nдешевле в разы\nIncremental\nupdated_at\nпо партициям\nдогоняет поздние правки\nОкно повтора\nN дней назад\nHigh watermark\nmax(updated_at)\nid + версия\nхранится в метаданных задачи\nКурсор и окно повтора - минимальный набор, без которого инкремент теряет данные.\nИнтеграция и загрузка данных - Лекция 10"}, {"idx": 6, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_06_photo_487.jpg", "ocr": "МИКРОБАТЧ\nКак устроен микропакет\nИсточник\nновые строки и события с\nпрошлого запуска\nТриггер\nрасписание или\nнакопленный объём\nданных\nМикропакет\nданные за 10 секунд - 5\nминут\nЗапись\nappend или MERGE\nцелевую таблицу\nТаблица\nсвежее состояние видно\nпотребителям\nSpark Structured Streaming: поток = последовательность микропакетов. Для потребителя это почти поток, для\nинфраструктуры — почти батч."}, {"idx": 7, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_07_photo_488.jpg", "ocr": "СРАВНЕНИЕ\nБатч, микробатч и поток\nМикробати\nПоток / CDC\nБатч\nКРИТЕРИЙ\nмикропакет за секунды\nодно событие\nЕдиница работы\nзадание за сутки\nсекунды и меньше\nЗадержка\nминуты - часы\nсекунды - минуты\nвысокая: кластер включён\nсредняя\nнизкая\nСтоимость\nсредняя\nвысокая: состояние, ретраи\nнизкая\nСложность\nдашборды, витрины\nотчёты, backfill\nКогда выбирают\nЧасто в одном конвейере живут все три режима: СС для свежести, бали для backfill и пересчёта, микробати — для витрин.\nантифрод, операции"}, {"idx": 8, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_08_photo_489.jpg", "ocr": "РАЗДЕЛ 1\nИнкрементальные\nпаттерны\nappend-only\nтолько вставка: полный\nжурнал изменений\nMERGE\nвставка или обновление\nпо ключу\nИнтеграция и загрузка данных - Лекция 10\nSCD 1 / 2\nперезапись или версии\nстрок"}, {"idx": 9, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_09_photo_490.jpg", "ocr": "APPEND-ONLY\nПринцип: только вставка\n4\nСобытие\nоперация. ключ, время, ланные.\nAppend\nзапись в конец журнала, без\nТаблица\nнеизменяемые строки и файлы\nСостояние\nсобирается на чтении или MERGE\nКаждая строка несёт метаданные: тип операции, уникальный ключ, время и версию. История не теряется - её всегда\nможно пересчитать заново.\nИнтеграция и загрузка данных - Лекция 10"}, {"idx": 10, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_10_photo_491.jpg", "ocr": "APPEND-ONLY\nТри реализации паттерна\nЛог изменений\nпоследовательная запись событий\n•\nновые записи - в конец\nпорядок = порядок поступления\n→ Kafka, Kinesis\nФайл только для\nдобавления\n• запись в конец файла\n• закрытые блоки не меняются\n• дёшево в объектном хранилище\n→ Parquet + партиции\nЖурнал упреждающей\nзаписи\n• WAL пишется до изменения БД\n• основа репликации и CDC\n• binlog MySQL, WAL PostgreSQL\n→ Debezium, реплики\nОбщие минусы: объём растёт, чтение требует дедупликации, а старые файлы нужно перекладывать компакцией.\nИнтеграция и загрузка данных - Лекция 10"}, {"idx": 11, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_11_photo_492.jpg", "ocr": "APPEND-ONLY\nКак выглядит журнал изменений\norder_id\nop\namount\nevent_ts\ningested_at\n1001\n1200 P\n10:00:01\n10:00:03\n1001\nU\n1450 P\n10:05:12\n10:05:14\n1002\n800 P\n10:06:40\n10:06:41\n1001\n-\n10:30:00\n10:30:02\n1003\n2100 P\n10:31:15\n10:31:16\nТекущее состояние заказа 1001 = последнее событие по ключу (D — удалён). Таной журнал служит и источником для MERGE, и материалом для судита.\nИнтеграция и загрузка данных - Лекция 10"}, {"idx": 12, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_12_photo_493.jpg", "ocr": "UPSERT / MERGE\nДва шага: сопоставление и действие\nСопоставление\nДействия\nКлюм в источнике и в цели\n/ Условие ON по клюну (или составному)\nПроверка версии: s.ts > L.ts\nДубли ключей в источнике недопустимы\nMATCHED → UPDATE\nNOT MATCHED → INSERT\nX NOT MATCHED BY SOURCE > DELETE\nОдна транзакция на весь MERGE\n[сли ключ не уникален в источнико, MERGE обновит строку непредска усмо — уникальность ключа проверяют до\nза грузки."}, {"idx": 13, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_13_photo_494.jpg", "ocr": "UPSERT / MERGE • SQL\nMERGE: шаблон для потока изменений\n-- Spark SQL / Delta Lake, упрощённо\nMERGE INTO silver-orders AS t\nUSING stage.orders_changes AS S\noN t.order_id = s.order_id\nWHEN MATCHED AND s.op = D'\nTHEN DELETE\nWHEN MATCHED AND s.ts › t.ts\nTHEN UPDATE SET\nt. status = s.status,\nt. amount = s.amount,\nt. ts\n= s.ts\nWHEN NOT MATCHED\nTHEN INSERT *\nЧто здесь важно\n• Порядок WHEN важен: сначала DELETE, ПОТОМ\nUPDATE, nOTOM INSERT\n• Условие по времени защищает от запоздаеших\nстарых событий\n• Delta и iceberg поддерживают MERGE; в Hudi это\nupsert\n• Один MERGE на микропакет дешевле, чем\nпострочные UPDATE\nСинтаксис Iceberg u Hudi отличается деталями, но логика та же.\nMERGE идемпотентен по своей природе: повторное применение того же микропакета не изменит результат.\nИнтеграция и загрузка данных - Лекция 10"}, {"idx": 14, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_14_photo_495.jpg", "ocr": "S CD\nТри способа хранить историю измерений\nSCD 1 - перезапись\nSCD 2 — версии строк\n• истории нет, только актуальное\n• ключне меняется\n• дублей строк не возникает\n→ актуальные атрибуты\n• новая строка на каждое изменение\n• valid_from u valid_to\n• aris_current\n→ история по датам\n88\nSCD 3 — колонки\nистории\n• currentu previous в одной строке\n• история ограничена одной\nверсией\n• первичный ключ сохраняется\n→ одна предыдущая версия\nВыбор - компромиссмежду полнотой истории, объёмом хранения и сложностью запросов.\nИнтеграция и загрузка даннык- Лекция 10"}, {"idx": 15, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_15_photo_496.jpg", "ocr": "SCD • ТИП 2\nSCD 2: изменение = новая версия\ncustomer id\ncity\nvalid from\nvalid to\nis_current\nver\nДВА ШАГА НА ИЗМЕНЕНИЕ\n• закрыть старую версию: valid_to = дата\n42\nМосква\n2026-01-10\n2026-03-01\n0\n42\n57\nКазань\nСочи\n2026-03-02\n2026-02-14\n9999-12-31\n9999-12-31\n2\n• вставить навую версию cis_current = 1\n• ключ версии — суррогатный или\nсо ставной\n• проверять пересечения интервалов\nКлюч измерения становится составным: customer id + версия (или суррогатный клю4). Закрытие старой версии и открытие мовой выполняются одной\nтранзонцией.\nинтеговшиа и загрузна данных - Лекция 10"}, {"idx": 16, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_16_photo_497.jpg", "ocr": "XII\nкомпература\n+30\nOt\n100%\n750\nDadie,\n700\nSCD - ТИП 2 • ЗАПРОСЫ\nКак читать историю\nSELECT customer\nна дету\ncustomer id = 47\nDAIE\nBETWEEN valid from AND valid tod\nSE естько актуальные версии\nFROM\ndim_customer\nWHERE is_current = 1;\n• Полуинтервал [valid from, valid to) уменьшае!\n• Открытую версию помечают 9999-12-31 или NULL\n• Факты джойнятся по версии, действовавшей на\n• Индекс по (customer id, valid from) ускоряет\nДля фактов важна дата события, а не дата загрузки - иначе исторические отчёты «поплывут»"}, {"idx": 17, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_17_photo_498.jpg", "ocr": "SCD • ТИП З\nSCD 3: текущее и предыдущее рядом\n88\nСхема строки\ncustomer_id - тотже ключ\ncurrent_city - актуальное значение\nprevious_city - предыдущее\nvalid_from - когда переключились\nКогда подходит\nдостаточно одной предыдущей версии\nдешевле SCD 2 по объёму\nполной истории не будет\nперенос справочников из legacy DWH\nSCD 3 удобен для отчётов «было / стало», но третья версия в схему уже не помещается.\nИнтеграция и загрузка данных - Лекция 10"}, {"idx": 18, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_18_photo_499.jpg", "ocr": "СРАВНЕНИЕ ПАТТЕРНОВ\nЧто выбрать под задачу\nКРИТЕРИЙ\nAppend-only\nUpsert / SCD 1\nИстория\nполная, но на чтении\nнет\nОбъём\nрастет быстро\nминимальный\nСложность\nнизкая, нужна компакция\nсредняя\nЗапросы\nдедупликация на чтений\nпростые\nТипичное место\nbronze, аудит\nсправочники, статусы\nВ Lokehouse паттерны не конкурируют: СС-журнал лежит в bronze, SCD 2 собирается в silver, агрегаты — e gold.\nИнтегозция и загоузка данных-Лекция 10\nSCO 2\nполная, в строках\nрастет с числом правок\nвысокая: два шага\nнужен интервал дат\nsilver-измерения"}, {"idx": 19, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_19_photo_500.jpg", "ocr": "РАЗДЕЛ 2\nChange Data Capture\nWAL / binlog\nжурнал БД — источник\nистины об изменениях\nbefore / after\nчто было и что стало со\nстрокой\nинтеграция и загрузка данных - Лекция 10\nDebezium\nлог → событие → Kafka →\nозеро"}, {"idx": 20, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_20_photo_501.jpg", "ocr": "CDC • СОБЫТИЕ\nАнатомия события изменения\n\"op\": \"u\",\n\"before\": (\"id\": 1001,\n\"after\":\n(\"id\": 1001,\n\"source\": {\n\"db\":\n\"orders\"\n\"table\": \"public. orders\",\n\"1sn\": 24578123,\n\"ts_ms\": 1770000312000\n\"amount\": 1200),\n\"amount\": 1450),\nЧто здесь важно\n• op: c/r / u/ d - insert, snapshot-read, update,\ndelete\n• before и after — старые и новые значения строки\n• Isn / offset - позиция в журнале, курсор загрузки\n• ts_ms — время изменения в БД, а не время\nдоставки\nФормат Debezium, сокращённо. Именно before/after позволяют строить SCD 2 без чтения источника.\nВ событии приходит полный образ строки: схема таблицы должна быть стабильной, иначе потребитель не разберёт after.\n24"}, {"idx": 21, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_21_photo_502.jpg", "ocr": "СОС ПО ЛОГАМ\nDebezium: от журнала БД до озера\n01\n02\n03\n04\nPostgreSQL\nDebezium\nKafka\nSink\nАналитика\nWAL, wal_level = logical\nчитает журнал, не трогая\nтаблицы\nтопик на каждую\nтаблицу\nMERGE B Delta или\nIceberg\nвитрины, 8l, обратная\nзапись\nПорядок событий по одной таблице сохраняется внутри партиции топика - это опора для корректного upsert и SCD 2."}, {"idx": 22, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_22_photo_503.jpg", "ocr": "DEBEZIUM • НАСТРОЙКИ\nЧто проверить до запуска\nsnapshot.mode\nInitial\nschema_only\nчто делать при первом старте\nreplica identity\nFULL\nбез этого не будет before e UPDATE/DELETE\ntopic.prefix\ndbserver1\nимена топиков и схем\nslot / WAL\nmax_slot_wal_keep_size\nиначе WAL распухнет на диске\ntombstones\ndelete.tombstone.handling.mode\nкорректные удаления при компанции\nПроверки перед запуском кот недели разбора: relic и слотритичны.\nинтеграция и загрузка данных- Лекция 10"}, {"idx": 23, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_23_photo_504.jpg", "ocr": "Сравнение серии снимков\nСнапшот N\nполная копия таблицы на\nмомент времени\nСравнение\ndiff по бизнес-ключу и\nхешу строки\nДельта\nвставки, изменения и\nудаления\nMERGE\nприменение дельты к\nцелевой таблице\nПроще в настройке, но дороже в вычислении: нужны сопоставимые схемы, стабильный ключ и место под хранение двух\nснимков."}, {"idx": 24, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_24_photo_505.jpg", "ocr": "ЛОГИ ИЛИ СНАПШОТЫ\nТри подхода к CDC\nКРИТЕРИЙ\nЛоги БД\nЗадержка\nсекунды\nНагрузка на источник\nнизкая: чтение журнала\nЧто видно\ninsert, update, delete\nТребования\nlogical decoding, права\nТипичный выбор\nоперационные витрины\nГибрид - рабочая норма снапшом даёт базу, журнал - свежесть.\nИнтеграция и загрузка данных- Лекция 10\nСнапшоты\nчасы, по расписанию\nвысокая: полноечтение\nтолько состояние\nстабильный ключ и схема\nсправочники, малые таблицы\nГибрид\nсекунды после снимка\nсредняя\nвсё, начиная со снимка\nоба набора\nпервая загрузка + поток"}, {"idx": 25, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_25_photo_506.jpg", "ocr": "ГИБРИДНАЯЗАГРУЗКА\nПервая загрузка без потерь\nТО\nТ1\nТ2\nТ3\nСнапшот\nДогон\nСверка\nПоток\nЧитаем таблицу и фиксируем\nLSN/offset на момент старта чтения\nПрименяем изменения из журнала с\nзафиксированной позиции - без\nпропусков и бездублей\nСравниваем количество строк и\nконтрольные суммы, расхождения\nразбираем до включения потока\nДальше только СС полный снимок\n- раз в N месяцев для сверки\nПорядок «снапшот → позиция в журнале → поток» закрывает разрыв: изменения, пришедшие во время снятия снимка,\nне теряются.\n29\nИнтеграция и загрузка данных Лекция 10"}, {"idx": 26, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_26_photo_507.jpg", "ocr": "РАЗДЕЛ З\nЖурналы событий и\nочереди\nreplay\nжурнал можно\nперечитать с любого\nместа\n1: N\nодно событие - много\nнезависимьх\nпотребителей\nИнтеграция и загрузка данных - Лекциа 10\nDLQ\nочередь для сообщений,\nкоторые не удалось\nобработать"}, {"idx": 27, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_27_photo_508.jpg", "ocr": "ЖУРНАЛ И ОЧЕРЕДЬ\nПохожи, но решают разное\nЖурнал: Kafka, Pulsar\n/ Хранит события после чтения\nУ каждого потребителя своя позиция\nМожно перечитать историю\nПорядок в пределах партиции\nОчередь: RabbitMQ, SQS\n× Сообщение удаляется после\nподтверждения\nКонкурирующие потребители делят\nна грузку\nПовтор через retry-политику\nСтрогий порядок не гарантируется\nЖурнал — про историю событий, очередь — про распределение работы между обработчиками."}, {"idx": 28, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_28_photo_509.jpg", "ocr": "ЖУРНАЛ СОБЫТИЙ\nКогда без него не обойтись\nReplay\nперечитать с offset\nпереобрать витрину после ошибки\nМного\nпотребителей\nfan-out\nаналитика, ML продуктовые сереисы\nАудит\nкто и когда изменил\nтребования регуляторов и разборы\nВосстановление\nпосле сбоя sink\nдогоняєм с последней позиции\nЖурнал нужен там, где история событий имеет самостоятельную ценность.\n32\nИнтеграция и загрузка данных - Лекция 10"}, {"idx": 29, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_29_photo_510.jpg", "ocr": "ОЧЕРЕДЬ СООБЩЕНИЙ\nКогда нужна именно очередь\nЕСЛИ...\n• импортфайлов\nЕСЛИ...\n• отправитель не ждёт\n• сезонные всплески\n• у сторон свои SLA\n• медленный получатель\n• потребитель меняется\n→ сгладить пик\n→ развязать сервисы\nЖурнал отвечает на вопрос«что произошло», очередь - «кто это обработает».\nИнтегоация изагоутка данных Лекина 10\nЕСЛИ...\n• подтверждения\n• retry c backoff\n• DLQ для ошибок\n→ не потерять"}, {"idx": 30, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_30_photo_511.jpg", "ocr": "ГАРАНТИИ ДОСТАВКИ\nТри режима, один компромисс\nAt-most-once\nAt-least-once\nExactly-once\nповторов не бывает\n• потери возможны\n• самый дешёвый режим\n→ метрики и логи\n• потерь нет\n• дубли возможны\n• нужна дедупликация\n→ рабочий вариант\n•\nи потерь ни дублей\n• транзакции + идемпотентность\n• дороже и сложнее\n→ Kafka + sink\nНа практике exactly-once - at-least-once плюс идемпотентная запись в целевую таблицу.\n34\nИнтеграция и загрузка данных Лекция 10"}, {"idx": 31, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_31_photo_512.jpg", "ocr": "ИДЕМПОТЕНТНОСТЬ\nПовтор не меняет результат\nКак обеспечить\nЧто это\nGO\nПовторный за пуск даёт тотже результат\nОперация безопасна при ретраях\nОснова exactly-once\nНе путать с «без дублей в источнике»\nКлюч события или offset в записи\nMERGE по ключу вместо INSERT\nВерсия или хеш строки для сравнения\nИдем потентный sink: Delta, Iceberg\nИдемпотентность проверяют просто: за пустите конвейер дважды на тех же данных и сравните результат.\nинтеграшия и з игрутка данных Лекция 10"}, {"idx": 32, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_32_photo_513.jpg", "ocr": "ДЕДУПЛИКАЦИЯ\nГде и как убирать дубли\nСобытия\nпоток с повторами (at-\nleast-once)\nКлюч\nevent_id или пара (id, ts)\nОкно\n10 минут, час или сутки\nОтбор\ndropDuplicates или\nrow_number) = 1\nЗапись\nMERGE по ключу —\nидемпотентно\nДедупликация всегда ком промисс: чем шире окно, тем больше состояние и тем точнее результат, но тем дороже поток.\nинтеграция и загруз"}, {"idx": 33, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_33_photo_514.jpg", "ocr": "УПОРЯДОЧИВАНИЕ\nПорядок, вода и поздние данные\nПартиция\nключ = id сущности\nсобытия одного илиента — в одном разделе\nДва времени\nevent_ts\ningested_at\nеремя события = еремя доставки\nWatermark\nwithWatermark(ts', '10 min')\nграница опозданий\nПоздние данные\nquarantine-таблица\nне теряем, разбираем отдельно\nПорядок и вода — не детали реализации, а часть контракта с потребителем.\nИнтеграция и загрузка данных - Лекция 10\n37"}, {"idx": 34, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_34_photo_515.jpg", "ocr": "ПРАКТИКА\nТиповой конвейер в Lakehouse\n01\n02\n03\n04\nOLTP\nCDC\nBronze\nSilver\nGold\nPostgreSOL, MySOL, ERP\nDebezium и топики karka\nсырые события, append-\nonly\nMERGE, SCD 2, правила\nкачества\nвитрины и ВІ\nСлои фиксируют разный уровень гарантий: bronze — «как пришло», silver - выверенное состояние, gold — бизнес-\nагрегаты.\nитерация изагрузка данных- Лекция 10"}, {"idx": 35, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_35_photo_516.jpg", "ocr": "ВЫБОР ПОДХОДА\nКак выбрать режим загрузки\nЕСЛИ...\n• отчёты раз в сутки\nЕСЛИ... 1\n• свежесть в минуты\nЕСЛИ...\n• свежесть в секунды\n• большие объёмы\n• дашборды и витрины\n•есть logical decoding\n• важен дешёвый пересчёт\n• поток не обязателен\n• команда готова сопровождать\n→ батч\n→ микробатч\n→ CDC\nНачинайте с батча и переходите к CDC там, где задержка мешает бизнесу, а не там, где это модно."}, {"idx": 36, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_36_photo_517.jpg", "ocr": "ИТОГИ\nШесть мыслей на выходе\n01\nРитм загрузки выбирают по\nтребуемой свежести, а не по\nинструменту\n02\nAppend-only хранит историю;\nсостояние собирается на чтении\n04\nSCD 2 — версии строк с\nинтервалами действия\n05\nCDC по логам бережёт источник,\nснапшоты проще в настройке\nИнтеграция и загрузка данных • Лекция 10\n03\nMERGE - основной инструмент\nupsert и любых SCD\n06\nИдемпотентность и\nдедупликация делают повтор\nбезопасным"}, {"idx": 37, "src": "../01_Большие_данные_Новиков/03_Слайды_презентаций_из_фото/Лекция_10_слайды_новые/слайд_37_photo_518.jpg", "ocr": "САМОПРОВЕРКА\nВопросы для самопроверки\nЧем микробатч отличается от потока и когда его\nдостаточно?\nПочему append-only требует дедупликации на\nчтении?\nЧто будет, если MERGE сопоставит несколько строк\nисточника с одной целевой?\nЧем SCD 1 отличается от SCD 2 по стоимости\nхранения и по запросам?\nИнтеграция и загрузка данных Лекция 10\n5\nКакие колонки нужны, чтобы получить состояние\nизмерения на дату?\nЧто читает Debezium и почему он нагружает БД\nменьше, чем SELECT *?\nКогда снапшот предпочтительнее журнала БД?\nКак из at-least-once получить exactly-once?"}];
+    let idx = 0, listMode = false;
+    const img = document.getElementById('cur-img'), lnk = document.getElementById('cur-link'), lbl = document.getElementById('cnt-lbl');
+    function show() {
+      if (!SLIDES.length) return;
+      img.src = SLIDES[idx].src; lnk.href = SLIDES[idx].src;
+      lbl.textContent = (idx + 1) + ' / ' + SLIDES.length;
+    }
+    document.getElementById('prev-btn').onclick = () => { idx = (idx - 1 + SLIDES.length) % SLIDES.length; show(); };
+    document.getElementById('next-btn').onclick = () => { idx = (idx + 1) % SLIDES.length; show(); };
+    document.getElementById('mode-btn').onclick = (e) => {
+      listMode = !listMode;
+      document.getElementById('single-view').style.display = listMode ? 'none' : 'block';
+      document.getElementById('list-view').style.display = listMode ? 'block' : 'none';
+      e.target.textContent = listMode ? 'Режим по 1 слайду' : 'Показать все лентой';
+    };
+    document.addEventListener('keydown', (e) => {
+      if (listMode) return;
+      if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+      if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+    });
+    show();
+    if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');
+  </script>
+</body>
+</html>

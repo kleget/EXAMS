@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: ООП Тема 4. Умные указатели и UML-диаграммы классов (Агрегация vs Композиция)</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Язык C++)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">ООП и современный C++: Ядро билетов (ООП 1–9) • Промпт ООП 4 (#41340) • Вопрос 1 Билета №9 (Агрегация + UML)!</div>
+      <h1>ООП Тема 4. Умные указатели и UML-диаграммы классов (Агрегация vs Композиция)</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80_%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%B5%D0%BA/%D1%81%D0%BB%D0%B0%D0%B9%D0%B4%D1%8B_%D0%B1%D0%B8%D0%BB%D0%B5%D1%82%D1%8B_cpp.html" target="_blank">📊 Примеры реальных Билетов №5 и №9 (фото)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=dpRozfXepnA" target="_blank" rel="noopener">▶️ YouTube (17:19): auto_ptr | unique_ptr | shared_ptr | Умные указатели.  Изу — #SimpleCode</a><a class="btn" href="https://www.youtube.com/watch?v=ixsTu-ULh0Q" target="_blank" rel="noopener">▶️ YouTube (24:30): Умные указатели. Smart pointers. Изучение С++ для начинающ — #SimpleCode</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Умные указатели (<code>&lt;memory&gt;</code>, идиома RAII):</b> автоматически вызывают <code>delete</code> в своём деструкторе! <b><code>std::unique_ptr&lt;T&gt;</code></b> — единоличное владение (нельзя копировать, только перемещать <code>std::move</code>, 0 накладных расходов); <b><code>std::shared_ptr&lt;T&gt;</code></b> — разделяемое владение со счётчиком ссылок (удаляет объект, когда умрёт последний <code>shared_ptr</code>); <b><code>std::weak_ptr&lt;T&gt;</code></b> — невладеющая слабая ссылка для разрыва кольцевых ссылок <code>shared_ptr</code>.</li><li><b>UML-блок класса (3 этажа):</b> (1) Имя класса (для абстрактного — <i>курсивом</i> или <code>&lt;&lt;abstract&gt;&gt;</code>); (2) Поля (<code>- private</code>, <code># protected</code>, <code>+ public</code>, статические — <u>подчёркнуты</u>); (3) Методы.</li><li><b>5 стрелок UML (шпаргалка для любого билета!):</b> <b>Зависимость</b> (пунктир со стрелкой <code>..&gt;</code> — класс временно принял объект параметром метода); <b>Ассоциация</b> (сплошная линия <code>--&gt;</code> — знает про другой класс); <b>Агрегация</b> (<b>пустой белый ромб</b> у целого <code>◇──</code> — «слабое целое–часть»); <b>Композиция</b> (<b>закрашенный чёрный ромб</b> у целого <code>◆──</code> — «жёсткое целое–часть»); <b>Наследование</b> (сплошная линия с пустым треугольником к родителю <code>──▷</code>).</li><li><b>Главное отличие Агрегации от Композиции (Вопрос 1 Билета №9!):</b> при <b>Агрегации</b> «часть» создаётся снаружи, передаётся в «целое» по указателю/ссылке и <b>продолжает жить после удаления целого</b> (Преподаватель и Кафедра, Двигатель на стенде и Авто). При <b>Композиции</b> «часть» создаётся внутри «целого» (полем по значению или в <code>unique_ptr</code>) и <b>погибает строго вместе с целым</b> (Комната и Дом, Углы внутри Треугольника в Билете №5).</li></ul>
+      </div>
+
+      
+      <h2>Готовый письменный ответ на Вопрос 1 Билета №9: Агрегация в C++ и UML</h2>
+                <p><b>Определение:</b> Агрегация — это разновидность ассоциации типа «целое — часть» (<i>has-a</i>), при которой контейнер («целое») использует вложенные объекты («части»), но <b>не владеет монопольно их временем жизни</b>.</p>
+                <ul>
+                  <li><b>Жизненный цикл:</b> объект-часть создаётся за пределами контейнера, передаётся в конструктор или метод контейнера по <b>сырому невладеющему указателю (<code>Engine*</code>), ссылке (<code>Engine&amp;</code>) или разделяемому <code>std::shared_ptr&lt;Engine&gt;</code></b>. Когда контейнер уничтожается, его деструктор <b>НЕ вызывает <code>delete</code></b> для агрегируемой части!</li>
+                  <li><b>Изображение в UML:</b> сплошная линия между классами с <b>незакрашенным (пустым белым) ромбом</b> со стороны класса-контейнера («целого»): <code>[Кафедра] ◇──── [Преподаватель]</code>.</li>
+                  <li><b>Отличие от Композиции:</b> в композиции ромб <b>закрашенный чёрный</b> (<code>◆────</code>), часть хранится прямо полем по значению (<code>Angle a;</code>) или через <code>std::unique_ptr</code> и уничтожается одновременно с контейнером, а также не может одновременно принадлежать двум разным контейнерам.</li>
+                </ul>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Сравнение в коде C++: Агрегация (пустой ромб ◇) vs Композиция (чёрный ромб ◆)</h3><pre><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+
+class Professor {
+    std::string name;
+public:
+    explicit Professor(std::string n) : name(std::move(n)) {}
+    const std::string&amp; getName() const { return name; }
+};
+
+class Room {
+    int number;
+public:
+    explicit Room(int num) : number(num) {}
+};
+
+// 1. АГРЕГАЦИЯ (◇──): Кафедра ссылается на Профессора, но НЕ удаляет его в деструкторе!
+class Department {
+    Professor* head; // невладеющий указатель (или std::shared_ptr&lt;Professor&gt;)
+public:
+    explicit Department(Professor* p) : head(p) {}
+    // ~Department() НЕ делает delete head! Профессор живёт сам по себе.
+};
+
+// 2. КОМПОЗИЦИЯ (◆──): Аудитория живёт строго внутри Здания (по значению или unique_ptr)
+class Building {
+    Room mainHall;                        // композиция по значению
+    std::unique_ptr&lt;Room&gt; labRoom;        // композиция через умный указатель
+public:
+    Building() : mainHall(101), labRoom(std::make_unique&lt;Room&gt;(202)) {}
+    // При удалении Building обе комнаты гарантированно уничтожатся вместе с ним!
+};</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный 90-минутный разбор ООП Темы 4: идиома RAII, устройство умных указателей и все виды связей UML (#41340)</h3>
+<p><b>1. Идиома RAII (Resource Acquisition Is Initialization) — главная философия C++:</b></p>
+<p>В C++ нет сборщика мусора (GC), но ручные <code>new/delete</code> опасны утечками (особенно при раннем <code>return</code> или выбросе исключения <code>throw</code>). Идиома <b>RAII</b> привязывает владение ресурсом (памятью в куче, открытым файлом, сокетом) к времени жизни локального стекового объекта-обёртки: захват ресурса происходит в конструкторе, а гарантированное освобождение — в <b>деструкторе</b>, который компилятор вызовет со 100% вероятностью при любом выходе из области видимости!</p>
+
+<p><b>2. Внутреннее устройство <code>unique_ptr</code>, <code>shared_ptr</code> и <code>weak_ptr</code>:</b></p>
+<ul>
+  <li><b><code>std::unique_ptr&lt;T&gt;</code>:</b> весит ровно 8 байт (как обычный сырой <code>T*</code>!). Конструктор копирования и <code>operator=</code> у него удалены (<code>= delete</code>) — случайно размножить владельца невозможно. Передать владение другому <code>unique_ptr</code> можно только явно через семантику перемещения <code>std::move(p)</code>. Создаётся функцией <code>std::make_unique&lt;T&gt;(args...)</code> (C++14).</li>
+  <li><b><code>std::shared_ptr&lt;T&gt;</code>:</b> весит 16 байт (указатель на сам объект + указатель на <i>Control Block</i> в куче, где хранятся атомарный счётчик сильных ссылок <code>strong_count</code> и слабых ссылок <code>weak_count</code>). Создавать нужно через <code>std::make_shared&lt;T&gt;(args...)</code> — он выделяет память и под объект, и под контрольный блок за <b>одну</b> аллокацию кучи вместо двух!</li>
+  <li><b><code>std::weak_ptr&lt;T&gt;</code>:</b> не увеличивает сильный счётчик и не мешает удалению объекта. Разыменовать его напрямую нельзя — сначала вызывают <code>if (auto sp = wp.lock()) { sp-&gt;work(); }</code>, который безопасно проверяет, жив ли ещё объект!</li>
+</ul>
+
+<p><b>3. Полная матрица отображения UML-связей в код C++ (прямой конспект промпта #41340!):</b></p>
+<table>
+  <thead><tr><th>Отношение UML</th><th>Смысл и сила связи</th><th>Стрелка на диаграмме</th><th>Как выглядит в коде C++</th></tr></thead>
+  <tbody>
+    <tr><td><b>Зависимость</b> (Dependency)</td><td>Самая слабая («временно использует» — <i>uses-a</i>)</td><td>Пунктирная стрелка <code>- - -&gt;</code></td><td>Объект B приходит лишь параметром метода класса A (поля B внутри A нет!)</td></tr>
+    <tr><td><b>Ассоциация</b> (Association)</td><td>Длительная осведомлённость («знает о»)</td><td>Сплошная линия / стрелка <code>───&gt;</code></td><td>Поле-указатель <code>B* peer;</code> на равноправный внешний объект (Врач и Пациент)</td></tr>
+    <tr><td><b>Агрегация</b> (Aggregation)</td><td>«Целое — часть», но часть <b>живёт самостоятельно</b></td><td><b>Пустой белый ромб</b> у целого <code>◇───</code></td><td>В конструктор целого передаётся внешний <code>Part*</code> / <code>Part&amp;</code> / <code>shared_ptr&lt;Part&gt;</code>; целое НЕ удаляет часть!</td></tr>
+    <tr><td><b>Композиция</b> (Composition)</td><td>«Целое — часть», часть <b>неразрывна с целым</b></td><td><b>Чёрный ромб</b> у целого <code>◆───</code></td><td>Поле по значению <code>Part p;</code> или монопольный <code>std::unique_ptr&lt;Part&gt; p;</code> внутри целого</td></tr>
+    <tr><td><b>Обобщение / Наследование</b></td><td>«Является разновидностью» (<i>is-a</i>)</td><td>Пустой треугольник к родителю <code>───▷</code></td><td><code>class Derived : public Base { ... };</code> (для реализации чистого интерфейса — пунктир <code>- - ▷</code>)</td></tr>
+  </tbody>
+</table>
+
+    </div>
+
+    
+        <div class="card">
+          <h2>📋 Оригинальный план лекции от преподавателя (из чата группы)</h2>
+          <pre style="white-space:pre-wrap;"><code>на вторник
+ема 4 Отношение между классами
+1.    Что такое умные указатели, в чем их особенность, как создаются и используются
+2.    Что такое UML, для чего используется
+3.    Обозначение класса в UML-диаграмме
+4.    Типы отношений между классами
+5.    Отношение зависимость: что означает, пример на С++, как обозначается в UML-диаграмме
+6.    Отношение ассоциация: что означает, пример на С++, как обозначается в UML-диаграмме
+7.    Агрегация, как частный случай ассоциации: что означает, пример на С++, как обозначается в UML-диаграмме
+8.    Композиция, как частный случай ассоциации: что означает, пример на С++ (привести два примера: с обычными указателями и умными указателями), как обозначается в UML-диаграмме.
+9.    Различие между агрегацией и композицией
+10. Примеры трех и более классов и отношения между ними
+11. Примеры UML-диаграмм классов
+12. Составь три задания на реализацию отношений между классами на С++</code></pre>
+        </div>
+    
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

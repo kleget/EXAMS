@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: 9. Архитектуры DWH, Data Lake, Lakehouse и слои «Бронза / Серебро / Золото»</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Большие данные)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Коллоквиум 2: Lakehouse, CDC, каталоги и движки • Лекция 9 + Онлайн-слайды • Блок 2 Коллоквиума №2</div>
+      <h1>9. Архитектуры DWH, Data Lake, Lakehouse и слои «Бронза / Серебро / Золото»</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80_%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%B5%D0%BA/%D1%81%D0%BB%D0%B0%D0%B9%D0%B4%D1%8B_%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D1%8F_09.html" target="_blank">📊 Слайды Лекции 9: DWH, Lakehouse, Medallion (38 слайдов)</a><a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/01_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B8%D0%B5_%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5_%D0%9D%D0%BE%D0%B2%D0%B8%D0%BA%D0%BE%D0%B2/02_%D0%9B%D0%B5%D0%BA%D1%86%D0%B8%D0%B8_PDF/%D0%9B%D0%B5%D0%BA%D1%86%D0%B8%D1%8F_09_%D0%90%D1%80%D1%85%D0%B8%D1%82%D0%B5%D0%BA%D1%82%D1%83%D1%80%D1%8B_DWH_DataLake_Lakehouse_Medallion.pdf" target="_blank">📄 Лекция 9 — PDF презентация (43 стр.)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=1LHK32hfra0" target="_blank" rel="noopener">▶️ YouTube (8:11): Архитектура дата-платформ: DWH, Data Lake и Lakehouse. Тео — Корсаков о Data</a><a class="btn" href="https://www.youtube.com/watch?v=SQR2FNvNKFY" target="_blank" rel="noopener">▶️ YouTube (4:55): Различие DWH и Datalake, и с чего начать лучше? — KT TEAM</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>DWH (Хранилище данных: Snowflake, BigQuery, Redshift):</b> только структурированные данные, Schema-on-Write, ACID, быстрые BI-отчёты, но дорого хранить большие объёмы и не подходит для сырых данных/ML.</li><li><b>Data Lake (Озеро данных на S3/HDFS):</b> хранит любые сырые данные за копейки (Schema-on-Read, отлично для ML/AI), но без управления превращается в «болото данных» (Data Swamp) и медленно отвечает на BI.</li><li><b>Data Lakehouse:</b> объединяет лучшее — дешёвое хранение любых файлов в S3 + табличный слой (Delta/Iceberg/Hudi) с ACID и оптимизациями. Аналитики (BI) и Data Scientists (ML) работают на одной копии данных без двойной оплаты и долгого ETL.</li><li><b>Медальонная архитектура (Bronze → Silver → Gold):</b> <b>Бронза</b> = сырые данные «как пришли» со всеми дублями (история для пересчёта); <b>Серебро</b> = очищенные, дедуплицированные, приведённые к типам таблицы; <b>Золото</b> = бизнес-агрегаты, KPI и специализированные <b>витрины данных (Data Marts)</b>.</li></ul>
+      </div>
+
+      
+      <h2>Почему компании переходят от связки DWH + Data Lake к единому Lakehouse</h2>
+                <p>В двухсистемной архитектуре данные сначала лили в озеро (S3) для ML, а часть долго перегружали ETL-пайплайнами в дорогой DWH для BI-отчётов. На слайде 12 Новиков выделяет <b>3 боли этого подхода</b>:</p>
+                <ol>
+                  <li><b>Сложно (рассинхрон):</b> у аналитиков в DWH одна «версия правды», у ML-инженеров в озере — другая.</li>
+                  <li><b>Дорого:</b> двойная оплата хранения, дублирование данных и поддержка лишних ETL-переливок.</li>
+                  <li><b>Долго:</b> путь новой колонки от источника до отчёта занимает дни и недели согласований.</li>
+                </ol>
+                <table>
+                  <thead><tr><th>Параметр</th><th>DWH</th><th>Data Lake</th><th>Data Lakehouse</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>Данные и схема</b></td><td>Структурированные, Schema-on-Write</td><td>Любые (таблицы, JSON, медиа), Schema-on-Read</td><td>И сырые файлы, и строгие ACID-таблицы</td></tr>
+                    <tr><td><b>Целевые задачи</b></td><td>BI, регулярная SQL-отчётность</td><td>Data Science, ML, архив сырых логов</td><td><b>Единая платформа и для BI, и для AI/ML</b></td></tr>
+                    <tr><td><b>Стоимость хранения</b></td><td>Высокая</td><td>Очень низкая (Object Storage)</td><td>Очень низкая (Object Storage S3)</td></tr>
+                    <tr><td><b>Сложность управления</b></td><td>Низкая (managed-сервисы)</td><td>Высокая (риск Data Swamp)</td><td>Средняя (каталог + табличный формат)</td></tr>
+                  </tbody>
+                </table>
+                <h2>Модель «Бронза / Серебро / Золото» (Medallion) и Витрины данных</h2>
+                <ul>
+                  <li><b>01. Бронза (Bronze / Raw):</b> посадочная зона. Сохраняем сырые данные из Kafka, API, CDC «как есть» (включая ошибки и дубликаты) в JSON/Avro/Parquet. Ничего не фильтруем! Главное преимущество — <b>воспроизводимость</b>: если в бизнес-логике нашли баг, из Бронзы всегда можно с нуля пересчитать Серебро и Золото.</li>
+                  <li><b>02. Серебро (Silver / Cleaned &amp; Enriched):</b> с помощью Spark / dbt убираем дубли, валидируем схему, приводим типы и форматы дат, обогащаем справочниками (например, город по IP). Получаем чистые нормализованные таблицы Delta/Iceberg.</li>
+                  <li><b>03. Золото (Gold / Curated Business Aggregates):</b> данные сгруппированы по бизнес-логике в готовые метрики (выручка по дням, DAU, LTV) и денормализованные <b>Витрины данных (Data Marts)</b> под конкретные отделы (Витрина продаж, Витрина HR). Витрины ускоряют дашборды в десятки раз и упрощают разграничение прав доступа.</li>
+                </ul>
+                <h2>Критерии выбора архитектуры под SLO и бюджет</h2>
+                <ul>
+                  <li><b>Малый объём данных (&lt; 1–2 ТБ), только SQL-отчёты, маленькая команда без дата-инженеров:</b> облачный управляемый <b>DWH</b> (BigQuery / Snowflake / ClickHouse Cloud) выйдет дешевле за счёт нулевых затрат на администрирование кластеров.</li>
+                  <li><b>Десятки терабайт логов/файлов, нужны и BI-дашборды, и обучение ML-моделей при контроле бюджета:</b> <b>Lakehouse</b> (S3 + Iceberg/Delta + Spark для ETL + Trino/Dremio для интерактивного BI).</li>
+                  <li><b>Огромный холдинг с десятками независимых продуктовых команд:</b> поверх Lakehouse накладывается организационная модель <b>Data Mesh</b> (изолированные зоны хранения доменов + федеративный каталог).</li>
+                </ul>
+                
+      
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Углублённый разбор лекции 9: проектирование слоёв Bronze / Silver / Gold, Data Marts и расчёт TCO</h3>
+<p><b>1. Строгие правила каждого слоя Медальонной архитектуры на практике:</b></p>
+<ul>
+  <li><b>Bronze (Сырой / Исторический буфер):</b>
+    <ul>
+      <li>Схема источника сохраняется максимально близко к оригиналу (или полезная нагрузка кладётся в JSON/структуру + технические колонки <code>_ingested_at</code>, <code>_source_system</code>, <code>_source_file</code>).</li>
+      <li>Режим записи — почти всегда <b>Append-only</b>, срок хранения длинный (годы). Никаких бизнес-фильтров (иначе отфильтрованные данные потеряются навсегда).</li>
+    </ul>
+  </li>
+  <li><b>Silver (Единая корпоративная модель / Single Source of Truth):</b>
+    <ul>
+      <li>Здесь данные приводятся к типам (<code>CAST</code>), очищаются от технических дублей по бизнес-ключу и времени события, проверяются правилами качества (Data Quality: <code>amount &gt;= 0</code>, <code>user_id IS NOT NULL</code>), битые записи отводятся в карантин.</li>
+      <li>Таблицы нормализованы (3NF или Data Vault / чистые сущности Заказы, Клиенты, Платежи с историей SCD 2). Именно на слое Silver часто работают Data Scientists для обучения ML-моделей на детальных очищенных признаках!</li>
+    </ul>
+  </li>
+  <li><b>Gold (Бизнес-уровень и Витрины данных / Data Marts):</b>
+    <ul>
+      <li>Проектируется от конкретных вопросов бизнеса в виде схем «Звезда» или широких денормализованных таблиц (One Big Table — OBT) с предрасчитанными KPI.</li>
+      <li>Разные отделы могут иметь разную бизнес-логику (финансисты считают выручку по дате закрытия акта, маркетинг — по моменту оплаты корзины) — поэтому поверх одного согласованного Silver строится несколько специализированных витрин Gold.</li>
+    </ul>
+  </li>
+</ul>
+
+<p><b>2. Экономика (TCO — Total Cost of Ownership) при выборе DWH vs Data Lake vs Lakehouse:</b></p>
+<p>Полная стоимость владения складывается из 3 статей: <b>Storage (диски) + Compute (процессоры) + Engineering Ops (зарплаты команды поддержки)</b>. В облачном DWH (BigQuery/Snowflake) минимален Ops, но дорог Compute на тяжёлых сканах и ML. В сыром Data Lake минимален Storage, но огромен Ops (всё приходится костылить руками). Lakehouse снижает TCO на масштабе от десятков терабайт за счёт хранения в дешёвом S3 при управляемом табличном каталоге и возможности выключать compute-кластеры в часы простоя.</p>
+
+    </div>
+
+    
+    
+            <div class="card">
+              <h2>📄 Полный дословный текст исходной методички / презентации кафедры</h2>
+              <p style="color:var(--muted);font-size:13.5px;margin-top:0;">Весь текст документа без сокращений (удобно искать нужный термин через <code>Cmd+F</code> / <code>Ctrl+F</code>):</p>
+              <details open>
+                <summary style="cursor:pointer;font-weight:700;color:var(--primary);margin-bottom:12px;">Свернуть / развернуть полный текст документа (12,144 символов)</summary>
+                <div class="raw-manual">FILE: Технологии больших данных Л9.pdf | PAGES: 43
+
+--- PAGE 1 ---
+[OCR]
+DWH
+Data Lake
+Lakehouse
+→
+
+--- PAGE 2 ---
+Архитектуры DWH, Data Lake, Lakehouse
+• Сравнение: назначение, стоимость, типовые паттерны.
+• Модель «бронза/серебро/золото»; витрины данных.
+• Обзор Data Mesh с акцентом на домены и зональность
+хранения (без процессов управления).
+• Критерии выбора архитектуры под требуемые SLO и
+бюджет.
+
+--- PAGE 3 ---
+[OCR]
+Начнем с того, что знаем
+15:01 4
+Яндекс Go
+Конотопский переулок, 30
+8 Выгода • Ноябрь
+Выбрать категории
+58 +
+Я Карта /
+0₽
+лавка
+Доставка
+Бери заряд
+Такси - от 4 мин
+-500₽
+Еда
+Маркет
+Самокаты
+Магазины
+Что ищете?
+Сад онлайн
+ул. 14-я Линия, 62
+На работу
+площадь Гагарина, 1
+6 мин
+15 мин
+SON®
+АРАХИС
+
+--- PAGE 4 ---
+OLTP (Online Transaction Processing)
+
+--- PAGE 5 ---
+OLTP (Online Transaction Processing)
+OLAP (Online Analytical Processing)
+★
+★
+★
+
+--- PAGE 6 ---
+OLTP (Online Transaction Processing)
+OLAP (Online Analytical Processing)
+Логи приложения
+
+--- PAGE 7 ---
+OLTP (Online Transaction Processing)
+OLAP (Online Analytical Processing)
+Логи приложения
+Телеметрия и геоданные
+
+--- PAGE 8 ---
+OLTP (Online Transaction Processing)
+OLAP (Online Analytical Processing)
+Логи приложения
+Телеметрия и геоданные
+Аудиозаписи звонков с водителем
+
+--- PAGE 9 ---
+[OCR]
+→
+DATA LAKE
+- это централизованное хранилище для сбора и долговременного
+хранения больших объёмов структурированных, полуструктурированных
+и неструктурированных данных в их исходном («сыром») виде.
+Azure
+Data Lake
+Amazon S3
+Google
+Cloud
+Storage
+
+--- PAGE 10 ---
+[OCR]
+DATA WAREHOUSE
+- это централизованная система, в которой собираются данные из разных
+источников: CRM, ERP, финансовых систем и др.. Цель - предоставить
+единую, согласованную и структурированную базу данных для анализа и
+принятия решений
+REDSHIFT
+Google
+BigQuery
+snowflake®
+Azure Synapse Analytics
+
+--- PAGE 11 ---
+[OCR]
+Взглянем на процесс изнутри
+Orders
+AnalUtics
+Inventory
+Extract
+Transform
+Load
+(ETL)
+Data
+Warehouse
+Al
+PDF
+PDF
+
+--- PAGE 12 ---
+[OCR]
+Orders
+Inventory
+PDE
+-PDF
+Extract
+Data Lake
+Staging Area
+POET
+Transform
+Load
+Data
+Warehouse
+Analytics
+Al
+
+--- PAGE 13 ---
+Типы данных
+Структурир., неструктурир.,
+полуструктурир.
+Только структурированные данные
+Стоимость
+Низкая стоимость хранения
+Высокая стоимость хранения
+Производительность
+Быстрая для записи
+Schema-on-Read
+Быстрая для аналитики
+Schema-on-Write
+ACID транзакции
+Не гарантированы
+Требует дополнительной настройки
+Полная поддержка
+Гарантированная целостность
+
+--- PAGE 14 ---
+02
+01
+03
+Дорого
+Сложно Долго
+
+--- PAGE 15 ---
+1. Гибкость хранения любых данных
+•
+•
+•
+2. Управление данными
+и ACID-транзакции
+•
+•
+•
+3. Раздельное масштабирование
+•
+•
+4. Единая платформа для BI и AI
+•
+
+--- PAGE 16 ---
+[OCR]
+LAKEHOUSE
+databricks
+Архитектура: Delta Lake + Apache Spark + Unity
+Catalog
+Отличия: Единая платформа с управлением
+доступом
+Использование: Uber, Shopify, HSBC
+ICEBERG
+. +
+snowflake®
+Архитектура: Iceberg таблицы + Snowflake как compute
+engine
+Отличия: Snowflake работает с данными напрямую из S3
+через Iceberg
+Использование: Apple, Adobe, Nvidia
+A Microsoft Azure
+Архитектура: Delta Lake + Apache Spark + Unity
+Catalog
+Отличия: Единая платформа с управлением
+доступом, безопасностью в экосистеме Azure
+Использование: Walmart, BP (British Petroleum),
+Coca-Cola
+
+--- PAGE 17 ---
+Разберем каждый слой
+
+--- PAGE 18 ---
+[OCR]
+Бронза (Bronze Layer)
+Сохраняются сырые данные
+как есть, включая ошибки,
+дубликаты, неполные
+записи.
+Данные поступают из
+источников: АРІ, базы
+данных, от-устройства,
+ЛОГИ И Т.Д.
+Бронза
+Никакой очистки,
+фильтрации или
+трансформации не
+происходит.
+Обычно хранятся в формате,
+близком к оригиналу: JSON,
+CSV, Parquet, Avro и др.
+
+--- PAGE 19 ---
+[OCR]
+Серебро (Silver Layer)
+Удаляются дубликаты,
+исправляются очевидные
+ошибки (например, NULL в
+обязательном поле).
+Может добавляться
+контекст: например,
+геолокация по IP, категория
+продукта по ID.
+Серебро
+Приведение к единому
+формату.
+Данные становятся
+надёжными и
+согласованными, но всё ещё
+в «нормализованном» виде
+(например, в таблице).
+
+--- PAGE 20 ---
+[OCR]
+Золото (Golden Layer)
+Данные уже сгруппированы,
+просуммированы,
+объединены по бизнес-
+логике.
+Оптимизированы под
+быстрый доступ, аналитику
+и визуализацию.
+Золото
+Часто представлены в виде
+мер (КРІ): количество
+активных пользователей,
+выручка по дням.
+Обычно хранятся в виде
+витрин данных.
+
+--- PAGE 21 ---
+Что это
+Пример
+Для чего
+
+--- PAGE 22 ---
+02
+01 03
+Бронза ЗолотоСеребро
+
+--- PAGE 23 ---
+[OCR]
+Преимушества
+Чёткое разделение
+ответственности: инженеры
+работают с «бронзой»,
+аналитики - с «золотом».
+Масштабируемость: легко
+добавлять новые источники
+или витрины.
+Воспроизводимость: всегда
+можно пересчитать «золото»
+из «серебра», а «серебро» -
+из «бронзы».
+Гибкость: подходит и для
+пакетной, и для потоковой
+обработки.
+Безопасность и соответствие
+требованиям.
+
+--- PAGE 24 ---
+[OCR]
+хІянней
+Ключевые элементы
+винонеа)
+схемы Data Mesh
+хІянней
+Горизонтальные
+слои
+Потоки
+данных
+Зональность
+хранения
+Горизонтальные
+СЛОИ
+данных
+Потоки
+Доменная
+структура
+Э19H9
+
+--- PAGE 25 ---
+[OCR]
+Горизонтальные слои
+• Верхний слой: Глобальное управление - устанавливает стандарты,
+политики и предоставляет платформенные сервисы
+• Средний слой: Доменные команды - децентрализованные владельцы
+данных, организованные по бизнес-доменам
+• Нижний слой: Потребители данных - конечные пользователи, которые
+используют данные в самообслуживании
+
+--- PAGE 26 ---
+[OCR]
+Зональность хранения
+Каждый домен имеет свое изолированное хранилище
+(свои зоны хранения)
+Данные хранятся ближе к источнику и владельцам
+Нет единого центрального data lake/warehouse для всех
+данных
+
+--- PAGE 27 ---
+[OCR]
+Доменная структура
+Домены (маркетинг, продажи, клиенты, финансы) - это бизнес-
+ориентированные границы
+Каждый домен создает Data Products - данные как продукты со
+своими API
+Домены взаимодействуют через стандартизированные
+интерфейсы, а не напрямую через базы данных
+
+--- PAGE 28 ---
+[OCR]
+Domains
+aligned
+with the
+Source
+Domains
+aligned
+with the
+Consumption
+New Shared Domains
+Структура и взаимодействия доменов
+
+--- PAGE 29 ---
+[OCR]
+Operational Data
+Access/Capability
+Operational
+System
+Domain
+Data Product
+(Architecture
+Quantum)
+Input
+Data Port
+•
+Output
+Data Port
+Архитектура Кватум в домене
+Analytical Data
+
+--- PAGE 30 ---
+[OCR]
+Потоки данных
+Вертикальные стрелки показывают поток данных от доменов к
+потребителям
+Горизонтальные связи между доменами минимальны и
+стандартизированы
+Глобальное управление обеспечивает согласованность без
+централизации хранения
+
+--- PAGE 31 ---
+[OCR]
+Логический уровень Data
+Mesh
+
+--- PAGE 32 ---
+[OCR]
+Логический уровень
+Бизнес-ориентированные границы: Домены
+формируются
+вокруг
+конкретных бизнес-функций (маркетинг, продажи, обслуживание
+клиентов), а не вокруг технологических систем или баз данных.
+Владение данными как продуктами: Каждый домен обрабатывает свои
+данные
+как самостоятельные продукты с четко
+определенными
+интерфейсами потребления.
+Семантическая независимость: Домены имеют автономию в определении
+семантики своих данных, при этом согласовывая доменно-независимые
+поля для обеспечения совместимости.
+API-first подход:
+• Данные каждого домена
+доступны
+через
+стандартизированные API, что обеспечивает логическую изоляцию и
+контролируемый доступ
+
+--- PAGE 33 ---
+[OCR]
+OLO
+LOOLO
+Физический уровень Data
+OLOLOOLLLOOLOI
+OOLLLLOLOLOLLOL
+Mesh
+OLOOOLLOOLOLO
+01010011000101
+0110101011110010
+100111001010001
+101010010101(
+011000101
+0110101011110010
+100111001010001
+101010010101010
+01010011000101
+0110101011110010
+100111001010001
+101010010101010
+010100110001010
+11010101111001010
+0111001010001101
+010010101010001
+1010101010101010
+010101010100101
+010100101001001
+OLOLOI
+LOOOL
+OLOOLI
+LOLOO
+OLOLC
+LO0O
+OLOO
+LOLO(
+
+--- PAGE 34 ---
+[OCR]
+Особенности
+1. Отдельные вычислительные среды: Каждый домен имеет свою
+собственную инфраструктуру для обработки данных, включая ETL-
+конвейеры и трансформации
+2. Автономные пайплайны: Физическое разделение потоков обработки
+данных, где каждый домен управляет своими собственными
+конвейерами от источника до потребителя
+.Децентрализованная инженерия: Каждая доменная команда имеет
+контроль над выбором технологий и инструментов для своей области
+ответственности
+4.Физические границы хранения: Данные - резидентны в
+инфраструктуре, принадлежащей соответствующему домену, а не в
+централизованном хранилище
+
+--- PAGE 35 ---
+[OCR]
+ГЛОБАЛЬНОЕ УПРАВЛЕНИЕ (CENTRAL))
+Глобальная
+политика доступа
+Стандарты данных
+и метаданные
+Платформенные сервисы
+(автоматизация,
+инфраструктура)
+ДОМЕННЫЕ КОМАНДЫ
+(ДЕЦЕНТРАЛИЗОВАННО)
+Финансы
+Data Product
+(финансы)
+Клиенты
+Data Product
+(клиенты)
+Продажи
+Data Product
+(продажи)
+Маркетинг\
+Data Product
+(маркетинг)
+ПОТРЕБИТЕЛИ дАннЫХ
+Другие
+домены
+Бизнес-
+пользователи
+Data Science
+Аналитики
+
+--- PAGE 36 ---
+[OCR]
+Federated
+Computational
+Governance
+Global
+Principles for
+Interoperability
+Domain Oriented
+Data and Compute
+...
+Data Product
+Analytical Data Platform
+Microservice
+Operational Delivery Platform
+Computational
+Policies
+Архитектура Data Mesh
+
+--- PAGE 37 ---
+[OCR]
+Metadata Layer
+Amazon
+Redshift
+S3
+Bucket
+Processing Plarform
+Presto, DataBricks
+S3
+Bucket
+Data Lake Storage
+Amazon
+Redshift
+Архитектура Data Mesh (Zapando)
+
+--- PAGE 38 ---
+[OCR]
+Source
+Database
+DB Change Data
+Capture Source
+Connector
+GraphQL Flink
+Processor
+Enriched
+Stream
+Iceberg Sink Flink
+Processor
+DB Change
+Stream
+GraphQL Flink
+Auditor
+Batch Iceberg
+Auditor
+Архитектура Data Mesh (Netflix)
+Iceberg
+S3
+Data
+
+--- PAGE 39 ---
+Критерии выбора архитектуры под требуемые SLO и бюджет
+
+--- PAGE 40 ---
+[OCR]
+Использ
+ование
+SLI
+при оценке уровня сервиса и качества обслуживания
+SLO
+при организации процессов предоставления услуг
+SLA
+для платных услуг клиентам или сервисов внутри компании
+
+--- PAGE 41 ---
+[OCR]
+ТРЕБОВАНИЯ К ДАННЫМ И АНАЛИТИКЕ
+DWH
+Data Lake
+Lakehouse
+Структурированные данные.
+Схема &quot;пишется при записи&quot;
+(Schema-on-write).
+Структурированные,
+полуструктурированные,
+неструктурированные. Схема
+&quot;читается при чтении&quot; (Schema-
+on-read)
+Поддерживает как &quot;сырые&quot;
+данные (как Date Lake), так и
+структурированные таблицы c
+(как DWH).
+ВІ, отчетность, SQL-
+аналитика.
+Исследовательский анализ, ML,
+Al, обработка
+неструктурированных данных.
+BI-отчетность + углубленная
+аналитика (Data Science, ML) на
+одних и тех же данных.
+Строгая модель данных, ETL-
+процессы, гарантия ACID-
+транзакций.
+Требует дисциплины и
+метаданных для контроля. Риск
+стать &quot;болотом данных&quot;.
+Поддерживает ACID-
+транзакции, версионность,
+управление данными
+(удаление/обновление).
+
+--- PAGE 42 ---
+[OCR]
+ТРЕБОВАНИЯ К ДАННЫМ И АНАЛИТИКЕ
+DWH
+Data Lake
+Lakehouse
+Архитектура изначально
+заточена под множество
+параллельных запросов от ВІ-
+инструментов.
+Большое количество
+пользователей может
+потребовать запуска множества
+кластеров, что дорого и сложно.
+Может обслуживать множество
+пользователей, но
+производительность зависит от
+пулов вычислений.
+Предсказуемая
+производительность для
+сложных SQL-запросов.
+Интерактивная скорость
+(секунды).
+Зависит от вычислительного
+движка, оптимизации данных,
+нагрузки.
+Близок к DWH при правильной
+организации данных.
+Плата за объем обработанных
+данных или вычислительную
+мощность.
+Нужно масштабировать
+вычислительные кластера, что
+очень затратно.
+Хранилище масштабируется
+неограниченно, вычисления -
+как в Data Lake (кластера Spark).
+
+--- PAGE 43 ---
+[OCR]
+СТОИМОСТЬ ВЫЧИСЛЕНИЙ, ХРАНЕНИЯ И УПРАВЛЕНИЯ
+DWH
+Data Lake
+Lakehouse
+Плата за запросы (BigQuery) или
+плата за время работы кластера
+(Redshift).
+Хранение очень дешевое.
+Вычисления оплачиваются по
+времени работы кластеров.
+Дешевое хранение + отдельная
+оплата вычислений (vCPU/время
+работы кластеров
+Databricks/Apache Spark).
+Стоимость управления низкая,
+т.к. есть наличие полностью
+управляемых сервисов.
+Стоимость управления очень
+высокая из-за требования
+команды инженеров для
+поддержки кластеров,
+управления данными.
+Стоимость управления средняя.
+Управляемые платформы
+снижают нагрузку, но все равно
+требуют компетенций в
+распределенных системах.
+Высокая стоимость для сложных
+запросов.
+Может быть высокая стоимость
+при неэффективном
+использовании кластеров.
+Низкая при грамотной
+оптимизации.
+Стоимость может быть высокой,
+сравнима с управляемыми DWH.
+Эффективность зависит от
+настройки.</div>
+              </details>
+            </div>
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

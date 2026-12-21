@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: Универсальный конструктор Задач 3, 4 и 5 под ЛЮБОЙ билет Скляренко</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Язык C++)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Экзамен C++: Решённые билеты и Конструктор задач • 4 готовых «скелета» кода: подставляешь названия классов из своего билета и сдаёшь!</div>
+      <h1>Универсальный конструктор Задач 3, 4 и 5 под ЛЮБОЙ билет Скляренко</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/02_%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5_C%2B%2B_%D0%A1%D0%BA%D0%BB%D1%8F%D1%80%D0%B5%D0%BD%D0%BA%D0%BE/04_%D0%9F%D0%BE%D0%BB%D0%BD%D0%B0%D1%8F_%D1%82%D0%B5%D0%BE%D1%80%D0%B8%D1%8F_%D1%80%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D1%8F_%D0%B1%D0%B8%D0%BB%D0%B5%D1%82%D0%BE%D0%B2_%D0%B8_%D0%BA%D0%BE%D0%B4/bilet_05_solution.cpp" target="_blank">💻 Эталон решения Билета №5 (.cpp)</a><a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/02_%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5_C%2B%2B_%D0%A1%D0%BA%D0%BB%D1%8F%D1%80%D0%B5%D0%BD%D0%BA%D0%BE/04_%D0%9F%D0%BE%D0%BB%D0%BD%D0%B0%D1%8F_%D1%82%D0%B5%D0%BE%D1%80%D0%B8%D1%8F_%D1%80%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D1%8F_%D0%B1%D0%B8%D0%BB%D0%B5%D1%82%D0%BE%D0%B2_%D0%B8_%D0%BA%D0%BE%D0%B4/bilet_09_solution.cpp" target="_blank">💻 Эталон решения Билета №9 (.cpp)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=f5vLvG-P73c" target="_blank" rel="noopener">▶️ YouTube (26:39): ООП На Простых Примерах | Объектно-Ориентированное Програм — Vlad Mishustin</a><a class="btn" href="https://www.youtube.com/watch?v=TbFAz5-2cQk" target="_blank" rel="noopener">▶️ YouTube (4:10): Что такое ООП? Инкапсуляция, полиморфизм, наследование. Об — Vitaly Sokoloff</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>Анализ обоих реальных билетов показал, что все практические задачи строятся из 4 стандартных кубиков:</b></li><li><b>Кубик 1 (Задача 3 — вариант Композиция/Агрегация):</b> Класс-часть (Точка/Угол/Двигатель) + Класс-контейнер (Фигура/Треугольник/Авто) + <code>friend operator&lt;&lt;</code>.</li><li><b>Кубик 2 (Задача 3 — вариант Иерархия наследования):</b> Абстрактный базовый класс (<code>virtual ~Base() = default; virtual void info() const = 0;</code>) → Наследник 1 → Наследник 2 + вызов через <code>Base*</code> + простая UML-схема.</li><li><b>Кубик 3 (Задача 4 — Класс-контейнер ИЛИ Лимит объектов):</b> динамический массив <code>int* data; int size;</code> + Правило трёх + <code>static int count;</code> + операторы <code>+</code>, <code>[]</code>, <code>&lt;&lt;</code> (либо закрытый конструктор + <code>static create()</code> на N объектов).</li><li><b>Кубик 4 (Задача 5 — Шаблонная функция):</b> 8 строк кода! Либо <code>template &lt;typename T&gt;</code> опирается на перегруженный в классе оператор (когда просят <i>без специализации</i>), либо дописываем <code>template &lt;&gt;</code> под класс из Задачи 3 (когда просят <i>со специализацией</i>).</li></ul>
+      </div>
+
+      
+      <h2>План действий на самом экзамене 12 января (тайминг на оценку 3 без нервов)</h2>
+                <ol>
+                  <li><b>Первые 15 минут — Теория (Вопросы 1 и 2):</b> по каждому вопросу напиши чёткое определение (2–3 предложения), список ключевых правил/видов, мини-пример кода на 5 строк и (если вопрос про отношения классов или наследование) аккуратную рамку UML со стрелкой. Это уже фундамент тройки!</li>
+                  <li><b>Следующие 10 минут — Задача 5 (самая короткая и халявная!):</b> шаблонная функция занимает всего 10–15 строк кода и сразу закрывает целую практическую задачу билета! Внимательно прочитай хвост условия: <i>«не используя специализацию»</i> (перегрузи оператор в классе) или <i>«используя специализацию»</i> (напиши <code>template &lt;&gt;</code>).</li>
+                  <li><b>Оставшиеся 25–30 минут — Задача 3 и/или Задача 4:</b> возьми один из готовых скелетов ниже, переименуй поля под предметную область билета (например, «Книга → Библиотека», «Транспорт → Автомобиль → Грузовик», «Вектор / Матрица / Дробь») и не забудь два железобетонных правила: <code>virtual ~Base() = default;</code> в наследовании и <code>int MyClass::count = 0;</code> вне класса для статики!</li>
+                </ol>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Универсальный скелет Задачи 4: Динамический класс + Правило трёх + static счётчик + операторы</h3><pre><code>#include &lt;iostream&gt;
+
+class MyArray {
+    int* arr;
+    int n;
+    static int alive;
+public:
+    MyArray() : arr(nullptr), n(0) { ++alive; }
+
+    MyArray(int size, int fillVal = 0) : arr(size &gt; 0 ? new int[size] : nullptr), n(size) {
+        ++alive;
+        for (int i = 0; i &lt; n; ++i) arr[i] = fillVal;
+    }
+
+    MyArray(const MyArray&amp; o) : arr(o.n &gt; 0 ? new int[o.n] : nullptr), n(o.n) {
+        ++alive;
+        for (int i = 0; i &lt; n; ++i) arr[i] = o.arr[i];
+    }
+
+    MyArray&amp; operator=(const MyArray&amp; o) {
+        if (this == &amp;o) return *this;
+        delete[] arr;
+        n = o.n;
+        arr = (n &gt; 0) ? new int[n] : nullptr;
+        for (int i = 0; i &lt; n; ++i) arr[i] = o.arr[i];
+        return *this;
+    }
+
+    ~MyArray() { delete[] arr; --alive; }
+
+    int&amp; operator[](int i) { return arr[i]; }
+    const int&amp; operator[](int i) const { return arr[i]; }
+    static int getAlive() { return alive; }
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const MyArray&amp; a) {
+        os &lt;&lt; &quot;[ &quot;;
+        for (int i = 0; i &lt; a.n; ++i) os &lt;&lt; a.arr[i] &lt;&lt; &quot; &quot;;
+        return os &lt;&lt; &quot;]&quot;;
+    }
+};
+int MyArray::alive = 0;</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полная шпаргалка конструктора: все варианты комбинаций билетов А.А. Скляренко</h3>
+<p>Сопоставив все 9 лекционных промптов по ООП, ведомость группы (где отмечены темы UML, ООП и экзамен) и оба реальных билета (№5 и №9), получаем точную карту того, что может выпасть в любом другом номере билета:</p>
+<ul>
+  <li><b>Теоретические вопросы 1 и 2</b> всегда берутся из лекций ООП 1–7: Инкапсуляция и модификаторы доступа; Конструкторы / КК / Деструктор / <code>operator=</code>; Указатель <code>this</code> и <code>const</code>-методы; Статические поля и методы; Дружественные функции и классы; Правила и ограничения перегрузки операторов; Умные указатели (<code>unique_ptr / shared_ptr / weak_ptr</code>); Отношения классов в UML (Ассоциация, Агрегация, Композиция, Зависимость, Наследование); Виды наследования и ромбовидная проблема; Полиморфизм, <code>virtual</code>, раннее/позднее связывание и <code>vtable / vptr</code>; Абстрактные классы и интерфейсы; Шаблоны и их специализация; Обработка исключений <code>try-catch-throw</code> и раскрутка стека.</li>
+  <li><b>Практическая Задача 3</b> — один из двух шаблонов: либо 2 класса в отношении Агрегации/Композиции (Точка–Фигура, Угол–Треугольник, Двигатель–Автомобиль, Студент–Группа) с выводом <code>&lt;&lt;</code>, либо 3 класса в полиморфной иерархии с абстрактным корнем (Устройство–Принтер–Лазерный, Транспорт–Авто–Грузовик, Фигура–Многоугольник–Прямоугольник, Сотрудник–Инженер–ВедущийИнженер).</li>
+  <li><b>Практическая Задача 4</b> — управление ресурсами и статикой: либо класс-коллекция с динамическим массивом в куче (Множество, Вектор, Строка, Матрица) с Правилом трёх, <code>static</code> счётчиком живых объектов и операторами <code>+, [], &lt;&lt;</code>, либо класс с ограничением числа создаваемых объектов (Singleton на 1 объект или пул максимум на N объектов через закрытый конструктор).</li>
+  <li><b>Практическая Задача 5</b> — всегда короткая шаблонная функция <code>template</code> (сумма, максимум/минимум, обмен, проверка равенства, поиск в массиве), тестируемая на 2 примитивных типах (<code>int, float, double, char</code>) и на пользовательском классе из Задачи 3 (либо без специализации через перегрузку оператора, либо через явную специализацию <code>template &lt;&gt;</code>).</li>
+</ul>
+
+    </div>
+
+    
+    
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>

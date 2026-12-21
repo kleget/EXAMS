@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полная теория: Тема 3. Циклы: while, do-while, for, break / continue и вложенные циклы</title>
+  <style>
+:root {
+  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
+  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 20px 64px; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.68;
+}
+.container { max-width: 960px; margin: 0 auto; }
+.top-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(56,189,248,0.15); color: var(--primary);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  background: var(--elev); border: 1px solid var(--border); color: var(--fg);
+  padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
+.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; margin-bottom: 22px;
+}
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
+h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+p, li { font-size: 15px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 7px; }
+code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
+  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+}
+pre {
+  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
+  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+}
+pre code { background: transparent; padding: 0; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: var(--elev); font-weight: 700; }
+.warn-box {
+  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.ok-box {
+  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+}
+.slide-frame {
+  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; text-align: center; margin-bottom: 18px;
+}
+.slide-frame img {
+  max-width: 100%; max-height: 76vh; border-radius: 8px; cursor: zoom-in;
+}
+.raw-manual {
+  white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
+  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📖 Полный учебник-лекция + методичка (Язык C++)</span>
+      <a class="btn btn-primary back-site-btn" href="../../site/index.html">← Вернуться на учебный сайт</a>
+    </div>
+
+    <div class="card">
+      <div style="color:var(--muted);font-size:13px;font-weight:600;">Процедурный C++: База языка и память (Темы 1–8) • Промпт Темы 3 (сообщение #39680) • Восполнение пустого раздела 1.3.2 Лаб 1!</div>
+      <h1>Тема 3. Циклы: while, do-while, for, break / continue и вложенные циклы</h1>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;">
+        <a class="btn" href="../../%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%BF%D1%80%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80_%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%B5%D0%BA/%D0%BC%D0%B5%D1%82%D0%BE%D0%B4%D0%B8%D1%87%D0%BA%D0%B0_cpp_lab1.html" target="_blank">📘 Методичка C++ Лаб 1 (с пометкой пустых разделов)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=Rd10XYY94dI" target="_blank" rel="noopener">▶️ YouTube (21:16): Изучение C++ для начинающих / #6 – Циклы и операторы в них — Школа itProger</a><a class="btn" href="https://www.youtube.com/watch?v=AFTfqXdrYBQ" target="_blank" rel="noopener">▶️ YouTube (5:49): Циклы. Цикл do while. Что это. Что делает. Пример. Синтакс — #SimpleCode</a>
+      </div>
+
+      <div class="ok-box">
+        <b style="color:var(--emerald);">🎯 Выжимка на тройку (основа ответа):</b>
+        <ul><li><b>while (условие)</b> — цикл с предусловием (может выполниться <b>0 раз</b>, если условие сразу ложно).</li><li><b>do { ... } while (условие);</b> — цикл с постусловием (гарантированно выполнится <b>хотя бы 1 раз</b>; в Python такого цикла нет! Идеален для меню и повторного запроса ввода).</li><li><b>for (иниц; условие; шаг)</b> и <b>range-based for</b> (<code>for (int x : arr)</code> — полный аналог <code>for x in arr:</code> из Python).</li><li><b>break</b> мгновенно прерывает текущий внутренний цикл целиком; <b>continue</b> пропускает остаток текущей итерации и переходит к проверке/шагу следующей.</li></ul>
+      </div>
+
+      <div class="warn-box"><h3>⚠️ Исправленные ошибки и опечатки в методичках по этой теме</h3><p><b>✗ В методичке:</b> В файле Методичка_Программирование_С++_лаб_1.docx раздел «1.3.2 Циклы» полностью пустой (стоит текст «Добавить краткую теорию и примеры»).<br><b>✓ Как правильно:</b> Вся теория по while, do-while, for, break/continue и задаче «лесенка» восстановлена в этом разделе по лекционному промпту Скляренко (#39680).<br><small style='color:var(--muted);'>Не ищи циклы в вордовской методичке — там их просто забыли вставить.</small></p></div>
+      <h2>Сравнение трёх видов циклов и лекционная задача «Лесенка»</h2>
+                <p>В методичке Лаб 1 раздел «1.3.2 Циклы» автор забыла дописать (осталась заглушка <i>«Добавить краткую теорию и примеры»</i>). Вот вся нужная теория:</p>
+                <ul>
+                  <li>В заголовке <code>for (int i = 0; i &lt; n; ++i)</code> все три секции необязательны: <code>for (;;)</code> — законный бесконечный цикл.</li>
+                  <li>При вложенных циклах (например, обход строк и столбцов матрицы) на каждую 1 итерацию внешнего цикла внутренний пробегает все свои итерации от начала до конца. Оператор <code>break</code> внутри вложенного цикла выходит <b>только из внутреннего цикла</b>, а не из обоих сразу!</li>
+                </ul>
+                
+      <h2>💻 Примеры кода и SQL</h2><h3>Лекционная задача из промпта Темы 3: вывод чисел в виде «лесенки»</h3><pre><code>#include &lt;iostream&gt;
+
+int main() {
+    int n = 5;
+    for (int row = 1; row &lt;= n; ++row) {
+        for (int col = 1; col &lt;= row; ++col) {
+            std::cout &lt;&lt; col &lt;&lt; &quot; &quot;;
+        }
+        std::cout &lt;&lt; &quot;\n&quot;;
+    }
+    return 0;
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>🔬 Углублённая полная теория (развёрнутый 90-минутный конспект лекции)</h2>
+      
+<h3>Полный лекционный разбор Темы 3 (восполнение пропущенной теории Циклов из методички Лаб 1)</h3>
+<ul>
+  <li><b>Блок-схемы по ГОСТ (прямой пункт 1 промпта Темы 3!):</b> условие цикла изображается <b>ромбом</b> (два выхода: «Да» и «Нет»), тело цикла — прямоугольниками действий. В цикле <code>while</code> ромб стоит ПЕРЕД телом (стрелка «Да» идёт в тело и возвращается над ромбом), в цикле <code>do-while</code> сначала идёт тело, а ромб проверки стоит ПОСЛЕ него; цикл с параметром <code>for</code> на ГОСТ-схемах изображают шестиугольником подготовки (имя счётчика, начальное значение, граница, шаг).</li>
+  <li><b>Тонкости области видимости и бесконечных циклов:</b>
+    <ul>
+      <li>Переменная <code>i</code>, объявленная в заголовке <code>for (int i = 0; i &lt; n; ++i)</code>, существует <b>только внутри этого цикла</b> (в отличие от Python, где после <code>for i in range(5):</code> переменная <code>i == 4</code> остаётся жить во внешней функции!).</li>
+      <li>Опасная ошибка с беззнаковым счётчиком при обратном отсчёте: цикл <code>for (unsigned int i = n - 1; i &gt;= 0; --i)</code> — <b>ВЕЧНЫЙ БЕСКОНЕЧНЫЙ ЦИКЛ</b>! Когда беззнаковое <code>0u</code> уменьшается на 1, оно превращается в <code>4294967295</code>, что снова <code>&gt;= 0</code>! Для обратного хода используйте знаковый <code>int</code>.</li>
+    </ul>
+  </li>
+</ul>
+
+    </div>
+
+    
+        <div class="card">
+          <h2>📋 Оригинальный план лекции от преподавателя (из чата группы)</h2>
+          <pre style="white-space:pre-wrap;"><code>Промпты по следующим темам учите
+Тема 3
+1.    Алгоритмическая конструкция – циклы: назначение, обозначение в блок-схеме, реализация на Питоне.
+2.    Цикл с предусловием – while.
+3.    Цикл с заданным числом повторений – for
+4.    Операторы continue, break для цикла
+5.    Цикл с постусловием
+6.    Бесконечный цикл
+7.    Привести примеры решения простых задач на основе цикла.
+8.    Вложенные циклы
+9.    Реализовать на С++ программу, которая по заданному натуральному n (вводится с клавиатуры, меньше 9) выводит лесенку из n – ступенек, i-ая ступенька состоит из чисел от 1 до i, без пробелов.
+10. Составить список из 10 базовых задач на циклы, которые студент 3 курса направления «Программная инженерия» должен уметь решать: 5 задач базового уровня, 3 задачи среднего уровня, 2 задачи сложного уровня.
+
+Тема 4 Статические массивы
+1.    Понятие массива. Основные характеристики массива. Принцип размещения элементов массива в памяти.
+2.    Одномерные массивы. Реализация основных операций над массивом на С++: заполнение массива случайными значениями, вывод элементов массива на экран, нахождение суммы элементов массива, нахождение количества положительных элементов массива, нахождение максимального (минимального) элементов массива и так далее.
+3.    Многомерные массивы. Реализация основных операций над массивом на С++: заполнение массива случайными значениями, вывод элементов массива на экран, нахождение суммы элементов массива, нахождение количества положительных элементов массива, нахождение максимального (минимального) элементов массива, выполнение аналогичных операций по строкам и столбцам.
+4.    Составить список из 10 базовых задач на обработку статических массивов, которые студент 3 курса направления «Программная инженерия» должен уметь решать: 5 задач базового уровня, 3 задачи среднего уровня, 2 задачи сложного уровня.</code></pre>
+        </div>
+    
+  </div>
+  <script>if (window.self !== window.top) document.querySelectorAll('.back-site-btn').forEach(el => el.style.display = 'none');</script>
+</body>
+</html>
