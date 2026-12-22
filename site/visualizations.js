@@ -4,33 +4,27 @@ window.EXAM_VIZ = {
     title: "Интерактивная схема: 7 фаз жизни данных (М. Чисхолм) и Треугольник ценности",
     render: () => `
       <div class="viz-grid-col">
-        <div class="viz-pipeline">
-          <div class="viz-step accent-blue"><span class="viz-num">1</span><b>Capture</b><small>Сбор: покупка, ввод, IoT</small></div>
-          <div class="viz-arrow">→</div>
-          <div class="viz-step accent-cyan"><span class="viz-num">2</span><b>Maintenance</b><small>Очистка и ETL-сведение</small></div>
-          <div class="viz-arrow">→</div>
-          <div class="viz-step accent-emerald"><span class="viz-num">3</span><b>Synthesis</b><small>Индукция и аналитика</small></div>
-          <div class="viz-arrow">→</div>
-          <div class="viz-step accent-emerald"><span class="viz-num">4</span><b>Usage</b><small>Бизнес + проверка закона</small></div>
-          <div class="viz-arrow">→</div>
-          <div class="viz-step accent-amber"><span class="viz-num">5</span><b>Publication</b><small>Отправка вовне (не отозвать!)</small></div>
-          <div class="viz-arrow">→</div>
-          <div class="viz-step accent-purple"><span class="viz-num">6</span><b>Archival</b><small>В холодный архив</small></div>
-          <div class="viz-arrow">→</div>
-          <div class="viz-step accent-red"><span class="viz-num">7</span><b>Purge</b><small>Полное уничтожение копий</small></div>
+        <div class="viz-pipeline steps-7">
+          <div class="viz-step accent-blue"><span class="viz-num">Фаза 1 →</span><b>Capture</b><small>Сбор: покупка, ввод, IoT</small></div>
+          <div class="viz-step accent-cyan"><span class="viz-num">Фаза 2 →</span><b>Maintenance</b><small>Очистка и ETL-сведение</small></div>
+          <div class="viz-step accent-emerald"><span class="viz-num">Фаза 3 →</span><b>Synthesis</b><small>Индукция и аналитика</small></div>
+          <div class="viz-step accent-emerald"><span class="viz-num">Фаза 4 →</span><b>Usage</b><small>Бизнес + проверка закона</small></div>
+          <div class="viz-step accent-amber"><span class="viz-num">Фаза 5 →</span><b>Publication</b><small>Отправка вовне (не отозвать!)</small></div>
+          <div class="viz-step accent-purple"><span class="viz-num">Фаза 6 →</span><b>Archival</b><small>В холодный архив</small></div>
+          <div class="viz-step accent-red"><span class="viz-num">Фаза 7</span><b>Purge</b><small>Полное уничтожение копий</small></div>
         </div>
-        <svg viewBox="0 0 640 165" class="viz-svg">
-          <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--bg-elev)" stroke="var(--border)"/>
-          <polygon points="150,28 55,138 245,138" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
-          <circle cx="150" cy="28" r="6" fill="var(--primary)"/><text x="150" y="20" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Behaviour (Поведение)</text>
-          <circle cx="55" cy="138" r="6" fill="#34d399"/><text x="55" y="153" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">Outcomes (KPI)</text>
-          <circle cx="245" cy="138" r="6" fill="#fbbf24"/><text x="245" y="153" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">Experience (Опыты)</text>
-          <text x="150" y="102" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="600">Ценность Big Data</text>
-          <line x1="315" y1="24" x2="315" y2="142" stroke="var(--border)" stroke-dasharray="4 4"/>
-          <text x="340" y="45" fill="var(--fg)" font-size="13" font-weight="700">3 столпа инженерии больших данных:</text>
-          <text x="340" y="74" fill="var(--fg-muted)" font-size="12">1. Горизонтальное масштабирование (добавляем серверы в кластер)</text>
-          <text x="340" y="100" fill="var(--fg-muted)" font-size="12">2. Отказоустойчивость (поломка узла — штатный режим работы)</text>
-          <text x="340" y="126" fill="var(--fg-muted)" font-size="12">3. Локальность данных (код едет к данным, экономим сеть)</text>
+        <svg viewBox="0 0 820 172" class="viz-svg">
+          <rect x="8" y="8" width="804" height="156" rx="12" fill="var(--bg-card)" stroke="var(--border)"/>
+          <polygon points="150,30 55,140 245,140" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="150" cy="30" r="6" fill="var(--primary)"/><text x="150" y="21" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Behaviour (Поведение)</text>
+          <circle cx="55" cy="140" r="6" fill="var(--emerald)"/><text x="55" y="156" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">Outcomes (KPI)</text>
+          <circle cx="245" cy="140" r="6" fill="var(--amber)"/><text x="245" y="156" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">Experience (Опыты)</text>
+          <text x="150" y="104" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="600">Ценность Big Data</text>
+          <line x1="308" y1="24" x2="308" y2="148" stroke="var(--border)" stroke-dasharray="4 4"/>
+          <text x="330" y="46" fill="var(--fg)" font-size="13.5" font-weight="700">3 столпа инженерии больших данных:</text>
+          <text x="330" y="76" fill="var(--fg-muted)" font-size="12">1. Горизонтальное масштабирование (добавляем серверы в кластер)</text>
+          <text x="330" y="104" fill="var(--fg-muted)" font-size="12">2. Отказоустойчивость (поломка узла — штатный режим работы)</text>
+          <text x="330" y="132" fill="var(--fg-muted)" font-size="12">3. Локальность данных (код едет к данным, экономим сеть)</text>
         </svg>
       </div>`
   },
@@ -56,9 +50,9 @@ window.EXAM_VIZ = {
         <line x1="430" y1="112" x2="490" y2="138" stroke="#34d399" stroke-width="1.5"/>
         <line x1="538" y1="112" x2="538" y2="138" stroke="#34d399" stroke-width="1.5"/>
         <line x1="646" y1="112" x2="586" y2="138" stroke="#34d399" stroke-width="1.5"/>
-        <rect x="390" y="138" width="295" height="46" rx="9" fill="rgba(16,185,129,0.16)" stroke="#34d399" stroke-width="1.5"/>
-        <text x="537" y="159" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Объектное хранилище S3 (Parquet + Iceberg/Delta)</text>
-        <text x="537" y="175" text-anchor="middle" fill="#34d399" font-size="10">1 копия данных • дешёвое хранение • независимое масштабирование</text>
+        <rect x="380" y="138" width="315" height="46" rx="9" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"/>
+        <text x="537" y="159" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-weight="700">Объектное хранилище S3 (Parquet + Iceberg/Delta)</text>
+        <text x="537" y="175" text-anchor="middle" fill="var(--emerald)" font-size="9">1 копия данных • дешёвое хранение • гибкий скейлинг</text>
       </svg>`
   },
 
@@ -116,22 +110,22 @@ window.EXAM_VIZ = {
   "bd-hdfs-vs-s3": {
     title: "Архитектура HDFS (NameNode + блоки 128 МБ) против Объектного хранилища S3",
     render: () => `
-      <svg viewBox="0 0 720 190" class="viz-svg">
-        <rect x="10" y="10" width="340" height="170" rx="12" fill="var(--bg-elev)" stroke="var(--border)"/>
-        <text x="180" y="32" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="700">HDFS (Распределённая ФС)</text>
-        <rect x="105" y="44" width="150" height="36" rx="7" fill="var(--primary-soft)" stroke="var(--primary)"/>
-        <text x="180" y="66" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">NameNode (дерево в RAM)</text>
-        <rect x="24" y="104" width="94" height="58" rx="7" fill="var(--bg-card)" stroke="var(--border)"/><text x="71" y="124" text-anchor="middle" fill="var(--fg)" font-size="11">DataNode 1</text><text x="71" y="144" text-anchor="middle" fill="#34d399" font-size="10">[B1: 128MB] [B2]</text>
-        <rect x="133" y="104" width="94" height="58" rx="7" fill="var(--bg-card)" stroke="var(--border)"/><text x="180" y="124" text-anchor="middle" fill="var(--fg)" font-size="11">DataNode 2</text><text x="180" y="144" text-anchor="middle" fill="#34d399" font-size="10">[B1] [B3: 128MB]</text>
-        <rect x="242" y="104" width="94" height="58" rx="7" fill="var(--bg-card)" stroke="var(--border)"/><text x="289" y="124" text-anchor="middle" fill="var(--fg)" font-size="11">DataNode 3</text><text x="289" y="144" text-anchor="middle" fill="#34d399" font-size="10">[B2] [B3] [B1]</text>
+      <svg viewBox="0 0 780 190" class="viz-svg">
+        <rect x="10" y="10" width="350" height="170" rx="12" fill="var(--bg-card)" stroke="var(--border)"/>
+        <text x="185" y="32" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="700">HDFS (Распределённая ФС)</text>
+        <rect x="110" y="44" width="150" height="36" rx="7" fill="var(--primary-soft)" stroke="var(--primary)"/>
+        <text x="185" y="66" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">NameNode (дерево в RAM)</text>
+        <rect x="26" y="104" width="98" height="58" rx="7" fill="var(--bg-elev)" stroke="var(--border)"/><text x="75" y="124" text-anchor="middle" fill="var(--fg)" font-size="11">DataNode 1</text><text x="75" y="144" text-anchor="middle" fill="var(--emerald)" font-size="10">[B1: 128MB] [B2]</text>
+        <rect x="136" y="104" width="98" height="58" rx="7" fill="var(--bg-elev)" stroke="var(--border)"/><text x="185" y="124" text-anchor="middle" fill="var(--fg)" font-size="11">DataNode 2</text><text x="185" y="144" text-anchor="middle" fill="var(--emerald)" font-size="10">[B1] [B3: 128MB]</text>
+        <rect x="246" y="104" width="98" height="58" rx="7" fill="var(--bg-elev)" stroke="var(--border)"/><text x="295" y="124" text-anchor="middle" fill="var(--fg)" font-size="11">DataNode 3</text><text x="295" y="144" text-anchor="middle" fill="var(--emerald)" font-size="10">[B2] [B3] [B1]</text>
 
-        <rect x="370" y="10" width="340" height="170" rx="12" fill="var(--bg-elev)" stroke="var(--border)"/>
-        <text x="540" y="32" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">Object Storage (S3 / GCS / Azure Blob)</text>
-        <text x="540" y="52" text-anchor="middle" fill="var(--fg-muted)" font-size="11">HTTP REST API (GET / PUT) • Плоский Bucket + Key</text>
-        <rect x="392" y="68" width="296" height="92" rx="9" fill="rgba(16,185,129,0.1)" stroke="#34d399"/>
-        <text x="540" y="92" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Объект = [Key] + [Metadata] + [Immutable Bytes]</text>
-        <text x="540" y="116" text-anchor="middle" fill="var(--fg-muted)" font-size="11">s3://analytics-prod/orders/dt=2026-11-20/part-01.parquet</text>
-        <text x="540" y="142" text-anchor="middle" fill="#fbbf24" font-size="11">Нельзя менять байты внутри — только писать новый объект!</text>
+        <rect x="378" y="10" width="392" height="170" rx="12" fill="var(--bg-card)" stroke="var(--border)"/>
+        <text x="574" y="32" text-anchor="middle" fill="var(--emerald)" font-size="13" font-weight="700">Object Storage (S3 / GCS / Azure Blob)</text>
+        <text x="574" y="52" text-anchor="middle" fill="var(--fg-muted)" font-size="11">HTTP REST API (GET / PUT) • Плоский Bucket + Key</text>
+        <rect x="396" y="68" width="356" height="92" rx="9" fill="var(--emerald-soft)" stroke="var(--emerald)"/>
+        <text x="574" y="92" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-weight="700">Объект = [Key] + [Metadata] + [Immutable Bytes]</text>
+        <text x="574" y="116" text-anchor="middle" fill="var(--fg-muted)" font-size="10">s3://analytics-prod/orders/dt=2026-11-20/part-01.parquet</text>
+        <text x="574" y="142" text-anchor="middle" fill="var(--amber)" font-size="10">Нельзя менять байты внутри — только писать новый объект!</text>
       </svg>`
   },
 
@@ -275,14 +269,14 @@ MOR (под частые CDC upsert):
       <div class="viz-two-cards">
         <div class="viz-mini-card">
           <div class="viz-badge cyan">Z-ordering по 2 колонкам (X, Y)</div>
-          <svg viewBox="0 0 220 110" class="viz-svg">
-            <polyline points="30,25 80,25 30,65 80,65 135,25 185,25 135,65 185,65" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
-            <circle cx="30" cy="25" r="4" fill="#34d399"/><circle cx="80" cy="25" r="4" fill="#34d399"/>
-            <circle cx="30" cy="65" r="4" fill="#34d399"/><circle cx="80" cy="65" r="4" fill="#34d399"/>
-            <circle cx="135" cy="25" r="4" fill="#fbbf24"/><circle cx="185" cy="25" r="4" fill="#fbbf24"/>
-            <circle cx="135" cy="65" r="4" fill="#fbbf24"/><circle cx="185" cy="65" r="4" fill="#fbbf24"/>
-            <text x="55" y="96" text-anchor="middle" fill="#34d399" font-size="10">Файл 1 (квадрант А)</text>
-            <text x="160" y="96" text-anchor="middle" fill="#fbbf24" font-size="10">Файл 2 (квадрант Б)</text>
+          <svg viewBox="0 0 270 112" class="viz-svg">
+            <polyline points="45,25 100,25 45,65 100,65 165,25 220,25 165,65 220,65" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+            <circle cx="45" cy="25" r="4" fill="var(--emerald)"/><circle cx="100" cy="25" r="4" fill="var(--emerald)"/>
+            <circle cx="45" cy="65" r="4" fill="var(--emerald)"/><circle cx="100" cy="65" r="4" fill="var(--emerald)"/>
+            <circle cx="165" cy="25" r="4" fill="var(--amber)"/><circle cx="220" cy="25" r="4" fill="var(--amber)"/>
+            <circle cx="165" cy="65" r="4" fill="var(--amber)"/><circle cx="220" cy="65" r="4" fill="var(--amber)"/>
+            <text x="72" y="96" text-anchor="middle" fill="var(--emerald)" font-size="10">Файл 1 (квадрант А)</text>
+            <text x="192" y="96" text-anchor="middle" fill="var(--amber)" font-size="10">Файл 2 (квадрант Б)</text>
           </svg>
           <p>Переплетает биты 2–4 колонок: Data Skipping отсекает лишние файлы при фильтре по <b>любой</b> из них!</p>
         </div>
@@ -314,7 +308,7 @@ MOR (под частые CDC upsert):
   "bd-pg-select-order": {
     title: "Настоящий порядок выполнения SQL-запроса SELECT внутри СУБД (вопрос защиты Лаб 2!)",
     render: () => `
-      <div class="viz-pipeline">
+      <div class="viz-pipeline steps-7">
         <div class="viz-step accent-blue"><span class="viz-num">1</span><b>FROM / JOIN</b></div>
         <div class="viz-arrow">→</div>
         <div class="viz-step accent-cyan"><span class="viz-num">2</span><b>WHERE</b><small>до агрегации!</small></div>
@@ -389,7 +383,7 @@ COMMIT;</div>
   "cpp-compilation-pipeline": {
     title: "5 этапов сборки программы на C++ (от исходника до запуска в ОС)",
     render: () => `
-      <div class="viz-pipeline">
+      <div class="viz-pipeline steps-5">
         <div class="viz-step accent-blue"><span class="viz-num">1</span><b>Препроцессор</b><small>Раскрывает #include и #define</small></div>
         <div class="viz-arrow">→</div>
         <div class="viz-step accent-cyan"><span class="viz-num">2</span><b>Компилятор</b><small>Проверка типов → код ASM (.s)</small></div>
@@ -452,30 +446,30 @@ b.data ──────► [ 10 | 20 | 30 ] (отдельный буфер Б!
   "cpp-uml-relations": {
     title: "Шпаргалка по стрелкам UML для Вопроса 1 и Задачи 3 экзамена по C++",
     render: () => `
-      <svg viewBox="0 0 720 205" class="viz-svg">
-        <rect x="8" y="8" width="704" height="189" rx="12" fill="var(--bg-elev)" stroke="var(--border)"/>
+      <svg viewBox="0 0 800 205" class="viz-svg">
+        <rect x="8" y="8" width="784" height="189" rx="12" fill="var(--bg-card)" stroke="var(--border)"/>
         <text x="28" y="34" fill="var(--fg)" font-size="13" font-weight="700">Запомни разницу ромбов и стрелок UML (ромб ВСЕГДА рисуется у «ЦЕЛОГО» контейнера!):</text>
 
         <text x="28" y="68" fill="var(--primary)" font-size="12" font-weight="700">1. АГРЕГАЦИЯ (пустой ромб):</text>
-        <rect x="240" y="50" width="110" height="26" rx="5" fill="var(--bg-card)" stroke="var(--primary)"/><text x="295" y="67" text-anchor="middle" fill="var(--fg)" font-size="11">Кафедра</text>
-        <polygon points="350,63 360,57 370,63 360,69" fill="var(--bg-elev)" stroke="var(--primary)" stroke-width="2"/>
+        <rect x="240" y="50" width="110" height="26" rx="5" fill="var(--bg-elev)" stroke="var(--primary)"/><text x="295" y="67" text-anchor="middle" fill="var(--fg)" font-size="11">Кафедра</text>
+        <polygon points="350,63 360,57 370,63 360,69" fill="var(--bg-card)" stroke="var(--primary)" stroke-width="2"/>
         <line x1="370" y1="63" x2="435" y2="63" stroke="var(--primary)" stroke-width="2"/>
-        <rect x="435" y="50" width="125" height="26" rx="5" fill="var(--bg-card)" stroke="var(--primary)"/><text x="497" y="67" text-anchor="middle" fill="var(--fg)" font-size="11">Преподаватель</text>
-        <text x="572" y="67" fill="var(--fg-muted)" font-size="11">живёт сам (указатель/ссылка)</text>
+        <rect x="435" y="50" width="125" height="26" rx="5" fill="var(--bg-elev)" stroke="var(--primary)"/><text x="497" y="67" text-anchor="middle" fill="var(--fg)" font-size="11">Преподаватель</text>
+        <text x="574" y="67" fill="var(--fg-muted)" font-size="11">живёт сам (указатель/ссылка)</text>
 
-        <text x="28" y="112" fill="#34d399" font-size="12" font-weight="700">2. КОМПОЗИЦИЯ (чёрный ромб):</text>
-        <rect x="240" y="94" width="110" height="26" rx="5" fill="var(--bg-card)" stroke="#34d399"/><text x="295" y="111" text-anchor="middle" fill="var(--fg)" font-size="11">Треугольник</text>
-        <polygon points="350,107 360,101 370,107 360,113" fill="#34d399" stroke="#34d399" stroke-width="2"/>
-        <line x1="370" y1="107" x2="435" y2="107" stroke="#34d399" stroke-width="2"/>
-        <rect x="435" y="94" width="125" height="26" rx="5" fill="var(--bg-card)" stroke="#34d399"/><text x="497" y="111" text-anchor="middle" fill="var(--fg)" font-size="11">Угол (3 шт.)</text>
-        <text x="572" y="111" fill="var(--fg-muted)" font-size="11">умирает вместе с целым</text>
+        <text x="28" y="112" fill="var(--emerald)" font-size="12" font-weight="700">2. КОМПОЗИЦИЯ (чёрный ромб):</text>
+        <rect x="240" y="94" width="110" height="26" rx="5" fill="var(--bg-elev)" stroke="var(--emerald)"/><text x="295" y="111" text-anchor="middle" fill="var(--fg)" font-size="11">Треугольник</text>
+        <polygon points="350,107 360,101 370,107 360,113" fill="var(--emerald)" stroke="var(--emerald)" stroke-width="2"/>
+        <line x1="370" y1="107" x2="435" y2="107" stroke="var(--emerald)" stroke-width="2"/>
+        <rect x="435" y="94" width="125" height="26" rx="5" fill="var(--bg-elev)" stroke="var(--emerald)"/><text x="497" y="111" text-anchor="middle" fill="var(--fg)" font-size="11">Угол (3 шт.)</text>
+        <text x="574" y="111" fill="var(--fg-muted)" font-size="11">умирает вместе с целым</text>
 
-        <text x="28" y="156" fill="#fbbf24" font-size="12" font-weight="700">3. НАСЛЕДОВАНИЕ (треугольник):</text>
-        <rect x="240" y="138" width="110" height="26" rx="5" fill="var(--bg-card)" stroke="#fbbf24"/><text x="295" y="155" text-anchor="middle" fill="var(--fg)" font-size="11">LaserPrinter</text>
-        <line x1="350" y1="151" x2="421" y2="151" stroke="#fbbf24" stroke-width="2"/>
-        <polygon points="435,151 421,143 421,159" fill="var(--bg-elev)" stroke="#fbbf24" stroke-width="2"/>
-        <rect x="435" y="138" width="125" height="26" rx="5" fill="var(--bg-card)" stroke="#fbbf24"/><text x="497" y="155" text-anchor="middle" fill="var(--fg)" font-size="11">Printer (Base)</text>
-        <text x="572" y="155" fill="var(--fg-muted)" font-size="11">стрелка к родителю! (- # +)</text>
+        <text x="28" y="156" fill="var(--amber)" font-size="12" font-weight="700">3. НАСЛЕДОВАНИЕ (треугольник):</text>
+        <rect x="240" y="138" width="110" height="26" rx="5" fill="var(--bg-elev)" stroke="var(--amber)"/><text x="295" y="155" text-anchor="middle" fill="var(--fg)" font-size="11">LaserPrinter</text>
+        <line x1="350" y1="151" x2="421" y2="151" stroke="var(--amber)" stroke-width="2"/>
+        <polygon points="435,151 421,143 421,159" fill="var(--bg-card)" stroke="var(--amber)" stroke-width="2"/>
+        <rect x="435" y="138" width="125" height="26" rx="5" fill="var(--bg-elev)" stroke="var(--amber)"/><text x="497" y="155" text-anchor="middle" fill="var(--fg)" font-size="11">Printer (Base)</text>
+        <text x="574" y="155" fill="var(--fg-muted)" font-size="11">стрелка к родителю! (- # +)</text>
       </svg>`
   },
 

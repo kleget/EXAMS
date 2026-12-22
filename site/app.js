@@ -303,6 +303,14 @@
       </details>`;
   }
 
+  function balancedGridClass(count) {
+    if (count <= 1) return "grid-1";
+    if (count === 2 || count === 4) return "grid-2";
+    if (count === 3 || count === 6) return "grid-3";
+    if (count === 5) return "grid-5";
+    return "grid-3";
+  }
+
   function renderDeepResourcesSection(topic) {
     const res = topic.fullResources || [];
     if (!res.length) return "";
@@ -312,7 +320,7 @@
         <div class="deep-resources-sub">
           Если краткого конспекта выше недостаточно — открой полный 90-минутный учебник, оригинальную методичку кафедры или слайды презентации прямо здесь во всплывающем окне (или в новой вкладке):
         </div>
-        <div class="res-cards-grid">
+        <div class="res-cards-grid ${balancedGridClass(res.length)}">
           ${res
             .map(
               (r, idx) => `
@@ -349,7 +357,7 @@
               : ""
           }
         </div>
-        <div class="yt-grid">
+        <div class="yt-grid ${balancedGridClass(vids.length)}">
           ${vids
             .map(
               (v) => `
@@ -617,7 +625,7 @@
               : `<span class="countdown-pill" style="background:var(--emerald-soft);color:var(--emerald);">Все 42 темы закрыты — ты готов!</span>`
           }
         </div>
-        <div class="next-up-list">
+        <div class="next-up-list ${balancedGridClass(recommended.length)}">
           ${recommended
             .map((t) => {
               const st = getStatus(t.id);
