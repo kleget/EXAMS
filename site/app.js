@@ -658,6 +658,7 @@
           <button class="primary-btn" data-switch-view="qmap" style="padding:7px 13px;font-size:12.5px;">🗺 Карта вопросов (Коллоквиумы / Лабы → Теория)</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-1">Решённый Билет №5 по C++</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-2">Решённый Билет №9 по C++</button>
+          <button class="ghost-btn" data-open-topic="cpp-exam-5">Вариант №3 (Car/Lorry) + Контейнер/Алкоголь</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-3">Конструктор Задач 3–5 C++</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-4">Анти-методичка (20 исправленных ошибок!)</button>
           <a class="att-link" href="${encodeRelPath(bdInfo.masterDoc)}" target="_blank">Сводная книга конспектов БД (.md)</a>

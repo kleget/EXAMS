@@ -746,6 +746,39 @@ const QUESTION_MAP = [
     sectionIndex: 0,
     whereHint: "Раздел 1: «Полный реестр исправленных ошибок в методичках по C++ и Большим данным»"
   },
+  {
+    id: "cpp-ex-v3-theory",
+    subject: "cpp",
+    category: "cpp-exam",
+    sourceLabel: "Вариант №3 C++ (Скляренко)",
+    num: "Вопросы 1, 2 и п. 10",
+    question: "Объект, Деструктор (и virtual деструктор), Абстрактный класс: как сделать класс Car абстрактным",
+    topicId: "cpp-exam-5",
+    sectionIndex: 0,
+    whereHint: "Раздел 1: «Теория Варианта №3: Объект, Деструктор и как сделать Car абстрактным»"
+  },
+  {
+    id: "cpp-ex-v3-car",
+    subject: "cpp",
+    category: "cpp-exam",
+    sourceLabel: "Вариант №3 C++ (Скляренко)",
+    num: "Задание 3 (п. 1–9)",
+    question: "UML + Transmission/Car/Lorry: композиция, get/set, static счётчик, operator==, виртуальный Print и полиморфная запись в файл InFile",
+    topicId: "cpp-exam-5",
+    sectionIndex: 1,
+    whereHint: "Раздел 2: «UML-диаграмма и разбор Задания 3 (Car / Lorry / Transmission + InFile)» + код ниже"
+  },
+  {
+    id: "cpp-ex-liquid",
+    subject: "cpp",
+    category: "cpp-exam",
+    sourceLabel: "Экзамен C++ (Задача Анечки)",
+    num: "Задача ООП (композиция + virtual)",
+    question: "Классы Контейнер (volume), Жидкость (density, name, композиция Container, virtual Drink) и Алкоголь (strength, переопределение Drink + main)",
+    topicId: "cpp-exam-5",
+    sectionIndex: 2,
+    whereHint: "Раздел 3: «Разбор задачи Контейнер — Жидкость — Алкоголь (композиция + полиморфизм)» + код ниже"
+  },
 
   // =========================================================================
   // C++ — ООП ТЕМЫ 1–9 (Промпты Скляренко)

@@ -239,6 +239,7 @@ window.EXAM_KB = {
       "focus": "Разбор Билета №9, Универсальный конструктор Задач 3–5 и проверка Анти-методички ошибок",
       "topicIds": [
         "cpp-exam-2",
+        "cpp-exam-5",
         "cpp-exam-3",
         "cpp-exam-4"
       ]
@@ -5810,6 +5811,152 @@ window.EXAM_KB = {
       ]
     },
     {
+      "id": "cpp-exam-5",
+      "subject": "cpp",
+      "group": "Экзамен C++: Решённые билеты и Конструктор задач",
+      "title": "Разбор Варианта №3 (Car / Lorry / InFile) и Задачи «Контейнер — Жидкость — Алкоголь»",
+      "subtitle": "Новые реальные задания Скляренко (2024/2025) • Композиция, static, operator==, полиморфная запись в файл и virtual Drink()",
+      "priority": "critical",
+      "studyDay": "2027-01-11",
+      "studyMinutes": 30,
+      "vizId": "cpp-uml-relations",
+      "troykaSummary": [
+        "<b>Объект</b> — конкретный экземпляр класса в памяти (состояние = поля, поведение = методы). <b>Деструктор</b> <code>~Car()</code> освобождает ресурсы при уничтожении объекта; в базовом классе с полиморфизмом он обязан быть <code>virtual ~Car()</code>.",
+        "<b>Как сделать класс <code>Car</code> абстрактным (п. 10):</b> добавить хотя бы одну чисто виртуальную функцию (<code>= 0</code>), например <code>virtual void Print(ostream&amp; out = cout) const = 0;</code>. После этого создать <code>Car c;</code> напрямую нельзя — только наследников (<code>Lorry</code>) и указатели <code>Car*</code>.",
+        "<b>Главный трюк Варианта №3 для функции <code>InFile</code>:</b> сделай <code>virtual void Print(ostream&amp; out = cout) const</code>! Тогда один и тот же виртуальный метод работает и для экрана (<code>item-&gt;Print()</code>), и для записи в файл (<code>item-&gt;Print(fout)</code>) через <b>полиморфизм (vtable)</b>.",
+        "<b>В задаче «Контейнер — Жидкость — Алкоголь»:</b> поле <code>density</code> в <code>Liquid</code> — <code>private</code> (доступно наследнику через геттер <code>getDensity()</code>), а <code>name</code> и объект <code>Container container</code> — <code>protected</code> (прямой доступ из <code>Alcohol</code>, связь <b>композиция</b>)."
+      ],
+      "manualFixes": [],
+      "sections": [
+        {
+          "heading": "Теория Варианта №3: Объект, Деструктор и как сделать класс Car абстрактным (п. 1, 2, 10)",
+          "html": "<p><b>1. Объект</b> — это конкретный экземпляр класса, выделенный в оперативной памяти (на стеке <code>Car c1(...);</code> или в куче <code>new Car(...)</code>). Класс задаёт «чертёж» (какие есть поля и методы), а объект хранит реальные значения полей (состояние) и позволяет вызывать методы (поведение).</p>\n<p><b>2. Деструктор</b> — специальный метод класса с именем <code>~ИмяКласса()</code>. У него <b>нет параметров</b>, нет возвращаемого типа и его нельзя перегружать (он один на класс). Вызывается автоматически при выходе локального объекта из области видимости или при <code>delete</code>. Нужен для освобождения ресурсов (динамической памяти, открытых файлов). <b>Важно для полиморфизма:</b> в базовом классе (<code>Car</code>, <code>Liquid</code>) деструктор обязательно объявляют <code>virtual ~Car()</code>, иначе при удалении наследника через указатель базового типа (<code>Car* p = new Lorry(...); delete p;</code>) деструктор <code>Lorry</code> не вызовется и произойдёт утечка ресурсов.</p>\n<p><b>10. Абстрактный класс и как сделать <code>Car</code> абстрактным:</b> класс становится абстрактным, если содержит хотя бы одну <b>чисто виртуальную функцию</b> с суффиксом <code>= 0</code>. Чтобы сделать <code>Car</code> абстрактным, достаточно заменить объявление <code>Print</code> на:</p>\n<p><code>virtual void Print(std::ostream&amp; out = std::cout) const = 0;</code> (или добавить метод <code>virtual std::string getVehicleType() const = 0;</code>).</p>\n<p><b>Последствия:</b> напрямую написать <code>Car c(\"Toyota\", 150, \"AT\");</code> компилятор запретит; зато можно объявлять указатели/ссылки <code>Car*</code> и создавать наследников (<code>Lorry</code>, <code>Sedan</code>), переопределивших чисто виртуальный метод.</p>",
+          "answersQuestions": [
+            {
+              "id": "cpp-ex-v3-theory",
+              "category": "cpp-exam",
+              "sourceLabel": "Вариант №3 C++ (Скляренко)",
+              "num": "Вопросы 1, 2 и п. 10",
+              "question": "Объект, Деструктор (и virtual деструктор), Абстрактный класс: как сделать класс Car абстрактным"
+            }
+          ]
+        },
+        {
+          "heading": "UML-диаграмма и разбор Задания 3 (Transmission / Car / Lorry + InFile, п. 1–9)",
+          "html": "<p><b>Условие Варианта №3 (все 9 практических пунктов):</b></p>\n<ol>\n  <li>Описать класс <code>Transmission</code> (поле <code>тип</code>). Создать базовый класс <code>Car</code> (<code>private brand</code>, <code>protected power</code>) и реализовать <b>композицию</b> между <code>Transmission</code> и <code>Car</code> (объект <code>Transmission transmission</code> живёт внутри <code>Car</code>).</li>\n  <li>Определить <code>getBrand()</code> и <code>setBrand()</code> для закрытого поля торговой марки.</li>\n  <li>Посчитать количество создаваемых объектов на основе <code>static int createdCount</code> (не забыть инициализацию вне класса: <code>int Car::createdCount = 0;</code> и инкремент в конструкторах!).</li>\n  <li>Определить виртуальный метод <code>Print(ostream&amp; out = cout) const</code> для вывода информации о машине.</li>\n  <li>Перегрузить операцию <code>operator==(const Car&amp; other) const</code> для сравнения <code>car1 == car2</code>.</li>\n  <li>Создать производный класс <code>Lorry : public Car</code> с закрытым полем <code>payloadTons</code> (грузоподъёмность кузова).</li>\n  <li>Переопределить <code>Print(ostream&amp; out = cout) const override</code> — выводить, что это грузовик и все его параметры.</li>\n  <li>Написать функцию <code>InFile(const vector&lt;Car*&gt;&amp; garage, const string&amp; filename)</code>, записывающую список машин и грузовиков в текстовый файл <code>ofstream</code>.</li>\n  <li><b>Ответ на вопрос «где и для чего реализован полиморфизм»:</b> в <code>main()</code> создаётся единый контейнер указателей на базовый класс <code>vector&lt;Car*&gt;</code>, в который складываются и <code>Car</code>, и <code>Lorry</code>. Внутри <code>InFile()</code> один вызов <code>item-&gt;Print(fout)</code> через таблицу виртуальных функций (<code>vtable</code>) автоматически вызывает нужную реализацию (<code>Car::Print</code> или <code>Lorry::Print</code>). Это избавляет от проверок типов и позволяет добавлять новые виды транспорта (например, <code>Bus</code>) без изменения кода <code>InFile()</code>.</li>\n</ol>\n<p><b>Как рисовать UML на листке:</b></p>\n<ul>\n  <li>Между <code>Car</code> и <code>Transmission</code> — сплошная линия с <b>закрашенным чёрным ромбом у <code>Car</code></b> (<code>Transmission &lt;---◆ Car</code>) = <b>композиция</b>.</li>\n  <li>От <code>Lorry</code> к <code>Car</code> — сплошная линия с <b>пустым треугольником у <code>Car</code></b> (<code>Lorry ---▷ Car</code>) = <b>наследование</b>.</li>\n  <li>Модификаторы в UML: <code>-</code> (private), <code>#</code> (protected), <code>+</code> (public), подчёркивание — <code>static</code>.</li>\n</ul>",
+          "answersQuestions": [
+            {
+              "id": "cpp-ex-v3-car",
+              "category": "cpp-exam",
+              "sourceLabel": "Вариант №3 C++ (Скляренко)",
+              "num": "Задание 3 (п. 1–9)",
+              "question": "UML + Transmission/Car/Lorry: композиция, get/set, static счётчик, operator==, виртуальный Print и полиморфная запись в файл InFile"
+            }
+          ]
+        },
+        {
+          "heading": "Разбор задачи «Контейнер — Жидкость — Алкоголь» (композиция + virtual Drink)",
+          "html": "<p><b>Условие задачи из экзамена Скляренко:</b></p>\n<ul>\n  <li>Класс <code>Container</code> с закрытым (<code>private</code>) полем <code>volume</code> (объём) и геттером <code>getVolume()</code>.</li>\n  <li>Базовый класс <code>Liquid</code> (Жидкость):\n    <ul>\n      <li><code>private double density</code> — плотность (из-за <code>private</code> наследник <code>Alcohol</code> получает её через публичный геттер <code>getDensity()</code>!);</li>\n      <li><code>protected string name</code> — название;</li>\n      <li><code>protected Container container</code> — защищённый объект контейнера (<b>связь композиция</b>: создаётся в списке инициализации <code>Liquid</code> и умирает вместе с жидкостью);</li>\n      <li><code>virtual void Drink() const</code> — виртуальный метод, выводящий наименование жидкости.</li>\n    </ul>\n  </li>\n  <li>Производный класс <code>Alcohol : public Liquid</code>:\n    <ul>\n      <li><code>private double strength</code> — крепость (%);</li>\n      <li>переопределённый метод <code>void Drink() const override</code> — выводит «Спирт» и все параметры (название, плотность, объём контейнера, крепость).</li>\n    </ul>\n  </li>\n  <li>В <code>main()</code> демонстрируется полиморфизм через <code>vector&lt;unique_ptr&lt;Liquid&gt;&gt;</code>: для <code>Liquid</code> вызов <code>item-&gt;Drink()</code> печатает просто название жидкости, а для <code>Alcohol</code> — «Спирт» и все его характеристики.</li>\n</ul>",
+          "answersQuestions": [
+            {
+              "id": "cpp-ex-liquid",
+              "category": "cpp-exam",
+              "sourceLabel": "Экзамен C++ (Задача Анечки)",
+              "num": "Задача ООП (композиция + virtual)",
+              "question": "Классы Контейнер (volume), Жидкость (density, name, композиция Container, virtual Drink) и Алкоголь (strength, переопределение Drink + main)"
+            }
+          ]
+        }
+      ],
+      "codeBlocks": [
+        {
+          "title": "Вариант №3 (Скляренко) — Полное решение: Transmission, Car, Lorry, InFile (проверено clang++ -std=c++17)",
+          "lang": "cpp",
+          "code": "#include <iostream>\n#include <fstream>\n#include <string>\n#include <vector>\n\nusing namespace std;\n\n// 1. Класс Transmission с полем тип\nclass Transmission {\nprivate:\n    string type;\npublic:\n    Transmission(const string& t = \"Механика\") : type(t) {}\n    string getType() const { return type; }\n    void setType(const string& t) { type = t; }\n};\n\n// 1-5. Базовый класс Car (композиция с Transmission)\nclass Car {\nprivate:\n    string brand;              // закрытое поле: торговая марка\n    static int createdCount;   // п.3: статический счётчик созданных объектов\nprotected:\n    int power;                 // защищённое поле: мощность (л.с.)\n    Transmission transmission; // п.1: КОМПОЗИЦИЯ (жизненный цикл связан с Car)\npublic:\n    Car(const string& b, int p, const string& transType)\n        : brand(b), power(p), transmission(transType) {\n        ++createdCount;\n    }\n\n    Car(const Car& other)\n        : brand(other.brand), power(other.power), transmission(other.transmission) {\n        ++createdCount;\n    }\n\n    // Виртуальный деструктор обязателен при полиморфном удалении через Car*\n    virtual ~Car() = default;\n\n    // п.2: get и set для поля торговой марки\n    string getBrand() const { return brand; }\n    void setBrand(const string& b) { brand = b; }\n\n    // п.3: статический метод для получения количества созданных объектов\n    static int getCreatedCount() { return createdCount; }\n\n    // п.4: виртуальный метод Print (по умолчанию выводит в cout, но умеет и в файл!)\n    virtual void Print(ostream& out = cout) const {\n        out << \"[Машина] Марка: \" << brand\n            << \", Мощность: \" << power << \" л.с.\"\n            << \", КПП: \" << transmission.getType() << \"\\n\";\n    }\n\n    // п.5: перегрузка операции car1 == car2\n    bool operator==(const Car& other) const {\n        return brand == other.brand\n            && power == other.power\n            && transmission.getType() == other.transmission.getType();\n    }\n};\n\nint Car::createdCount = 0;\n\n// п.6-7. Производный класс Lorry (грузовик)\nclass Lorry : public Car {\nprivate:\n    double payloadTons; // закрытое поле: грузоподъёмность кузова (тонн)\npublic:\n    Lorry(const string& b, int p, const string& transType, double payload)\n        : Car(b, p, transType), payloadTons(payload) {}\n\n    void Print(ostream& out = cout) const override {\n        out << \"[Грузовик] Марка: \" << getBrand()\n            << \", Мощность: \" << power << \" л.с.\"\n            << \", КПП: \" << transmission.getType()\n            << \", Грузоподъёмность: \" << payloadTons << \" т\\n\";\n    }\n};\n\n// п.8. Функция InFile: принимает полиморфный список Car* (машины и грузовики) и пишет в файл\nvoid InFile(const vector<Car*>& garage, const string& filename) {\n    ofstream fout(filename);\n    if (!fout.is_open()) {\n        cerr << \"Ошибка открытия файла: \" << filename << \"\\n\";\n        return;\n    }\n    for (const Car* item : garage) {\n        // ЗДЕСЬ РАБОТАЕТ ПОЛИМОРФИЗМ (позднее связывание через vtable):\n        // один вызов item->Print(fout) вызывает Car::Print для машин и Lorry::Print для грузовиков!\n        item->Print(fout);\n    }\n    fout.close();\n}\n\nint main() {\n    Car c1(\"Toyota\", 150, \"Автомат\");\n    Car c2(\"Toyota\", 150, \"Автомат\");\n    c2.setBrand(\"Toyota\");\n    Lorry l1(\"КамАЗ\", 400, \"Механика\", 15.5);\n\n    cout << \"c1 == c2 ? \" << (c1 == c2 ? \"Да\" : \"Нет\") << \"\\n\";\n    cout << \"Всего создано объектов Car/Lorry: \" << Car::getCreatedCount() << \"\\n\";\n\n    // п.9: общий список машин и грузовиков (полиморфизм через базовый указатель Car*)\n    vector<Car*> garage = { &c1, &c2, &l1 };\n    for (const Car* item : garage) {\n        item->Print();\n    }\n\n    InFile(garage, \"cars.txt\");\n    cout << \"Данные записаны в cars.txt!\\n\";\n    return 0;\n}\n"
+        },
+        {
+          "title": "Задача «Контейнер — Жидкость — Алкоголь» — Композиция, virtual Drink() и полиморфный main() (проверено clang++)",
+          "lang": "cpp",
+          "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <memory>\n\nusing namespace std;\n\n// Класс Контейнер с закрытым полем объём\nclass Container {\nprivate:\n    double volume; // объём в литрах (или мл)\npublic:\n    explicit Container(double vol = 0.5) : volume(vol) {}\n    double getVolume() const { return volume; }\n};\n\n// Базовый класс Жидкость\nclass Liquid {\nprivate:\n    double density;         // приватное поле: плотность (кг/м^3)\nprotected:\n    string name;            // защищённое поле: название\n    Container container;    // защищённый объект контейнера — КОМПОЗИЦИЯ\npublic:\n    Liquid(const string& n, double d, double vol)\n        : density(d), name(n), container(vol) {}\n\n    virtual ~Liquid() = default;\n\n    double getDensity() const { return density; }\n\n    // Виртуальный метод Drink: выводит наименование жидкости\n    virtual void Drink() const {\n        cout << \"Пьём жидкость: \" << name << \"\\n\";\n    }\n};\n\n// Производный класс Алкоголь с закрытым полем крепость\nclass Alcohol : public Liquid {\nprivate:\n    double strength; // закрытое поле: крепость (%)\npublic:\n    Alcohol(const string& n, double d, double vol, double str)\n        : Liquid(n, d, vol), strength(str) {}\n\n    // Переопределяем Drink(): выводим «Спирт» и все параметры\n    void Drink() const override {\n        cout << \"Спирт (\" << name << \")\"\n             << \" | Плотность: \" << getDensity() << \" кг/м3\"\n             << \" | Объём контейнера: \" << container.getVolume() << \" л\"\n             << \" | Крепость: \" << strength << \"%\\n\";\n    }\n};\n\nint main() {\n    // Полиморфный контейнер: храним базовый и производный классы через Liquid*\n    vector<unique_ptr<Liquid>> drinks;\n    drinks.push_back(make_unique<Liquid>(\"Вода\", 1000.0, 0.5));\n    drinks.push_back(make_unique<Alcohol>(\"Этиловый\", 789.0, 0.7, 40.0));\n\n    for (const auto& item : drinks) {\n        item->Drink(); // Позднее связывание: для Liquid выведет название, для Alcohol — спирт и параметры\n    }\n    return 0;\n}\n"
+        }
+      ],
+      "flashcards": [
+        {
+          "q": "Как сделать базовый класс Car из Варианта №3 абстрактным?",
+          "a": "Добавить в Car хотя бы одну чисто виртуальную функцию с = 0, например: virtual void Print(ostream& out = cout) const = 0;. После этого объекты Car напрямую создавать нельзя — только наследников (Lorry) и указатели Car*."
+        },
+        {
+          "q": "Где и для чего в Варианте №3 (Car / Lorry / InFile) реализован полиморфизм?",
+          "a": "Через virtual void Print(ostream& out) const и вектор базовых указателей vector<Car*>. В функции InFile() один вызов item->Print(fout) через vtable автоматически вызывает Car::Print для машин и Lorry::Print для грузовиков без проверки типов."
+        },
+        {
+          "q": "Почему в задаче «Контейнер — Жидкость — Алкоголь» класс Alcohol обращается к container.getVolume() напрямую, а к density — через getDensity()?",
+          "a": "По условию container объявлен в Liquid как protected (наследник видит его напрямую), а density — как private (закрыт даже для наследников, поэтому нужен геттер getDensity())."
+        },
+        {
+          "q": "Каким ромбом на UML-диаграмме рисуется связь между Car и Transmission (и между Liquid и Container)?",
+          "a": "Закрашенным (чёрным) ромбом со стороны целого (Car и Liquid), потому что это композиция: часть создаётся и уничтожается вместе с целым."
+        }
+      ],
+      "attachments": [
+        {
+          "label": "Фото оригинала Варианта №3 (Car / Lorry / Transmission)",
+          "path": "база_знаний/02_Программирование_C++_Скляренко/01_Примеры_экзаменационных_билетов/Вариант_03_Car_Lorry.jpg"
+        },
+        {
+          "label": "Полный разбор Варианта №3 + Контейнер/Алкоголь (HTML)",
+          "path": "база_знаний/просмотр_методичек/лекция_cpp-exam-5.html"
+        }
+      ],
+      "fullResources": [
+        {
+          "kind": "lecture",
+          "title": "Полный разбор Варианта №3 + Контейнер/Алкоголь (с UML и фото)",
+          "subtitle": "Готовые ответы на вопросы 1, 2, 10 + UML-диаграммы и полный разбор задач",
+          "path": "база_знаний/просмотр_методичек/лекция_cpp-exam-5.html"
+        },
+        {
+          "kind": "slides",
+          "title": "Оригинальное фото Варианта №3 (Car / Lorry / InFile)",
+          "subtitle": "Снимок реального билета А.А. Скляренко",
+          "path": "база_знаний/02_Программирование_C++_Скляренко/01_Примеры_экзаменационных_билетов/Вариант_03_Car_Lorry.jpg"
+        }
+      ],
+      "youtube": {
+        "searchUrl": "https://www.youtube.com/results?search_query=C%2B%2B+%D0%BF%D0%BE%D0%BB%D0%B8%D0%BC%D0%BE%D1%80%D1%84%D0%B8%D0%B7%D0%BC+%D0%BA%D0%BE%D0%BC%D0%BF%D0%BE%D0%B7%D0%B8%D1%86%D0%B8%D1%8F+%D0%B0%D0%B1%D1%81%D1%82%D1%80%D0%B0%D0%BA%D1%82%D0%BD%D1%8B%D0%B9+%D0%BA%D0%BB%D0%B0%D1%81%D1%81",
+        "videos": []
+      },
+      "coveredQuestions": [
+        {
+          "id": "cpp-ex-v3-theory",
+          "category": "cpp-exam",
+          "sourceLabel": "Вариант №3 C++ (Скляренко)",
+          "num": "Вопросы 1, 2 и п. 10",
+          "question": "Объект, Деструктор (и virtual деструктор), Абстрактный класс: как сделать класс Car абстрактным",
+          "sectionIndex": 0,
+          "sectionHeading": "Теория Варианта №3: Объект, Деструктор и как сделать класс Car абстрактным (п. 1, 2, 10)"
+        },
+        {
+          "id": "cpp-ex-v3-car",
+          "category": "cpp-exam",
+          "sourceLabel": "Вариант №3 C++ (Скляренко)",
+          "num": "Задание 3 (п. 1–9)",
+          "question": "UML + Transmission/Car/Lorry: композиция, get/set, static счётчик, operator==, виртуальный Print и полиморфная запись в файл InFile",
+          "sectionIndex": 1,
+          "sectionHeading": "UML-диаграмма и разбор Задания 3 (Transmission / Car / Lorry + InFile, п. 1–9)"
+        },
+        {
+          "id": "cpp-ex-liquid",
+          "category": "cpp-exam",
+          "sourceLabel": "Экзамен C++ (Задача Анечки)",
+          "num": "Задача ООП (композиция + virtual)",
+          "question": "Классы Контейнер (volume), Жидкость (density, name, композиция Container, virtual Drink) и Алкоголь (strength, переопределение Drink + main)",
+          "sectionIndex": 2,
+          "sectionHeading": "Разбор задачи «Контейнер — Жидкость — Алкоголь» (композиция + virtual Drink)"
+        }
+      ]
+    },
+    {
       "id": "cpp-exam-3",
       "subject": "cpp",
       "group": "Экзамен C++: Решённые билеты и Конструктор задач",
@@ -6750,6 +6897,39 @@ window.EXAM_KB = {
       "topicId": "cpp-exam-4",
       "sectionIndex": 0,
       "whereHint": "Раздел 1: «Полный реестр исправленных ошибок в методичках по C++ и Большим данным»"
+    },
+    {
+      "id": "cpp-ex-v3-theory",
+      "subject": "cpp",
+      "category": "cpp-exam",
+      "sourceLabel": "Вариант №3 C++ (Скляренко)",
+      "num": "Вопросы 1, 2 и п. 10",
+      "question": "Объект, Деструктор (и virtual деструктор), Абстрактный класс: как сделать класс Car абстрактным",
+      "topicId": "cpp-exam-5",
+      "sectionIndex": 0,
+      "whereHint": "Раздел 1: «Теория Варианта №3: Объект, Деструктор и как сделать Car абстрактным»"
+    },
+    {
+      "id": "cpp-ex-v3-car",
+      "subject": "cpp",
+      "category": "cpp-exam",
+      "sourceLabel": "Вариант №3 C++ (Скляренко)",
+      "num": "Задание 3 (п. 1–9)",
+      "question": "UML + Transmission/Car/Lorry: композиция, get/set, static счётчик, operator==, виртуальный Print и полиморфная запись в файл InFile",
+      "topicId": "cpp-exam-5",
+      "sectionIndex": 1,
+      "whereHint": "Раздел 2: «UML-диаграмма и разбор Задания 3 (Car / Lorry / Transmission + InFile)» + код ниже"
+    },
+    {
+      "id": "cpp-ex-liquid",
+      "subject": "cpp",
+      "category": "cpp-exam",
+      "sourceLabel": "Экзамен C++ (Задача Анечки)",
+      "num": "Задача ООП (композиция + virtual)",
+      "question": "Классы Контейнер (volume), Жидкость (density, name, композиция Container, virtual Drink) и Алкоголь (strength, переопределение Drink + main)",
+      "topicId": "cpp-exam-5",
+      "sectionIndex": 2,
+      "whereHint": "Раздел 3: «Разбор задачи Контейнер — Жидкость — Алкоголь (композиция + полиморфизм)» + код ниже"
     },
     {
       "id": "cpp-oop-q1a",
