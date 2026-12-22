@@ -21,11 +21,11 @@ window.EXAM_VIZ = {
         </div>
         <svg viewBox="0 0 640 165" class="viz-svg">
           <rect x="8" y="8" width="624" height="149" rx="12" fill="var(--bg-elev)" stroke="var(--border)"/>
-          <polygon points="150,28 55,138 245,138" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="2"/>
-          <circle cx="150" cy="28" r="6" fill="#38bdf8"/><text x="150" y="20" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Behaviour (Поведение)</text>
+          <polygon points="150,28 55,138 245,138" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="150" cy="28" r="6" fill="var(--primary)"/><text x="150" y="20" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Behaviour (Поведение)</text>
           <circle cx="55" cy="138" r="6" fill="#34d399"/><text x="55" y="153" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">Outcomes (KPI)</text>
           <circle cx="245" cy="138" r="6" fill="#fbbf24"/><text x="245" y="153" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">Experience (Опыты)</text>
-          <text x="150" y="102" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">Ценность Big Data</text>
+          <text x="150" y="102" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="600">Ценность Big Data</text>
           <line x1="315" y1="24" x2="315" y2="142" stroke="var(--border)" stroke-dasharray="4 4"/>
           <text x="340" y="45" fill="var(--fg)" font-size="13" font-weight="700">3 столпа инженерии больших данных:</text>
           <text x="340" y="74" fill="var(--fg-muted)" font-size="12">1. Горизонтальное масштабирование (добавляем серверы в кластер)</text>
@@ -50,9 +50,9 @@ window.EXAM_VIZ = {
         <rect x="365" y="12" width="345" height="196" rx="12" fill="rgba(16,185,129,0.07)" stroke="rgba(16,185,129,0.4)"/>
         <text x="537" y="36" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">Disaggregated Storage (Lakehouse)</text>
         <text x="537" y="54" text-anchor="middle" fill="var(--fg-muted)" font-size="11">Эластичные пулы Compute над единым S3</text>
-        <rect x="382" y="68" width="96" height="44" rx="8" fill="var(--bg-card)" stroke="#38bdf8"/><text x="430" y="88" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Trino (BI)</text><text x="430" y="103" text-anchor="middle" fill="var(--fg-muted)" font-size="9">секунды</text>
+        <rect x="382" y="68" width="96" height="44" rx="8" fill="var(--bg-card)" stroke="var(--primary)"/><text x="430" y="88" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="700">Trino (BI)</text><text x="430" y="103" text-anchor="middle" fill="var(--fg-muted)" font-size="9">секунды</text>
         <rect x="490" y="68" width="96" height="44" rx="8" fill="var(--bg-card)" stroke="#fbbf24"/><text x="538" y="88" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">Spark (ETL)</text><text x="538" y="103" text-anchor="middle" fill="var(--fg-muted)" font-size="9">вкл. на ночь</text>
-        <rect x="598" y="68" width="96" height="44" rx="8" fill="var(--bg-card)" stroke="#a78bfa"/><text x="646" y="88" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="700">ML / AI</text><text x="646" y="103" text-anchor="middle" fill="var(--fg-muted)" font-size="9">GPU пул</text>
+        <rect x="598" y="68" width="96" height="44" rx="8" fill="var(--bg-card)" stroke="var(--amber)"/><text x="646" y="88" text-anchor="middle" fill="var(--amber)" font-size="11" font-weight="700">ML / AI</text><text x="646" y="103" text-anchor="middle" fill="var(--fg-muted)" font-size="9">GPU пул</text>
         <line x1="430" y1="112" x2="490" y2="138" stroke="#34d399" stroke-width="1.5"/>
         <line x1="538" y1="112" x2="538" y2="138" stroke="#34d399" stroke-width="1.5"/>
         <line x1="646" y1="112" x2="586" y2="138" stroke="#34d399" stroke-width="1.5"/>
@@ -118,8 +118,8 @@ window.EXAM_VIZ = {
     render: () => `
       <svg viewBox="0 0 720 190" class="viz-svg">
         <rect x="10" y="10" width="340" height="170" rx="12" fill="var(--bg-elev)" stroke="var(--border)"/>
-        <text x="180" y="32" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">HDFS (Распределённая ФС)</text>
-        <rect x="105" y="44" width="150" height="36" rx="7" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
+        <text x="180" y="32" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="700">HDFS (Распределённая ФС)</text>
+        <rect x="105" y="44" width="150" height="36" rx="7" fill="var(--primary-soft)" stroke="var(--primary)"/>
         <text x="180" y="66" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">NameNode (дерево в RAM)</text>
         <rect x="24" y="104" width="94" height="58" rx="7" fill="var(--bg-card)" stroke="var(--border)"/><text x="71" y="124" text-anchor="middle" fill="var(--fg)" font-size="11">DataNode 1</text><text x="71" y="144" text-anchor="middle" fill="#34d399" font-size="10">[B1: 128MB] [B2]</text>
         <rect x="133" y="104" width="94" height="58" rx="7" fill="var(--bg-card)" stroke="var(--border)"/><text x="180" y="124" text-anchor="middle" fill="var(--fg)" font-size="11">DataNode 2</text><text x="180" y="144" text-anchor="middle" fill="#34d399" font-size="10">[B1] [B3: 128MB]</text>
@@ -263,8 +263,8 @@ MOR (под частые CDC upsert):
         <line x1="60" y1="55" x2="620" y2="55" stroke="#34d399" stroke-width="3"/>
         <circle cx="110" cy="55" r="8" fill="#34d399"/><text x="110" y="36" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">main: snap_1</text>
         <circle cx="260" cy="55" r="8" fill="#34d399"/><text x="260" y="36" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">snap_2 (PROD)</text>
-        <path d="M 260 55 C 300 55, 310 115, 360 115 L 490 115 C 540 115, 550 55, 590 55" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3"/>
-        <circle cx="425" cy="115" r="8" fill="#38bdf8"/><text x="425" y="140" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">ветка dev (0 байт копий! Тест ETL)</text>
+        <path d="M 260 55 C 300 55, 310 115, 360 115 L 490 115 C 540 115, 550 55, 590 55" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <circle cx="425" cy="115" r="8" fill="var(--primary)"/><text x="425" y="140" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="700">ветка dev (0 байт копий! Тест ETL)</text>
         <circle cx="590" cy="55" r="9" fill="#fbbf24"/><text x="590" y="36" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">MERGE в main</text>
       </svg>`
   },
@@ -276,7 +276,7 @@ MOR (под частые CDC upsert):
         <div class="viz-mini-card">
           <div class="viz-badge cyan">Z-ordering по 2 колонкам (X, Y)</div>
           <svg viewBox="0 0 220 110" class="viz-svg">
-            <polyline points="30,25 80,25 30,65 80,65 135,25 185,25 135,65 185,65" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+            <polyline points="30,25 80,25 30,65 80,65 135,25 185,25 135,65 185,65" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
             <circle cx="30" cy="25" r="4" fill="#34d399"/><circle cx="80" cy="25" r="4" fill="#34d399"/>
             <circle cx="30" cy="65" r="4" fill="#34d399"/><circle cx="80" cy="65" r="4" fill="#34d399"/>
             <circle cx="135" cy="25" r="4" fill="#fbbf24"/><circle cx="185" cy="25" r="4" fill="#fbbf24"/>
@@ -406,11 +406,11 @@ COMMIT;</div>
     title: "Карта памяти C++: Стек vs Куча (Heap) и зубчатый массив int** с лекции Скляренко",
     render: () => `
       <svg viewBox="0 0 700 185" class="viz-svg">
-        <rect x="12" y="12" width="215" height="161" rx="11" fill="rgba(56,189,248,0.08)" stroke="#38bdf8"/>
-        <text x="119" y="34" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">СТЕК (Stack — автоочистка)</text>
+        <rect x="12" y="12" width="215" height="161" rx="11" fill="var(--primary-soft)" stroke="var(--primary)"/>
+        <text x="119" y="34" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="700">СТЕК (Stack — автоочистка)</text>
         <rect x="30" y="50" width="178" height="36" rx="6" fill="var(--bg-card)" stroke="var(--border)"/>
         <text x="119" y="72" text-anchor="middle" fill="var(--fg)" font-size="11">int n = 3; (4 байта)</text>
-        <rect x="30" y="98" width="178" height="42" rx="6" fill="var(--bg-card)" stroke="#38bdf8"/>
+        <rect x="30" y="98" width="178" height="42" rx="6" fill="var(--bg-card)" stroke="var(--primary)"/>
         <text x="119" y="117" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">int** matrix (8 байт)</text>
         <text x="119" y="132" text-anchor="middle" fill="var(--fg-muted)" font-size="10">хранит адрес 0x7F00</text>
 
@@ -422,7 +422,7 @@ COMMIT;</div>
         <text x="335" y="118" text-anchor="middle" fill="var(--fg)" font-size="11">matrix[1] ──►</text>
         <text x="335" y="141" text-anchor="middle" fill="var(--fg)" font-size="11">matrix[2] ──►</text>
 
-        <line x1="208" y1="118" x2="280" y2="100" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="208" y1="118" x2="280" y2="100" stroke="var(--primary)" stroke-width="2"/>
         <rect x="415" y="55" width="245" height="26" rx="5" fill="rgba(16,185,129,0.15)" stroke="#34d399"/><text x="537" y="72" text-anchor="middle" fill="var(--fg)" font-size="11">[ 12 | -5 | 8 | 3 ] (длина 4)</text>
         <rect x="415" y="91" width="130" height="26" rx="5" fill="rgba(16,185,129,0.15)" stroke="#34d399"/><text x="480" y="108" text-anchor="middle" fill="var(--fg)" font-size="11">[ 7 | 4 ] (длина 2)</text>
         <rect x="415" y="127" width="258" height="26" rx="5" fill="rgba(16,185,129,0.15)" stroke="#34d399"/><text x="544" y="144" text-anchor="middle" fill="var(--fg)" font-size="11">[ 19 | 2 | 0 | -11 | 6 ] (длина 5)</text>
@@ -456,11 +456,11 @@ b.data ──────► [ 10 | 20 | 30 ] (отдельный буфер Б!
         <rect x="8" y="8" width="704" height="189" rx="12" fill="var(--bg-elev)" stroke="var(--border)"/>
         <text x="28" y="34" fill="var(--fg)" font-size="13" font-weight="700">Запомни разницу ромбов и стрелок UML (ромб ВСЕГДА рисуется у «ЦЕЛОГО» контейнера!):</text>
 
-        <text x="28" y="68" fill="#38bdf8" font-size="12" font-weight="700">1. АГРЕГАЦИЯ (пустой ромб):</text>
-        <rect x="240" y="50" width="110" height="26" rx="5" fill="var(--bg-card)" stroke="#38bdf8"/><text x="295" y="67" text-anchor="middle" fill="var(--fg)" font-size="11">Кафедра</text>
-        <polygon points="350,63 360,57 370,63 360,69" fill="var(--bg-elev)" stroke="#38bdf8" stroke-width="2"/>
-        <line x1="370" y1="63" x2="435" y2="63" stroke="#38bdf8" stroke-width="2"/>
-        <rect x="435" y="50" width="125" height="26" rx="5" fill="var(--bg-card)" stroke="#38bdf8"/><text x="497" y="67" text-anchor="middle" fill="var(--fg)" font-size="11">Преподаватель</text>
+        <text x="28" y="68" fill="var(--primary)" font-size="12" font-weight="700">1. АГРЕГАЦИЯ (пустой ромб):</text>
+        <rect x="240" y="50" width="110" height="26" rx="5" fill="var(--bg-card)" stroke="var(--primary)"/><text x="295" y="67" text-anchor="middle" fill="var(--fg)" font-size="11">Кафедра</text>
+        <polygon points="350,63 360,57 370,63 360,69" fill="var(--bg-elev)" stroke="var(--primary)" stroke-width="2"/>
+        <line x1="370" y1="63" x2="435" y2="63" stroke="var(--primary)" stroke-width="2"/>
+        <rect x="435" y="50" width="125" height="26" rx="5" fill="var(--bg-card)" stroke="var(--primary)"/><text x="497" y="67" text-anchor="middle" fill="var(--fg)" font-size="11">Преподаватель</text>
         <text x="572" y="67" fill="var(--fg-muted)" font-size="11">живёт сам (указатель/ссылка)</text>
 
         <text x="28" y="112" fill="#34d399" font-size="12" font-weight="700">2. КОМПОЗИЦИЯ (чёрный ромб):</text>
@@ -483,9 +483,9 @@ b.data ──────► [ 10 | 20 | 30 ] (отдельный буфер Б!
     title: "Как работает динамический полиморфизм в памяти C++: скрытый указатель vptr и таблица vtable",
     render: () => `
       <svg viewBox="0 0 720 190" class="viz-svg">
-        <rect x="12" y="16" width="185" height="155" rx="10" fill="rgba(56,189,248,0.08)" stroke="#38bdf8"/>
-        <text x="104" y="38" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">Указатель базового типа</text>
-        <rect x="28" y="68" width="152" height="54" rx="7" fill="var(--bg-card)" stroke="#38bdf8"/>
+        <rect x="12" y="16" width="185" height="155" rx="10" fill="var(--primary-soft)" stroke="var(--primary)"/>
+        <text x="104" y="38" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">Указатель базового типа</text>
+        <rect x="28" y="68" width="152" height="54" rx="7" fill="var(--bg-card)" stroke="var(--primary)"/>
         <text x="104" y="90" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">PeripheralDevice* dev</text>
         <text x="104" y="109" text-anchor="middle" fill="var(--fg-muted)" font-size="10">dev-&gt;printInfo()</text>
 
@@ -497,13 +497,13 @@ b.data ──────► [ 10 | 20 | 30 ] (отдельный буфер Б!
         <text x="342" y="116" text-anchor="middle" fill="var(--fg)" font-size="11">brand = "Kyocera"</text>
         <text x="342" y="138" text-anchor="middle" fill="var(--fg)" font-size="11">tonerPages = 12000</text>
 
-        <rect x="488" y="16" width="220" height="155" rx="10" fill="rgba(167,139,250,0.09)" stroke="#a78bfa"/>
-        <text x="598" y="38" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="700">vtable класса LaserPrinter</text>
+        <rect x="488" y="16" width="220" height="155" rx="10" fill="var(--amber-soft)" stroke="var(--amber)"/>
+        <text x="598" y="38" text-anchor="middle" fill="var(--amber)" font-size="12" font-weight="700">vtable класса LaserPrinter</text>
         <text x="598" y="55" text-anchor="middle" fill="var(--fg-muted)" font-size="10">(1 таблица на весь класс!)</text>
-        <rect x="504" y="68" width="188" height="28" rx="5" fill="var(--bg-card)" stroke="#a78bfa"/><text x="598" y="86" text-anchor="middle" fill="var(--fg)" font-size="10">[0] &amp;LaserPrinter::~LaserPrinter</text>
+        <rect x="504" y="68" width="188" height="28" rx="5" fill="var(--bg-card)" stroke="var(--amber)"/><text x="598" y="86" text-anchor="middle" fill="var(--fg)" font-size="10">[0] &amp;LaserPrinter::~LaserPrinter</text>
         <rect x="504" y="104" width="188" height="28" rx="5" fill="rgba(16,185,129,0.2)" stroke="#34d399"/><text x="598" y="122" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">[1] &amp;LaserPrinter::printInfo ✓</text>
 
-        <line x1="180" y1="95" x2="252" y2="75" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="180" y1="95" x2="252" y2="75" stroke="var(--primary)" stroke-width="2"/>
         <line x1="432" y1="69" x2="504" y2="118" stroke="#fbbf24" stroke-width="2"/>
       </svg>`
   }

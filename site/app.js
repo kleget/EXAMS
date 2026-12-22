@@ -174,25 +174,133 @@
     return "📘";
   }
 
+  function openDrawer(which) {
+    const navDrawer = document.getElementById("nav-drawer");
+    const topicsDrawer = document.getElementById("topics-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    if (navDrawer) {
+      const open = which === "nav";
+      navDrawer.classList.toggle("open", open);
+      navDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+    if (topicsDrawer) {
+      const open = which === "topics";
+      topicsDrawer.classList.toggle("open", open);
+      topicsDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+    if (backdrop) {
+      backdrop.style.display = which ? "block" : "none";
+    }
+    document.body.classList.toggle("drawer-open", Boolean(which));
+  }
+
+  function closeAllDrawers() {
+    openDrawer(null);
+  }
+
+  function updateTopbar(extra) {
+    const topicsBtn = document.getElementById("topics-toggle-btn");
+    const crumb = document.getElementById("topbar-crumb");
+    const right = document.getElementById("topbar-right");
+    const isSubject = ui.view === "bd" || ui.view === "cpp";
+
+    if (topicsBtn) {
+      topicsBtn.style.display = isSubject ? "inline-flex" : "none";
+      if (isSubject && extra && extra.total) {
+        topicsBtn.textContent = `📚 Темы (${extra.idx + 1}/${extra.total})`;
+      }
+    }
+
+    if (crumb) {
+      if (ui.view === "dashboard") crumb.textContent = "Дашборд • Что учить";
+      else if (ui.view === "qmap") crumb.textContent = "Карта вопросов (Коллоквиумы / Лабы → Теория)";
+      else if (ui.view === "schedule") crumb.textContent = "План подготовки (21 дек — 12 янв)";
+      else if (ui.view === "trainer") crumb.textContent = "Тренажёр (119 вопросов)";
+      else if (isSubject) {
+        const subjName = ui.view === "bd" ? "Большие данные" : "Язык C++";
+        crumb.textContent = extra && extra.title ? `${subjName} • ${extra.title}` : subjName;
+      }
+    }
+
+    if (right) {
+      const themeIcon = userState.theme === "light" ? "🌙" : "☀️";
+      const navBtns =
+        isSubject && extra
+          ? `
+            <div class="topbar-step-group">
+              <button type="button" class="topbar-btn" id="tb-prev-topic" ${extra.prevId ? "" : "disabled"} title="Предыдущая тема">←</button>
+              <button type="button" class="topbar-btn" id="tb-next-topic" ${extra.nextId ? "" : "disabled"} title="Следующая тема">→</button>
+            </div>
+            <label class="topbar-express" title="Скрыть подробную теорию и оставить только выжимку на 3">
+              <input id="tb-express-chk" type="checkbox" ${userState.expressMode ? "checked" : ""}/>
+              <span>Экспресс</span>
+            </label>`
+          : "";
+      right.innerHTML = `
+        ${navBtns}
+        <button type="button" class="topbar-btn" id="topbar-theme-btn" title="Переключить светлую/тёмную тему">${themeIcon}</button>
+      `;
+
+      const tbTheme = document.getElementById("topbar-theme-btn");
+      if (tbTheme) {
+        tbTheme.addEventListener("click", () => {
+          userState.theme = userState.theme === "dark" ? "light" : "dark";
+          syncPrefsToServer();
+          applyTheme();
+          tbTheme.textContent = userState.theme === "light" ? "🌙" : "☀️";
+        });
+      }
+      const tbPrev = document.getElementById("tb-prev-topic");
+      if (tbPrev && extra && extra.prevId) {
+        tbPrev.addEventListener("click", () => {
+          ui.selectedTopic[ui.view] = extra.prevId;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      const tbNext = document.getElementById("tb-next-topic");
+      if (tbNext && extra && extra.nextId) {
+        tbNext.addEventListener("click", () => {
+          ui.selectedTopic[ui.view] = extra.nextId;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      const tbExp = document.getElementById("tb-express-chk");
+      if (tbExp) {
+        tbExp.addEventListener("change", (e) => {
+          userState.expressMode = e.target.checked;
+          syncPrefsToServer();
+          render();
+        });
+      }
+    }
+  }
+
   function renderQuickDeepBar(topic) {
     const res = topic.fullResources || [];
     const ytCount = (topic.youtube && topic.youtube.videos) ? topic.youtube.videos.length : 0;
     if (!res.length && !ytCount) return "";
     return `
-      <div class="quick-deep-bar">
-        <span style="font-size:12px;font-weight:700;color:var(--fg-muted);margin-right:2px;">Мало теории?</span>
-        ${res
-          .map(
-            (r, idx) =>
-              `<button class="quick-deep-btn" data-open-res-idx="${idx}" title="${escapeHtml(r.subtitle)}">${resIcon(r.kind)} ${escapeHtml(r.title.replace(/^[^\wА-Яа-яЁё]+/, ""))}</button>`
-          )
-          .join("")}
-        ${
-          ytCount
-            ? `<button class="quick-deep-btn yt-jump" data-scroll-yt>▶️ Видео по теме (${ytCount} шт. до 30 мин)</button>`
-            : ""
-        }
-      </div>`;
+      <details class="collapsible-strip">
+        <summary class="collapsible-summary">
+          <span>📚 Мало теории? Методички, PDF и видео (${res.length} мат.${ytCount ? ` • ${ytCount} видео` : ""})</span>
+          <span class="collapsible-hint">Раскрыть ▾</span>
+        </summary>
+        <div class="quick-deep-bar">
+          ${res
+            .map(
+              (r, idx) =>
+                `<button class="quick-deep-btn" data-open-res-idx="${idx}" title="${escapeHtml(r.subtitle)}">${resIcon(r.kind)} ${escapeHtml(r.title.replace(/^[^\wА-Яа-яЁё]+/, ""))}</button>`
+            )
+            .join("")}
+          ${
+            ytCount
+              ? `<button class="quick-deep-btn yt-jump" data-scroll-yt>▶️ Видео по теме (${ytCount} шт. до 30 мин)</button>`
+              : ""
+          }
+        </div>
+      </details>`;
   }
 
   function renderDeepResourcesSection(topic) {
@@ -423,26 +531,31 @@
     const list = topic.coveredQuestions || [];
     if (!list.length) return "";
     return `
-      <section class="covered-q-box">
-        <div class="covered-q-head">
-          <h3>🎯 Какие вопросы экзамена / коллоквиума / лаб закрывает этот блок (${list.length})</h3>
-          <button class="ghost-btn" data-open-qmap="${escapeHtml(list[0].category)}" style="padding:5px 10px;font-size:12px;">🗺 Открыть всю карту вопросов →</button>
+      <details class="covered-q-box">
+        <summary class="covered-q-summary">
+          <span>🎯 Вопросы экзамена, которые закрывает этот блок (${list.length}) — клик для перехода к разделу §</span>
+          <span class="collapsible-hint">Показать ▾</span>
+        </summary>
+        <div class="covered-q-body">
+          <div style="margin-bottom:8px;">
+            <button class="ghost-btn" data-open-qmap="${escapeHtml(list[0].category)}" style="padding:5px 10px;font-size:12px;">🗺 Открыть всю карту вопросов →</button>
+          </div>
+          <div class="covered-q-list">
+            ${list
+              .map(
+                (q) => `
+              <button class="covered-q-item" data-jump-sec="${q.sectionIndex}" title="Нажми, чтобы сразу перейти к нужному разделу теории">
+                <div class="covered-q-main">
+                  <span class="q-src-badge cat-${escapeHtml(q.category)}">${escapeHtml(q.sourceLabel)} • ${escapeHtml(q.num)}</span>
+                  <span>${escapeHtml(q.question)}</span>
+                </div>
+                <span class="covered-q-loc">📍 Раздел ${q.sectionIndex + 1} →</span>
+              </button>`
+              )
+              .join("")}
+          </div>
         </div>
-        <div class="covered-q-list">
-          ${list
-            .map(
-              (q) => `
-            <button class="covered-q-item" data-jump-sec="${q.sectionIndex}" title="Нажми, чтобы сразу перейти к нужному разделу теории">
-              <div class="covered-q-main">
-                <span class="q-src-badge cat-${escapeHtml(q.category)}">${escapeHtml(q.sourceLabel)} • ${escapeHtml(q.num)}</span>
-                <span>${escapeHtml(q.question)}</span>
-              </div>
-              <span class="covered-q-loc">📍 Раздел ${q.sectionIndex + 1} →</span>
-            </button>`
-            )
-            .join("")}
-        </div>
-      </section>`;
+      </details>`;
   }
 
   function renderSectionQuestionBadges(sec) {
@@ -633,28 +746,42 @@
     const prevTopic = curIdxInAll > 0 ? allSubjTopics[curIdxInAll - 1] : null;
     const nextTopic = curIdxInAll < allSubjTopics.length - 1 ? allSubjTopics[curIdxInAll + 1] : null;
 
-    root.innerHTML = `
-      <div class="toolbar">
-        <input id="topic-search" class="search-input" type="search" placeholder="Поиск по темам, определениям, SQL и C++ коду..." value="${escapeHtml(ui.search)}"/>
-        <select id="status-filter" class="filter-select">
-          <option value="all" ${ui.statusFilter === "all" ? "selected" : ""}>Все статусы (${allSubjTopics.length})</option>
-          <option value="none" ${ui.statusFilter === "none" ? "selected" : ""}>○ Не начато</option>
-          <option value="review" ${ui.statusFilter === "review" ? "selected" : ""}>! Надо подучить</option>
-          <option value="know" ${ui.statusFilter === "know" ? "selected" : ""}>◐ Знаю базу</option>
-          <option value="learned" ${ui.statusFilter === "learned" ? "selected" : ""}>✓ Выучил</option>
-        </select>
-        <select id="prio-filter" class="filter-select">
-          <option value="all" ${ui.prioFilter === "all" ? "selected" : ""}>Все темы семестра</option>
-          <option value="critical" ${ui.prioFilter === "critical" ? "selected" : ""}>Только «База на 3» (главное!)</option>
-        </select>
-        <label class="express-toggle">
-          <input id="express-chk" type="checkbox" ${userState.expressMode ? "checked" : ""}/>
-          Экспресс-режим (только выжимка на 3)
-        </label>
-      </div>
+    updateTopbar({
+      idx: curIdxInAll,
+      total: allSubjTopics.length,
+      title: current.title,
+      prevId: prevTopic ? prevTopic.id : null,
+      nextId: nextTopic ? nextTopic.id : null
+    });
 
-      <div class="study-layout">
-        <aside class="topic-list-pane">
+    // Наполняем выдвижную панель со списком тем (скрыта, пока пользователь её не откроет)
+    const topicsDrawer = document.getElementById("topics-drawer");
+    if (topicsDrawer) {
+      topicsDrawer.innerHTML = `
+        <div class="topics-drawer-head">
+          <div>
+            <div class="topics-drawer-title">${subj === "bd" ? "🗄 Большие данные" : "⚙️ Язык C++ и билеты"}</div>
+            <div class="topics-drawer-sub">${filtered.length} из ${allSubjTopics.length} тем</div>
+          </div>
+          <button type="button" class="drawer-close-btn" id="topics-drawer-close" title="Закрыть список (Esc)">✕</button>
+        </div>
+        <div class="topics-drawer-filters">
+          <input id="topic-search" class="search-input" type="search" placeholder="Поиск по темам, SQL, C++..." value="${escapeHtml(ui.search)}"/>
+          <div class="topics-drawer-selects">
+            <select id="status-filter" class="filter-select">
+              <option value="all" ${ui.statusFilter === "all" ? "selected" : ""}>Все статусы (${allSubjTopics.length})</option>
+              <option value="none" ${ui.statusFilter === "none" ? "selected" : ""}>○ Не начато</option>
+              <option value="review" ${ui.statusFilter === "review" ? "selected" : ""}>! Надо подучить</option>
+              <option value="know" ${ui.statusFilter === "know" ? "selected" : ""}>◐ Знаю базу</option>
+              <option value="learned" ${ui.statusFilter === "learned" ? "selected" : ""}>✓ Выучил</option>
+            </select>
+            <select id="prio-filter" class="filter-select">
+              <option value="all" ${ui.prioFilter === "all" ? "selected" : ""}>Все темы</option>
+              <option value="critical" ${ui.prioFilter === "critical" ? "selected" : ""}>Только «База на 3»</option>
+            </select>
+          </div>
+        </div>
+        <div class="topics-drawer-list">
           ${
             groups.length === 0
               ? `<div style="padding:18px;color:var(--fg-muted);font-size:13px;">Ничего не найдено под выбранные фильтры. Сбрось фильтр выше.</div>`
@@ -684,8 +811,54 @@
                   )
                   .join("")
           }
-        </aside>
+        </div>
+      `;
 
+      const closeBtn = document.getElementById("topics-drawer-close");
+      if (closeBtn) closeBtn.addEventListener("click", closeAllDrawers);
+
+      const searchEl = document.getElementById("topic-search");
+      if (searchEl) {
+        searchEl.addEventListener("input", (e) => {
+          ui.search = e.target.value;
+          const pos = e.target.selectionStart;
+          renderSubjectView(root, subj);
+          const again = document.getElementById("topic-search");
+          if (again) {
+            again.focus();
+            again.setSelectionRange(pos, pos);
+          }
+        });
+      }
+      const stFilter = document.getElementById("status-filter");
+      if (stFilter) {
+        stFilter.addEventListener("change", (e) => {
+          ui.statusFilter = e.target.value;
+          renderSubjectView(root, subj);
+        });
+      }
+      const prFilter = document.getElementById("prio-filter");
+      if (prFilter) {
+        prFilter.addEventListener("change", (e) => {
+          ui.prioFilter = e.target.value;
+          renderSubjectView(root, subj);
+        });
+      }
+      topicsDrawer.querySelectorAll("[data-select-topic]").forEach((el) => {
+        el.addEventListener("click", () => {
+          ui.selectedTopic[subj] = el.getAttribute("data-select-topic");
+          closeAllDrawers();
+          renderSubjectView(root, subj);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+      topicsDrawer.querySelectorAll("[data-cycle-topic]").forEach((el) => {
+        el.addEventListener("click", (ev) => cycleStatus(el.getAttribute("data-cycle-topic"), ev));
+      });
+    }
+
+    root.innerHTML = `
+      <div class="study-layout study-layout-focus">
         <article class="reader-pane">
           <div class="reader-top-bar">
             <div class="status-segmented">
@@ -846,42 +1019,12 @@
       </div>
     `;
 
-    const searchEl = document.getElementById("topic-search");
-    searchEl.addEventListener("input", (e) => {
-      ui.search = e.target.value;
-      const pos = e.target.selectionStart;
-      renderSubjectView(root, subj);
-      const again = document.getElementById("topic-search");
-      if (again) {
-        again.focus();
-        again.setSelectionRange(pos, pos);
-      }
-    });
-
-    document.getElementById("status-filter").addEventListener("change", (e) => {
-      ui.statusFilter = e.target.value;
-      renderSubjectView(root, subj);
-    });
-    document.getElementById("prio-filter").addEventListener("change", (e) => {
-      ui.prioFilter = e.target.value;
-      renderSubjectView(root, subj);
-    });
-    document.getElementById("express-chk").addEventListener("change", (e) => {
-      userState.expressMode = e.target.checked;
-      syncPrefsToServer();
-      renderSubjectView(root, subj);
-    });
-
     root.querySelectorAll("[data-select-topic]").forEach((el) => {
       el.addEventListener("click", () => {
         ui.selectedTopic[subj] = el.getAttribute("data-select-topic");
         renderSubjectView(root, subj);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
-    });
-
-    root.querySelectorAll("[data-cycle-topic]").forEach((el) => {
-      el.addEventListener("click", (ev) => cycleStatus(el.getAttribute("data-cycle-topic"), ev));
     });
 
     root.querySelectorAll("[data-set-status]").forEach((el) => {
@@ -1014,7 +1157,7 @@
                       return `
                         <button class="day-topic-btn" data-open-topic="${tid}">
                           <span class="status-dot-btn ${STATUS_META[st].cls}" style="width:20px;height:20px;font-size:11px;">${STATUS_META[st].short}</span>
-                          <span style="font-weight:700;color:${t.subject === "bd" ? "#38bdf8" : "#a78bfa"};">[${t.subject === "bd" ? "БД" : "C++"}]</span>
+                          <span style="font-weight:700;color:${t.subject === "bd" ? "var(--emerald)" : "var(--amber)"};">[${t.subject === "bd" ? "БД" : "C++"}]</span>
                           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.title)}</span>
                         </button>`;
                     })
@@ -1309,12 +1452,23 @@
     });
 
     const main = document.getElementById("main-view");
-    if (ui.view === "dashboard") renderDashboard(main);
-    else if (ui.view === "bd") renderSubjectView(main, "bd");
-    else if (ui.view === "cpp") renderSubjectView(main, "cpp");
-    else if (ui.view === "qmap") renderQuestionMapView(main);
-    else if (ui.view === "schedule") renderScheduleView(main);
-    else if (ui.view === "trainer") renderTrainerView(main);
+    if (ui.view === "dashboard") {
+      updateTopbar();
+      renderDashboard(main);
+    } else if (ui.view === "bd") {
+      renderSubjectView(main, "bd");
+    } else if (ui.view === "cpp") {
+      renderSubjectView(main, "cpp");
+    } else if (ui.view === "qmap") {
+      updateTopbar();
+      renderQuestionMapView(main);
+    } else if (ui.view === "schedule") {
+      updateTopbar();
+      renderScheduleView(main);
+    } else if (ui.view === "trainer") {
+      updateTopbar();
+      renderTrainerView(main);
+    }
   }
 
   function updateAuthFormUI() {
@@ -1369,7 +1523,7 @@
       userState = emptyUserState();
     }
     document.getElementById("auth-gate").style.display = "none";
-    document.getElementById("app-shell").style.display = "grid";
+    document.getElementById("app-shell").style.display = "block";
     render();
   }
 
@@ -1416,15 +1570,37 @@
     document.querySelectorAll(".nav-btn[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {
         ui.view = btn.getAttribute("data-nav");
+        closeAllDrawers();
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
+    const menuToggleBtn = document.getElementById("menu-toggle-btn");
+    if (menuToggleBtn) {
+      menuToggleBtn.addEventListener("click", () => {
+        const navDrawer = document.getElementById("nav-drawer");
+        openDrawer(navDrawer && navDrawer.classList.contains("open") ? null : "nav");
+      });
+    }
+    const topicsToggleBtn = document.getElementById("topics-toggle-btn");
+    if (topicsToggleBtn) {
+      topicsToggleBtn.addEventListener("click", () => {
+        const topicsDrawer = document.getElementById("topics-drawer");
+        openDrawer(topicsDrawer && topicsDrawer.classList.contains("open") ? null : "topics");
+      });
+    }
+    const navCloseBtn = document.getElementById("nav-drawer-close");
+    if (navCloseBtn) navCloseBtn.addEventListener("click", closeAllDrawers);
+    const drawerBackdrop = document.getElementById("drawer-backdrop");
+    if (drawerBackdrop) drawerBackdrop.addEventListener("click", closeAllDrawers);
+
     document.getElementById("theme-btn").addEventListener("click", () => {
       userState.theme = userState.theme === "dark" ? "light" : "dark";
       syncPrefsToServer();
       applyTheme();
+      const tbTheme = document.getElementById("topbar-theme-btn");
+      if (tbTheme) tbTheme.textContent = userState.theme === "light" ? "🌙" : "☀️";
     });
 
     const logoutBtn = document.getElementById("logout-btn");
@@ -1446,7 +1622,10 @@
       });
     }
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeDocModal();
+      if (e.key === "Escape") {
+        closeDocModal();
+        closeAllDrawers();
+      }
     });
 
     document.getElementById("export-btn").addEventListener("click", () => {

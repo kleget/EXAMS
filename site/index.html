@@ -44,11 +44,27 @@
     </div>
   </div>
 
-  <!-- Основной интерфейс сайта (дизайн и вёрстка без изменений, скрыт до входа) -->
+  <!-- Основной интерфейс сайта: скрытое меню-шторка + полная ширина для теории -->
   <div id="app-shell" class="app-shell" style="display:none;">
-    <aside class="sidebar">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="topbar-btn" id="menu-toggle-btn" title="Открыть меню навигации">☰ Меню</button>
+        <button type="button" class="topbar-btn topbar-topics-btn" id="topics-toggle-btn" style="display:none;" title="Открыть список тем предмета">📚 Все темы</button>
+        <span class="topbar-crumb" id="topbar-crumb">База экзаменов ВМО-31</span>
+      </div>
+      <div class="topbar-right" id="topbar-right">
+        <button type="button" class="topbar-btn" id="topbar-theme-btn" title="Переключить светлую/тёмную тему">☀️</button>
+      </div>
+    </header>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" style="display:none;"></div>
+
+    <aside class="sidebar" id="nav-drawer" aria-hidden="true">
       <div class="brand">
-        <span class="brand-badge">Цель: уверенная 3</span>
+        <div class="brand-top-row">
+          <span class="brand-badge">Цель: уверенная 3</span>
+          <button type="button" class="drawer-close-btn" id="nav-drawer-close" title="Закрыть меню (Esc)">✕</button>
+        </div>
         <h1>База экзаменов ВМО-31</h1>
         <p>БД (9 янв) • C++ (12 янв)<br/>Без воды и без ошибок методичек</p>
       </div>
@@ -103,6 +119,9 @@
         <button class="ghost-btn" id="logout-btn">🚪 Выйти</button>
       </div>
     </aside>
+
+    <!-- Выдвижная панель выбора тем предмета (скрыта во время чтения теории) -->
+    <aside class="topics-drawer" id="topics-drawer" aria-hidden="true"></aside>
 
     <main class="main-content" id="main-view"></main>
   </div>
