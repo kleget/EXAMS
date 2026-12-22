@@ -6,8 +6,16 @@
   <title>Полная теория: Лаб 4. Приложение на Python + psycopg2 (PEP 249) и GUI Tkinter</title>
   <style>
 :root {
-  --bg: #0b1120; --card: #131c31; --elev: #192540; --fg: #f1f5f9; --muted: #94a3b8;
-  --border: #263554; --primary: #38bdf8; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+  --bg: #1F1D1B; --card: #282522; --elev: #322E2A; --fg: #F7F3EE; --muted: #C9BFB4;
+  --border: #443E38; --primary: #E6DED4; --primary-fg: #1F1D1B; --primary-soft: rgba(230,222,212,0.13);
+  --emerald: #8FB38E; --amber: #D9A760; --red: #D47A6A;
+  --code-bg: #12100E; --code-fg: #F7F3EE; --code-border: #4A433C;
+}
+body.light-theme {
+  --bg: #F7F3EE; --card: #FCF9F5; --elev: #E6DED4; --fg: #1F1D1B; --muted: #6B625B;
+  --border: #C9BFB4; --primary: #1F1D1B; --primary-fg: #F7F3EE; --primary-soft: rgba(107,98,91,0.12);
+  --emerald: #3E6B48; --amber: #8C5E1A; --red: #A34335;
+  --code-bg: #1F1D1B; --code-fg: #F7F3EE; --code-border: #6B625B;
 }
 * { box-sizing: border-box; }
 body {
@@ -20,11 +28,11 @@ body {
   display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
   background: var(--card); border: 1px solid var(--border); border-radius: 14px;
   padding: 14px 18px; margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.28);
 }
 .badge {
   display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
-  background: rgba(56,189,248,0.15); color: var(--primary);
+  background: var(--primary-soft); color: var(--primary); border: 1px solid var(--border);
 }
 .btn {
   display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
@@ -32,41 +40,41 @@ body {
   padding: 7px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .btn:hover { border-color: var(--primary); color: var(--primary); }
-.btn-primary { background: var(--primary); color: #08101d; border-color: var(--primary); }
-.btn-primary:hover { color: #08101d; opacity: 0.92; }
+.btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+.btn-primary:hover { color: var(--primary-fg); opacity: 0.9; }
 .card {
   background: var(--card); border: 1px solid var(--border); border-radius: 16px;
   padding: 26px 30px; margin-bottom: 22px;
 }
-h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; }
-h2 { font-size: 20px; color: var(--primary); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 6px; color: var(--fg); }
+h2 { font-size: 20px; color: var(--fg); margin: 26px 0 12px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
 h2:first-child { margin-top: 0; }
-h3 { font-size: 17px; margin: 20px 0 9px; color: #e2e8f0; }
+h3 { font-size: 17px; margin: 20px 0 9px; color: var(--fg); }
 p, li { font-size: 15px; }
 ul, ol { padding-left: 22px; }
 li { margin-bottom: 7px; }
-code {
+:not(pre) > code {
   font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 0.9em;
-  background: var(--elev); padding: 2px 6px; border-radius: 5px;
+  background: var(--elev); color: var(--fg); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px;
 }
 pre {
-  background: #080d19; border: 1px solid var(--border); border-radius: 11px;
-  padding: 15px; overflow-x: auto; font-size: 13.2px; line-height: 1.52;
+  background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: 11px;
+  padding: 15px 16px; overflow-x: auto; font-size: 13.2px; line-height: 1.54;
 }
-pre code { background: transparent; padding: 0; }
+pre code { background: transparent !important; border: none !important; padding: 0 !important; color: var(--code-fg) !important; }
 table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.8px; }
 th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; vertical-align: top; }
 th { background: var(--elev); font-weight: 700; }
 .warn-box {
-  background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.45);
+  background: rgba(217,167,96,0.13); border: 1px solid rgba(217,167,96,0.45);
   border-radius: 12px; padding: 14px 18px; margin: 14px 0;
 }
 .ok-box {
-  background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.42);
+  background: rgba(143,179,142,0.13); border: 1px solid rgba(143,179,142,0.45);
   border-radius: 12px; padding: 14px 18px; margin: 14px 0;
 }
 .slide-frame {
-  background: #070b14; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--code-bg); border: 1px solid var(--border); border-radius: 14px;
   padding: 14px; text-align: center; margin-bottom: 18px;
 }
 .slide-frame img {
@@ -74,10 +82,19 @@ th { background: var(--elev); font-weight: 700; }
 }
 .raw-manual {
   white-space: pre-wrap; font-family: "Inter", -apple-system, sans-serif;
-  font-size: 14.2px; line-height: 1.65; background: var(--elev);
+  font-size: 14.2px; line-height: 1.65; background: var(--elev); color: var(--fg);
   padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border);
 }
 </style>
+<script>
+(function(){
+  try {
+    var light = /[?&]theme=light/.test(location.search) ||
+      (window.parent && window.parent !== window && window.parent.document.body.classList.contains("light-theme"));
+    if (light) document.addEventListener("DOMContentLoaded", function(){ document.body.classList.add("light-theme"); });
+  } catch(e) {}
+})();
+</script>
 </head>
 <body>
   <div class="container">

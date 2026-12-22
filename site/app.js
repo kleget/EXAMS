@@ -143,13 +143,21 @@
     return "/" + relPath.replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/");
   }
 
+  function viewerUrl(relPath) {
+    const base = encodeRelPath(relPath);
+    if (userState.theme === "light" && /\.html$/i.test(relPath)) {
+      return base + "?theme=light";
+    }
+    return base;
+  }
+
   function openDocModal(title, relPath) {
     const modal = document.getElementById("doc-modal");
     const frame = document.getElementById("doc-modal-frame");
     const titleEl = document.getElementById("doc-modal-title");
     const tabLink = document.getElementById("doc-modal-newtab");
     if (!modal || !frame) return;
-    const url = encodeRelPath(relPath);
+    const url = viewerUrl(relPath);
     titleEl.textContent = title;
     tabLink.href = url;
     frame.src = url;
@@ -331,7 +339,7 @@
               </div>
               <div class="res-card-btns">
                 <button class="res-open-modal" data-open-res-idx="${idx}">Читать прямо на сайте</button>
-                <a class="res-open-tab" href="${encodeRelPath(r.path)}" target="_blank" rel="noopener" title="Открыть в отдельной вкладке">↗ Вкладка</a>
+                <a class="res-open-tab" href="${viewerUrl(r.path)}" target="_blank" rel="noopener" title="Открыть в отдельной вкладке">↗ Вкладка</a>
               </div>
             </div>`
             )
