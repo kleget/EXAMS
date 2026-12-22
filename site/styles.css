@@ -1773,3 +1773,70 @@ details[open] .collapsible-hint { opacity: 0.65; }
   background: var(--primary);
   color: var(--primary-fg);
 }
+
+/* Страница «🎬 Видео-плейлист» (все видео сайта в одном месте) */
+.vid-hub-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.vid-hub-card:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-2px);
+}
+.vid-hub-thumb {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.vid-hub-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.vid-hub-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.vid-hub-title {
+  font-size: 13.8px;
+  font-weight: 700;
+  line-height: 1.36;
+  color: var(--fg);
+}
+.vid-hub-why {
+  font-size: 12.2px;
+  line-height: 1.42;
+  color: var(--fg-muted);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.vid-hub-why b {
+  color: var(--fg);
+}
+.vid-hub-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 7px;
+  padding-top: 4px;
+}
+.vid-hub-actions a,
+.vid-hub-actions button {
+  flex: 1;
+  text-align: center;
+  justify-content: center;
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+  text-decoration: none;
+}

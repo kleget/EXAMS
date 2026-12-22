@@ -97,7 +97,7 @@
   }
 
   let ui = {
-    view: "dashboard", // dashboard | bd | cpp | qmap | schedule | trainer
+    view: "dashboard", // dashboard | bd | cpp | qmap | videos | schedule | trainer
     selectedTopic: {
       bd: "bd-c1-1",
       cpp: "cpp-oop-1"
@@ -107,6 +107,8 @@
     prioFilter: "all",
     qmapCategory: "all",
     qmapSearch: "",
+    videosFilter: "all", // all | cpp-missing | cpp | bd
+    videosSearch: "",
     highlightSection: null, // { topicId, sectionIndex }
     trainerSubject: "all",
     trainerOnlyUnlearned: false,
@@ -222,6 +224,7 @@
     if (crumb) {
       if (ui.view === "dashboard") crumb.textContent = "Дашборд • Что учить";
       else if (ui.view === "qmap") crumb.textContent = "Карта вопросов (Коллоквиумы / Лабы → Теория)";
+      else if (ui.view === "videos") crumb.textContent = "Видео-плейлист (все уроки по БД и C++ в одном месте)";
       else if (ui.view === "schedule") crumb.textContent = "План подготовки (21 дек — 12 янв)";
       else if (ui.view === "trainer") crumb.textContent = "Тренажёр (119 вопросов)";
       else if (isSubject) {
@@ -466,9 +469,58 @@
     const navBd = document.getElementById("nav-pill-bd");
     const navCpp = document.getElementById("nav-pill-cpp");
     const navQmap = document.getElementById("nav-pill-qmap");
+    const navVideos = document.getElementById("nav-pill-videos");
     if (navBd) navBd.textContent = `${bd.counts.learned + bd.counts.know}/${bd.total}`;
     if (navCpp) navCpp.textContent = `${cpp.counts.learned + cpp.counts.know}/${cpp.total}`;
     if (navQmap && KB.questionMap) navQmap.textContent = String(KB.questionMap.length);
+    if (navVideos) navVideos.textContent = String(collectAllVideos().length);
+  }
+
+  const CPP_MISSING_FROM_DUDAR = new Set([
+    "cpp-oop-1",
+    "cpp-oop-2",
+    "cpp-oop-3",
+    "cpp-oop-4",
+    "cpp-oop-5",
+    "cpp-oop-6",
+    "cpp-oop-8",
+    "cpp-oop-9",
+    "cpp-exam-1",
+    "cpp-exam-2"
+  ]);
+
+  function collectAllVideos() {
+    if (!KB || !KB.topics) return [];
+    const seen = new Map();
+    const list = [];
+    KB.topics.forEach((t) => {
+      const vids = (t.youtube && t.youtube.videos) || [];
+      vids.forEach((v) => {
+        const key = v.videoId || v.url;
+        if (seen.has(key)) {
+          const existing = seen.get(key);
+          if (!existing.extraTopics.includes(t.title)) {
+            existing.extraTopics.push(t.title);
+          }
+          return;
+        }
+        const qLabels = (t.coveredQuestions || [])
+          .slice(0, 2)
+          .map((q) => `${q.sourceLabel} (${q.num}): ${q.question}`);
+        const item = {
+          ...v,
+          topic: t,
+          subject: t.subject,
+          group: t.group,
+          missingFromDudar: CPP_MISSING_FROM_DUDAR.has(t.id),
+          whyText: qLabels.length ? qLabels.join(" • ") : t.subtitle,
+          extraTopics: []
+        };
+        seen.set(key, item);
+        list.push(item);
+      });
+    });
+    return list;
   }
 
   function openTopic(topicId) {
@@ -656,6 +708,7 @@
         <h3>Быстрый доступ к главным шпаргалкам и билетам</h3>
         <div class="att-chips" style="margin-top:12px;margin-bottom:0;">
           <button class="primary-btn" data-switch-view="qmap" style="padding:7px 13px;font-size:12.5px;">🗺 Карта вопросов (Коллоквиумы / Лабы → Теория)</button>
+          <button class="primary-btn" data-switch-view="videos" style="padding:7px 13px;font-size:12.5px;">🎬 Видео-плейлист (смотреть подряд)</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-1">Решённый Билет №5 по C++</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-2">Решённый Билет №9 по C++</button>
           <button class="ghost-btn" data-open-topic="cpp-exam-5">Вариант №3 (Car/Lorry) + Контейнер/Алкоголь</button>
@@ -1332,6 +1385,137 @@
     });
   }
 
+  function renderVideosView(root) {
+    const allVids = collectAllVideos();
+    const counts = {
+      all: allVids.length,
+      "cpp-missing": allVids.filter((v) => v.missingFromDudar).length,
+      cpp: allVids.filter((v) => v.subject === "cpp").length,
+      bd: allVids.filter((v) => v.subject === "bd").length
+    };
+
+    const needle = (ui.videosSearch || "").trim().toLowerCase();
+    const filtered = allVids.filter((v) => {
+      if (ui.videosFilter === "cpp-missing" && !v.missingFromDudar) return false;
+      if (ui.videosFilter === "cpp" && v.subject !== "cpp") return false;
+      if (ui.videosFilter === "bd" && v.subject !== "bd") return false;
+      if (!needle) return true;
+      const hay = [v.title, v.channel, v.topic.title, v.group, v.whyText].join(" ").toLowerCase();
+      return hay.includes(needle);
+    });
+
+    const groups = [];
+    filtered.forEach((v) => {
+      let g = groups.find((x) => x.name === v.group);
+      if (!g) {
+        g = { name: v.group, subject: v.subject, items: [] };
+        groups.push(g);
+      }
+      g.items.push(v);
+    });
+
+    const tabs = [
+      { id: "all", label: `Все видео (${counts.all})` },
+      { id: "cpp-missing", label: `🔥 C++: чего нет у Дударя (${counts["cpp-missing"]})` },
+      { id: "cpp", label: `⚙️ Весь C++ (${counts.cpp})` },
+      { id: "bd", label: `🗄 Большие данные (${counts.bd})` }
+    ];
+
+    root.innerHTML = `
+      <div class="next-up-panel">
+        <h3>🎬 Видео-плейлист: все уроки на русском в одном месте</h3>
+        <div style="font-size:13.5px;color:var(--fg-muted);">
+          Если устал читать теорию — просто включай ролики подряд. Под каждым видео указано, <b>для каких именно вопросов экзамена и билетов оно нужно</b>. Вкладка <b>«🔥 C++: чего нет у Дударя»</b> собирает ровно те темы ООП, которых нет в 26-урочном плейлисте на Rutube.
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="videos-search" class="search-input" type="search" placeholder="Поиск по видео (например: virtual, копирование, операторы, шаблоны, Iceberg, индексы)..." value="${escapeHtml(ui.videosSearch)}"/>
+      </div>
+
+      <div class="qmap-filter-bar">
+        ${tabs
+          .map(
+            (t) =>
+              `<button class="qmap-cat-btn ${ui.videosFilter === t.id ? "active" : ""}" data-vid-filter="${t.id}">${escapeHtml(t.label)}</button>`
+          )
+          .join("")}
+      </div>
+
+      ${
+        groups.length === 0
+          ? `<div class="next-up-panel" style="color:var(--fg-muted);">Видео по запросу не найдены. Попробуй другое слово или вкладку «Все видео».</div>`
+          : groups
+              .map(
+                (g) => `
+              <section class="qmap-group">
+                <h4 class="qmap-group-title">
+                  <span class="q-src-badge ${g.subject === "bd" ? "cat-bd-c2" : "cat-cpp-oop"}">${g.subject === "bd" ? "БД" : "C++"}</span>
+                  <span>${escapeHtml(g.name)}</span>
+                  <span style="font-size:12px;color:var(--fg-muted);font-weight:600;">${g.items.length} видео</span>
+                </h4>
+                <div class="yt-grid ${balancedGridClass(g.items.length)}">
+                  ${g.items
+                    .map(
+                      (v) => `
+                    <div class="vid-hub-card">
+                      <a class="vid-hub-thumb" href="${escapeHtml(v.url)}" target="_blank" rel="noopener">
+                        <div class="yt-thumb-wrap">
+                          <img src="https://i.ytimg.com/vi/${escapeHtml(v.videoId)}/mqdefault.jpg" loading="lazy" alt="${escapeHtml(v.title)}" onerror="this.style.display='none'"/>
+                          <span class="yt-play-badge">▶ Смотреть</span>
+                          <span class="yt-dur-badge">${escapeHtml(v.duration)}</span>
+                        </div>
+                      </a>
+                      <div class="vid-hub-body">
+                        <div class="vid-hub-badges">
+                          <span class="q-src-badge ${v.subject === "bd" ? "cat-bd-c1" : "cat-cpp-oop"}">${escapeHtml(v.channel)}</span>
+                          ${v.missingFromDudar ? `<span class="q-src-badge cat-cpp-exam">★ Нет у Дударя</span>` : ""}
+                        </div>
+                        <div class="vid-hub-title">${escapeHtml(v.title)}</div>
+                        <div class="vid-hub-why">
+                          <b>🎯 Зачем смотреть:</b> ${escapeHtml(v.whyText)}
+                        </div>
+                        <div class="vid-hub-actions">
+                          <a class="primary-btn" href="${escapeHtml(v.url)}" target="_blank" rel="noopener">▶ YouTube ↗</a>
+                          <button type="button" class="ghost-btn" data-open-topic="${escapeHtml(v.topic.id)}">📖 К теории</button>
+                        </div>
+                      </div>
+                    </div>`
+                    )
+                    .join("")}
+                </div>
+              </section>`
+              )
+              .join("")
+      }
+    `;
+
+    const sInput = document.getElementById("videos-search");
+    if (sInput) {
+      sInput.addEventListener("input", (e) => {
+        ui.videosSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderVideosView(root);
+        const again = document.getElementById("videos-search");
+        if (again) {
+          again.focus();
+          again.setSelectionRange(pos, pos);
+        }
+      });
+    }
+
+    root.querySelectorAll("[data-vid-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.videosFilter = btn.getAttribute("data-vid-filter");
+        renderVideosView(root);
+      });
+    });
+
+    root.querySelectorAll("[data-open-topic]").forEach((btn) => {
+      btn.addEventListener("click", () => openTopic(btn.getAttribute("data-open-topic")));
+    });
+  }
+
   function renderTrainerView(root) {
     const deck = [];
     KB.topics.forEach((t) => {
@@ -1479,6 +1663,9 @@
     } else if (ui.view === "qmap") {
       updateTopbar();
       renderQuestionMapView(main);
+    } else if (ui.view === "videos") {
+      updateTopbar();
+      renderVideosView(main);
     } else if (ui.view === "schedule") {
       updateTopbar();
       renderScheduleView(main);
